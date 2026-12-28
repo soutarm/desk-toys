@@ -5,7 +5,7 @@ import {px, py, vx, vy, foam, count, W, H, gW, gH, R, MAX_PARTICLES} from '../si
 import {bubbles} from '../sim/bubbles.js';
 import {canvas, gl, loadShaders, buildPrograms, emptyTexture, fillTexture, makeTarget, dropTarget, drawInto} from './webgl.js';
 import {loadImages} from './images.js';
-import {BACKDROP_IMAGES, paintBackdrop} from './backdrop.js';
+import {paintBackdrop} from './backdrop.js';
 import {TOY_IMAGES, initToys, anyToys, drawToys} from './toys.js';
 
 const DETAIL = 4;                 // texels per cell in the sharp field
@@ -13,7 +13,7 @@ const particleData = new Float32Array(MAX_PARTICLES * 4), bubbleData = new Float
 let programs, precise, particleBuffer, bubbleBuffer, backdropTexture, videoTexture, videoTime = -1;
 let field, soft, softSpare, deep, deepSpare, toyLayer;
 
-export const loadAssets = () => Promise.all([loadShaders(), loadImages([...BACKDROP_IMAGES, ...TOY_IMAGES])]);
+export const loadAssets = () => Promise.all([loadShaders(), loadImages(TOY_IMAGES)]);
 
 export function initRenderer() {
   field = null;

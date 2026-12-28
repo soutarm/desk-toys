@@ -11,12 +11,12 @@ js/
   config.js  device.js  storage.js
   sim/              the liquid, bubbles and rocking
   toys/             the list of toys, and how boats, fish and the plane move
-  render/           drawing, with WebGL 2
+  render/           drawing, with WebGL 2. The backdrop is painted by code, to fit the screen.
   input/            tilt, camera, touch and permissions
   ui/               menus, settings, toy picker, messages, hint
 shaders/            one file per effect
-images/             boats, fish, planes, backdrop, icons
-tools/draw-toys/    redraws the pictures. The toy does not load it.
+images/             boats, fish, planes, icons
+tools/draw-toys/    redraws the toy pictures. The toy does not load it.
 tests/
 ```
 
