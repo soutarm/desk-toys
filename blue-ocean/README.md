@@ -1,0 +1,34 @@
+# Blue ocean
+
+A tank of blue liquid that moves with your phone. It rocks by itself when tilt is off, and you can stir it with a finger.
+
+```
+index.html          the page and its menus
+css/                base, icons, controls, menus, messages
+js/
+  main.js           starts everything and runs the loop
+  state.js          everything that changes and is used in more than one place
+  config.js  device.js  storage.js
+  sim/              the liquid, bubbles and rocking
+  toys/             the list of toys, and how boats, fish and the plane move
+  render/           drawing, with WebGL 2
+  input/            tilt, camera, touch and permissions
+  ui/               menus, settings, toy picker, messages, hint
+shaders/            one file per effect
+images/             boats, fish, planes, backdrop, icons
+tools/draw-toys/    redraws the pictures. The toy does not load it.
+tests/
+```
+
+The simulation knows nothing about drawing or menus. Menus and sensors write to `state.js`, the simulation moves it along, and the renderer draws it.
+
+## Adding a boat, fish or plane
+
+1. Put a see-through PNG in `images/`, facing right. Boats and planes are 512 by 512, and a boat's waterline is 400 pixels down. Fish are 256 by 256.
+2. Add a line at the end of the matching list in `js/toys/catalogue.js`.
+
+To draw one in the same plastic style, add it to `tools/draw-toys/`, open that page, and select the picture to download it.
+
+## Phones
+
+Motion sensors and the camera need HTTPS, and the browser asks before sharing either. Camera frames stay on the device.

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blue liquid desk toy</title>
+  <meta name="claude:search" content="A blue liquid desk toy that fills the whole screen, like a wave tank or liquid motion ornament. Tilt or shake the phone and the liquid sloshes, splashes and settles using the motion sensors, in portrait or landscape. Impacts throw up froth and bubbles, and an optional camera view makes the liquid look see-through. A small moulded plastic boat (Titanic, row boat, yacht, battleship, tug, rubber ducky, pirate ship, speedboat or submarine) can float on the surface, and plastic fish (goldfish, angelfish, puffer, shark, swordfish, whale, seahorse, anglerfish, octopus) can swim in the liquid. Without sensors it can be stirred by dragging. Behind it is a pale cartoon sky with sun and clouds above a sandy floor of coral and seaweed, or the camera view. A toy plane (red plane, biplane, jet or seaplane) tows a banner with a greeting for the time of day, and the tank rocks gently by itself. The liquid starts blue and its colour can be changed. Has colour, fill, thickness, froth and fish sliders.">
+  <meta name="description" content="A blue ocean desk toy. Tilt your phone to slosh the water, drag to stir it, and pick a boat, fish and a plane.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/icons.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/menus.css">
+  <link rel="stylesheet" href="css/messages.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <canvas id="tank" aria-label="A tank of coloured liquid that moves as the device is tilted"></canvas>
+
+  <!-- First visit: shows that the liquid and toys can be touched -->
+  <div id="hint" hidden>
+    <div id="hint-ring"><i></i></div>
+    <img id="hint-hand" src="images/icons/hand.svg" alt="">
+    <p id="hint-text" role="status"></p>
+  </div>
+
+  <div id="controls">
+    <div id="corner-buttons">
+      <button id="fullscreen" aria-label="Enter full screen" title="Full screen" hidden><span class="icon icon-expand"></span></button>
+      <button id="sensors-button" aria-label="Sensor details" title="Sensor details" aria-expanded="false" aria-controls="sensors"><span class="icon icon-info"></span></button>
+    </div>
+
+    <p id="message" role="status" hidden></p>
+
+    <section id="settings" class="sheet" aria-label="Settings" hidden>
+      <header>Settings<button class="close" aria-label="Close"><span class="icon icon-close"></span></button></header>
+      <div id="main-toggles">
+        <button id="tilt" aria-pressed="false"><span class="icon icon-tilt"></span>Tilt</button>
+        <button id="pass-through" aria-pressed="false"><span class="icon icon-camera"></span>Pass through</button>
+      </div>
+      <label for="hue">Colour<input id="hue" type="range" min="0" max="359" value="212"><output for="hue"><i></i></output></label>
+      <label for="fill">Fill<input id="fill" type="range" min="15" max="75" value="50"><output for="fill"></output></label>
+      <label for="thickness">Thickness<input id="thickness" type="range" min="0" max="100" value="50"><output for="thickness"></output></label>
+      <label for="froth">Froth<input id="froth" type="range" min="0" max="100" value="100"><output for="froth"></output></label>
+      <label for="rocking-speed">Rocking<input id="rocking-speed" type="range" min="20" max="200" step="5" value="100"><output for="rocking-speed"></output></label>
+      <label for="quality">Quality<input id="quality" type="range" min="50" max="250" step="25" value="100"><output for="quality"></output></label>
+      <label for="zoom">Zoom<input id="zoom" type="range" min="0" max="100" value="0" disabled><output for="zoom">Off</output></label>
+      <div id="settings-actions">
+        <button id="switch-lens" hidden>Switch lens</button>
+        <button id="rocking" aria-pressed="true">Stop rocking</button>
+        <button id="reset">Reset</button>
+        <claude-share></claude-share><!-- a Share button when shown inside claude.ai, nothing elsewhere -->
+      </div>
+    </section>
+
+    <section id="toys" class="sheet" aria-label="Toys" hidden>
+      <header>Toys<button class="close" aria-label="Close"><span class="icon icon-close"></span></button></header>
+      <h3>Boat<span id="boat-name"></span></h3>
+      <div id="boat-tiles" class="tiles" role="radiogroup" aria-label="Boat"></div>
+      <h3>Fish<span id="fish-name"></span></h3>
+      <div id="fish-tiles" class="tiles" role="group" aria-label="Fish"></div>
+      <label for="fish-count">How many<input id="fish-count" type="range" min="0" max="12" value="1"><output for="fish-count"></output></label>
+      <div id="plane-section">
+        <h3>Plane<span id="plane-name"></span></h3>
+        <div id="plane-tiles" class="tiles" role="radiogroup" aria-label="Plane"></div>
+      </div>
+    </section>
+
+    <section id="sensors" class="sheet" aria-label="Sensor details" hidden>
+      <header>Sensor details<button class="close" aria-label="Close"><span class="icon icon-close"></span></button></header>
+      <dl id="sensor-list"></dl>
+    </section>
+
+    <div id="menu-buttons">
+      <button id="toys-button" aria-label="Boats, fish and plane" title="Boats, fish and plane" aria-expanded="false" aria-controls="toys"><span class="icon icon-boat"></span></button>
+      <button id="settings-button" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings"><span class="icon icon-cog"></span></button>
+    </div>
+  </div>
+</body>
+</html>
