@@ -9,7 +9,7 @@ let finger = null;                                       // {id, play} works som
 // Where a press lands on a side: across and up, -1 to 1
 function spot(side, e) {
   const {view} = state, m = facing(), from = undo(m, [view.at[0], view.at[1] - 1, view.at[2]]), way = undo(m, ray(view, e.offsetX, e.offsetY)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const t = (1 + HIGH - dot(from, side.out)) / dot(way, side.out), p = from.map((v, i) => v + way[i] * t); return [dot(p, side.right), dot(p, side.up)];
+  const t = (1 + (side.play.HIGH ?? HIGH) - dot(from, side.out)) / dot(way, side.out), p = from.map((v, i) => v + way[i] * t); return [dot(p, side.right), dot(p, side.up)];
 }
 export function initTouch(onPress) {
   // Holding a finger still would make the phone give a long press buzz of its own

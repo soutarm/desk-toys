@@ -7,6 +7,7 @@ import * as pop from '../js/sim/pop.js';
 import * as spin from '../js/sim/spin.js';
 import * as turn from '../js/sim/turn.js';
 import * as roll from '../js/sim/roll.js';
+import {LEVEL} from '../js/sim/rolling.js';
 import * as slide from '../js/sim/slide.js';
 import {takeEvents} from '../js/sim/events.js';
 
@@ -54,6 +55,16 @@ test('a flicked spinner keeps going for a while, then stops', () => {
 test('the dial clicks past each notch and rests in one', () => {
   takeEvents(); turn.press(.5, 0); for (let a = 0; a <= turn.NOTCH * 3.3; a += .02) { turn.move(.5 * Math.cos(a), .5 * Math.sin(a)); turn.step(1 / 60); } turn.release(); run(1, turn.step);
   assert.equal(kinds().length, 3); assert.ok(Math.abs(turn.dial.at - 3 * turn.NOTCH) < 1e-6);
+});
+test('the ball in the dial clicks on a tap, once', () => {
+  takeEvents(); assert.ok(turn.press(.05, .05)); run(.03, turn.step); turn.release(); run(.05, turn.step); assert.ok(turn.ball.at > .4, 'goes in ' + turn.ball.at); run(1, turn.step); assert.equal(turn.ball.at, 0); assert.deepEqual(kinds(), ['down']);
+  turn.press(0, 0); run(1, turn.step); assert.ok(turn.ball.at > .95); turn.move(.04, 0); turn.release(); run(1, turn.step); assert.deepEqual(kinds(), ['down', 'up']); assert.equal(turn.ball.turn, LEVEL);
+  turn.press(0, 0); run(.3, turn.step); turn.move(.1, 0); run(.3, turn.step); assert.equal(turn.ball.at, 0, 'pressed, then rolled'); turn.release(); run(9, turn.step); assert.deepEqual(kinds().slice(0, 2), ['down', 'up']);
+});
+test('it rolls under a finger without clicking, and carries on when flicked', () => {
+  const dial = turn.dial.at; turn.press(-.2, 0); for (let x = -.2; x < .2; x += .05) { turn.move(x, 0, false, 1 / 60); turn.step(1 / 60); } turn.release(); const then = turn.ball.turn;
+  run(.3, turn.step); assert.notEqual(turn.ball.turn, then); assert.equal(run(8, turn.step), false); assert.deepEqual([...new Set(kinds())], ['roll']); assert.equal(turn.dial.at, dial);
+  for (const i of [0, 3, 6]) assert.ok(Math.abs(Math.hypot(...turn.ball.turn.slice(i, i + 3)) - 1) < 1e-6);
 });
 test('a slider clings to a stop, then jumps to the next', () => {
   takeEvents(); slide.press(-slide.GAPS[0], .36); slide.move(-slide.GAPS[0] + slide.GAPS[0] * .3); run(.5, slide.step); assert.ok(slide.sliders[0].at + slide.GAPS[0] < slide.GAPS[0] * .2, 'clings');

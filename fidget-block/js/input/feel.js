@@ -7,6 +7,7 @@ const FEELS = {
   unpop: [14],
   notch: [11],                          // one crisp tick
   step: [15],
+  roll: [8],                            // the ball in the dial, rolling
   snap: [10, 22, 42],                   // lets go, then slams home
   steel: [18, 18, 14, 18, 10],          // a rattle that dies away
   touch: [10],                          // a soft meeting of balls

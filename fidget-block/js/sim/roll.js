@@ -1,9 +1,10 @@
 // Magnetic balls in a round tray. Drag one: the others cling to it, and come away with a snap if it is pulled hard enough.
 import {clamp} from '../config.js';
 import {note} from './events.js';
+import {LEVEL, rolled} from './rolling.js';
 
 export const RADIUS = .165, TRAY = .76;             // TRAY: the inside of the rim
-export const balls = [[0, 0], [.33, 0], [.165, .286], [-.42, -.33], [-.3, .42]].map(([x, y]) => ({x, y, vx: 0, vy: 0, turn: [1, 0, 0, 0, 1, 0, 0, 0, 1]}));
+export const balls = [[0, 0], [.33, 0], [.165, .286], [-.42, -.33], [-.3, .42]].map(([x, y]) => ({x, y, vx: 0, vy: 0, turn: LEVEL}));
 const PULL = .62, FAR = 1.1, GRIP = 5.5, SLICE = 1 / 480, HAND = 190, STRONGEST = 26;     // PULL: strength of the magnets. FAR: how far they reach. GRIP: how the tray slows them.
 const touching = new Set();
 let held = -1, fx = 0, fy = 0, calm = 0;             // calm: seconds since anything really moved
@@ -42,19 +43,12 @@ function slice(t) {
     }
   }
 }
-// Rolls a ball over by as much as it has moved, so its reflection and its mark turn with it
-function roll(b, dx, dy) {
-  const d = Math.hypot(dx, dy); if (d < 1e-6) return;
-  const a = d / RADIUS, x = -dy / d, y = dx / d, c = Math.cos(a), s = Math.sin(a), k = 1 - c, m = b.turn;
-  const r = [c + x * x * k, x * y * k, y * s, x * y * k, c + y * y * k, -x * s, -y * s, x * s, c];        // rows
-  b.turn = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => r[i * 3] * m[j] + r[i * 3 + 1] * m[3 + j] + r[i * 3 + 2] * m[6 + j]));
-}
 export function step(dt) {
   if (calm > .4) return false;                       // settled, until one is touched
   const was = balls.map(b => [b.x, b.y]), n = Math.max(1, Math.round(dt / SLICE));
   for (let i = 0; i < n; i++) slice(dt / n);
   let most = 0;
-  balls.forEach((b, i) => { const dx = b.x - was[i][0], dy = b.y - was[i][1]; roll(b, dx, dy); most = Math.max(most, Math.hypot(dx, dy)); });
+  balls.forEach((b, i) => { const dx = b.x - was[i][0], dy = b.y - was[i][1]; b.turn = rolled(b.turn, dx, dy, RADIUS); most = Math.max(most, Math.hypot(dx, dy)); });
   calm = held >= 0 || most > .0008 ? 0 : calm + dt;
   return true;
 }

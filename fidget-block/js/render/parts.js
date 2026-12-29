@@ -14,11 +14,14 @@ export const SHAPES = {
   collar: () => ring(click.BUTTONS[0].r, click.BUTTONS[0].r + .07, .07), button: () => knob(click.BUTTONS[0].r - .015, .2, .07),
   seat: () => ring(pop.RADIUS - .005, pop.RADIUS + .035, .035), bubble: () => dome(pop.RADIUS, .19),
   axle: () => knob(.15, .3, .05), arm: () => box(.15, SPINNER / 2, .055, .05), lobe: () => ring(.13, .285, .16), weight: () => knob(.135, .115, .03), hub: () => ring(.13, .27, .19),
-  dialBase: () => ring(turn.REACH - .04, turn.REACH + .1, .05), dial: () => knob(turn.REACH - .1, .3, .06, 240, turn.NOTCHES, .022), dialTop: () => knob(.42, .335, .03), mark: () => box(.035, .11, .02, .018), dot: () => dome(.022, .02),
+  dialBase: () => ring(turn.REACH - .04, turn.REACH + .1, .05), dial: () => knob(turn.REACH - .1, .3, .06, 240, turn.NOTCHES, .022), pit: () => knob(turn.ball.r + .03, .305, .002), socket: () => ring(turn.ball.r, turn.ball.r + .07, .035), roller: () => ball(turn.ball.r), spot: () => dome(.04, .008), mark: () => box(.035, .11, .02, .018), dot: () => dome(.022, .02),
   rim: () => ring(roll.TRAY, roll.TRAY + .085, .13), tray: () => lathe([[roll.TRAY + .02, 0], [roll.TRAY + .02, .008], [0, .008]], 64), ball: () => ball(roll.RADIUS),
   track: () => box(.84, .235, .035, .034), groove: () => box(.72, .05, .012, .011), stop: () => dome(.028, .016), knob: () => knob(slide.KNOB, .24, .06, 96, 12, .02), cap: () => knob(slide.KNOB * .62, .255, .02)
 };
 
+// Spots spread evenly over the ball in the dial, so that it can be seen to turn
+const SPOTS = Array.from({length: 20}, (_, i) => { const z = 1 - (i + .5) / 10, a = i * 2.39996, d = Math.sqrt(1 - z * z); return [d * Math.cos(a), d * Math.sin(a), z]; });
+const towards = ([x, y, z]) => { const k = Math.abs(z) < .9 ? [0, 0, 1] : [1, 0, 0], a = [k[1] * z - k[2] * y, k[2] * x - k[0] * z, k[0] * y - k[1] * x], d = Math.hypot(...a), u = a.map(v => v / d); return [...u, y * u[2] - z * u[1], z * u[0] - x * u[2], x * u[1] - y * u[0], x, y, z]; };
 const spun = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1]; };       // columns
 const tipped = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; };
 const flat = (high, wide = 1) => [wide, 0, 0, 0, wide, 0, 0, 0, high];
@@ -39,7 +42,10 @@ const DRAW = {
     add('hub', 0, 0, .06, dark);
   },
   Turn(add, {second, third, pale, dark}) {
-    add('dialBase', 0, 0, 0, dark); const a = turn.dial.at, r = turn.REACH - .22; add('dial', 0, 0, 0, second, spun(a)); add('dialTop', 0, 0, 0, third); add('mark', -Math.sin(a) * r, Math.cos(a) * r, .3, pale, spun(a));
+    add('dialBase', 0, 0, 0, dark); const a = turn.dial.at, r = turn.REACH - .22; add('dial', 0, 0, 0, second, spun(a)); add('pit', 0, 0, 0, dark); add('socket', 0, 0, .3, dark);
+    const {r: size, turn: m, at} = turn.ball, middle = .25 - .06 * at; add('roller', 0, 0, middle, third);
+    for (const p of SPOTS) { const n = [0, 3, 6].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2]); if (n[2] > 0) add('spot', n[0] * size, n[1] * size, middle + n[2] * size, pale, towards(n)); }
+    add('mark', -Math.sin(a) * r, Math.cos(a) * r, .3, pale, spun(a));
     for (let i = 0; i < turn.NOTCHES; i++) { const b = i * turn.NOTCH; add('dot', Math.sin(b) * (turn.REACH + .03), Math.cos(b) * (turn.REACH + .03), .045, pale); }
   },
   Roll(add, {dark, second}) { add('tray', 0, 0, 0, dark); add('rim', 0, 0, 0, second); for (const b of roll.balls) add('ball', b.x, b.y, roll.RADIUS + .008, STEEL); },

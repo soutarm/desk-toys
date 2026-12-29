@@ -5,81 +5,83 @@
   <title>Fidget Block</title>
   <meta name="description" content="A fidget block with six sides. Click, pop, spin, turn, roll and slide.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="stylesheet" href="css/loader.css?v=53404e28">
+  <link rel="stylesheet" href="css/loader.css?v=7be1cc01">
   <!-- Written by tools/stamp.js. Do not edit by hand. -->
   <script type="importmap">{"imports": {
-    "./js/config.js": "./js/config.js?v=53404e28",
-    "./js/device.js": "./js/device.js?v=53404e28",
-    "./js/frame.js": "./js/frame.js?v=53404e28",
-    "./js/input/buzz.js": "./js/input/buzz.js?v=53404e28",
-    "./js/input/feel.js": "./js/input/feel.js?v=53404e28",
-    "./js/input/touch.js": "./js/input/touch.js?v=53404e28",
-    "./js/looks.js": "./js/looks.js?v=53404e28",
-    "./js/render/meshes.js": "./js/render/meshes.js?v=53404e28",
-    "./js/render/parts.js": "./js/render/parts.js?v=53404e28",
-    "./js/render/renderer.js": "./js/render/renderer.js?v=53404e28",
-    "./js/render/webgl.js": "./js/render/webgl.js?v=53404e28",
-    "./js/sim/block.js": "./js/sim/block.js?v=53404e28",
-    "./js/sim/click.js": "./js/sim/click.js?v=53404e28",
-    "./js/sim/ease.js": "./js/sim/ease.js?v=53404e28",
-    "./js/sim/events.js": "./js/sim/events.js?v=53404e28",
-    "./js/sim/pop.js": "./js/sim/pop.js?v=53404e28",
-    "./js/sim/roll.js": "./js/sim/roll.js?v=53404e28",
-    "./js/sim/slide.js": "./js/sim/slide.js?v=53404e28",
-    "./js/sim/spin.js": "./js/sim/spin.js?v=53404e28",
-    "./js/sim/turn.js": "./js/sim/turn.js?v=53404e28",
-    "./js/sound/listen.js": "./js/sound/listen.js?v=53404e28",
-    "./js/sound/speaker.js": "./js/sound/speaker.js?v=53404e28",
-    "./js/state.js": "./js/state.js?v=53404e28",
-    "./js/storage.js": "./js/storage.js?v=53404e28",
-    "./js/ui/fullscreen.js": "./js/ui/fullscreen.js?v=53404e28",
-    "./js/ui/hint.js": "./js/ui/hint.js?v=53404e28",
-    "./js/ui/loader.js": "./js/ui/loader.js?v=53404e28",
-    "./js/ui/look-picker.js": "./js/ui/look-picker.js?v=53404e28",
-    "./js/ui/menus.js": "./js/ui/menus.js?v=53404e28",
-    "./js/ui/messages.js": "./js/ui/messages.js?v=53404e28",
-    "./js/ui/settings.js": "./js/ui/settings.js?v=53404e28",
-    "./js/ui/sliders.js": "./js/ui/sliders.js?v=53404e28",
-    "./js/ui/sound.js": "./js/ui/sound.js?v=53404e28"
+    "./js/config.js": "./js/config.js?v=7be1cc01",
+    "./js/device.js": "./js/device.js?v=7be1cc01",
+    "./js/frame.js": "./js/frame.js?v=7be1cc01",
+    "./js/input/buzz.js": "./js/input/buzz.js?v=7be1cc01",
+    "./js/input/feel.js": "./js/input/feel.js?v=7be1cc01",
+    "./js/input/touch.js": "./js/input/touch.js?v=7be1cc01",
+    "./js/looks.js": "./js/looks.js?v=7be1cc01",
+    "./js/render/meshes.js": "./js/render/meshes.js?v=7be1cc01",
+    "./js/render/parts.js": "./js/render/parts.js?v=7be1cc01",
+    "./js/render/renderer.js": "./js/render/renderer.js?v=7be1cc01",
+    "./js/render/webgl.js": "./js/render/webgl.js?v=7be1cc01",
+    "./js/sim/block.js": "./js/sim/block.js?v=7be1cc01",
+    "./js/sim/click.js": "./js/sim/click.js?v=7be1cc01",
+    "./js/sim/ease.js": "./js/sim/ease.js?v=7be1cc01",
+    "./js/sim/events.js": "./js/sim/events.js?v=7be1cc01",
+    "./js/sim/pop.js": "./js/sim/pop.js?v=7be1cc01",
+    "./js/sim/roll.js": "./js/sim/roll.js?v=7be1cc01",
+    "./js/sim/rolling.js": "./js/sim/rolling.js?v=7be1cc01",
+    "./js/sim/slide.js": "./js/sim/slide.js?v=7be1cc01",
+    "./js/sim/spin.js": "./js/sim/spin.js?v=7be1cc01",
+    "./js/sim/turn.js": "./js/sim/turn.js?v=7be1cc01",
+    "./js/sound/listen.js": "./js/sound/listen.js?v=7be1cc01",
+    "./js/sound/speaker.js": "./js/sound/speaker.js?v=7be1cc01",
+    "./js/state.js": "./js/state.js?v=7be1cc01",
+    "./js/storage.js": "./js/storage.js?v=7be1cc01",
+    "./js/ui/fullscreen.js": "./js/ui/fullscreen.js?v=7be1cc01",
+    "./js/ui/hint.js": "./js/ui/hint.js?v=7be1cc01",
+    "./js/ui/loader.js": "./js/ui/loader.js?v=7be1cc01",
+    "./js/ui/look-picker.js": "./js/ui/look-picker.js?v=7be1cc01",
+    "./js/ui/menus.js": "./js/ui/menus.js?v=7be1cc01",
+    "./js/ui/messages.js": "./js/ui/messages.js?v=7be1cc01",
+    "./js/ui/settings.js": "./js/ui/settings.js?v=7be1cc01",
+    "./js/ui/sliders.js": "./js/ui/sliders.js?v=7be1cc01",
+    "./js/ui/sound.js": "./js/ui/sound.js?v=7be1cc01"
   }}</script>
-  <link rel="modulepreload" href="js/config.js?v=53404e28">
-  <link rel="modulepreload" href="js/device.js?v=53404e28">
-  <link rel="modulepreload" href="js/frame.js?v=53404e28">
-  <link rel="modulepreload" href="js/input/buzz.js?v=53404e28">
-  <link rel="modulepreload" href="js/input/feel.js?v=53404e28">
-  <link rel="modulepreload" href="js/input/touch.js?v=53404e28">
-  <link rel="modulepreload" href="js/looks.js?v=53404e28">
-  <link rel="modulepreload" href="js/render/meshes.js?v=53404e28">
-  <link rel="modulepreload" href="js/render/parts.js?v=53404e28">
-  <link rel="modulepreload" href="js/render/renderer.js?v=53404e28">
-  <link rel="modulepreload" href="js/render/webgl.js?v=53404e28">
-  <link rel="modulepreload" href="js/sim/block.js?v=53404e28">
-  <link rel="modulepreload" href="js/sim/click.js?v=53404e28">
-  <link rel="modulepreload" href="js/sim/ease.js?v=53404e28">
-  <link rel="modulepreload" href="js/sim/events.js?v=53404e28">
-  <link rel="modulepreload" href="js/sim/pop.js?v=53404e28">
-  <link rel="modulepreload" href="js/sim/roll.js?v=53404e28">
-  <link rel="modulepreload" href="js/sim/slide.js?v=53404e28">
-  <link rel="modulepreload" href="js/sim/spin.js?v=53404e28">
-  <link rel="modulepreload" href="js/sim/turn.js?v=53404e28">
-  <link rel="modulepreload" href="js/sound/listen.js?v=53404e28">
-  <link rel="modulepreload" href="js/sound/speaker.js?v=53404e28">
-  <link rel="modulepreload" href="js/state.js?v=53404e28">
-  <link rel="modulepreload" href="js/storage.js?v=53404e28">
-  <link rel="modulepreload" href="js/ui/fullscreen.js?v=53404e28">
-  <link rel="modulepreload" href="js/ui/hint.js?v=53404e28">
-  <link rel="modulepreload" href="js/ui/loader.js?v=53404e28">
-  <link rel="modulepreload" href="js/ui/look-picker.js?v=53404e28">
-  <link rel="modulepreload" href="js/ui/menus.js?v=53404e28">
-  <link rel="modulepreload" href="js/ui/messages.js?v=53404e28">
-  <link rel="modulepreload" href="js/ui/settings.js?v=53404e28">
-  <link rel="modulepreload" href="js/ui/sliders.js?v=53404e28">
-  <link rel="modulepreload" href="js/ui/sound.js?v=53404e28">
-  <link rel="preload" href="shaders/shadow.frag?v=53404e28" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/shadow.vert?v=53404e28" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/shape.frag?v=53404e28" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/shape.vert?v=53404e28" as="fetch" crossorigin>
-  <script type="module" src="js/main.js?v=53404e28"></script>
+  <link rel="modulepreload" href="js/config.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/device.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/frame.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/input/buzz.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/input/feel.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/input/touch.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/looks.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/render/meshes.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/render/parts.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/render/renderer.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/render/webgl.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/block.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/click.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/ease.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/events.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/pop.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/roll.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/rolling.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/slide.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/spin.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sim/turn.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sound/listen.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/sound/speaker.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/state.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/storage.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/ui/fullscreen.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/ui/hint.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/ui/loader.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/ui/look-picker.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/ui/menus.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/ui/messages.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/ui/settings.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/ui/sliders.js?v=7be1cc01">
+  <link rel="modulepreload" href="js/ui/sound.js?v=7be1cc01">
+  <link rel="preload" href="shaders/shadow.frag?v=7be1cc01" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shadow.vert?v=7be1cc01" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shape.frag?v=7be1cc01" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shape.vert?v=7be1cc01" as="fetch" crossorigin>
+  <script type="module" src="js/main.js?v=7be1cc01"></script>
   <!-- end of stamp -->
 </head>
 <body class="loading">
@@ -90,12 +92,12 @@
     <div id="loader-bar"><i></i></div>
     <p id="loader-slow">Still loading. Slow connections can take a little longer.</p>
   </div>
-  <script src="js/watch.js?v=53404e28"></script>
-  <link rel="stylesheet" href="css/base.css?v=53404e28">
-  <link rel="stylesheet" href="css/icons.css?v=53404e28">
-  <link rel="stylesheet" href="css/controls.css?v=53404e28">
-  <link rel="stylesheet" href="css/menus.css?v=53404e28">
-  <link rel="stylesheet" href="css/messages.css?v=53404e28">
+  <script src="js/watch.js?v=7be1cc01"></script>
+  <link rel="stylesheet" href="css/base.css?v=7be1cc01">
+  <link rel="stylesheet" href="css/icons.css?v=7be1cc01">
+  <link rel="stylesheet" href="css/controls.css?v=7be1cc01">
+  <link rel="stylesheet" href="css/menus.css?v=7be1cc01">
+  <link rel="stylesheet" href="css/messages.css?v=7be1cc01">
 
   <canvas id="block" role="img" aria-label="A chunky block with something to fidget with on each of its six sides"></canvas>
 

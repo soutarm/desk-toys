@@ -7,7 +7,7 @@ A chunky block with something to fidget with on each side. Swipe beside whatever
 | Click | A rocker, a button that springs back and one that stays down |
 | Pop | Nine bubbles. Pop them all and they come back in a wave |
 | Spin | A spinner to flick or tap |
-| Turn | A dial with magnetic notches |
+| Turn | A dial with magnetic notches. The ball in the middle rolls any way and clicks when it is pressed |
 | Roll | Five magnetic balls that snap together and pull apart |
 | Slide | Two sliders that cling to each stop and jump to the next. The second has twice as many |
 
