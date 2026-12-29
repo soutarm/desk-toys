@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="118" height="270" viewBox="0 0 118 270">
-<defs><clipPath id="glass"><path d="M40 40h38l22 142H18z"/></clipPath></defs>
-    <ellipse cx="59" cy="260" rx="52" ry="8" fill="#d98a2c"/>
-    <g clip-path="url(#glass)"><rect width="118" height="190" fill="#d8dcea"/><rect y="110" width="118" height="80" fill="#c9cee0"/>
-      <g fill="#b98a93"><ellipse cx="59" cy="186" rx="46" ry="22"/><ellipse cx="46" cy="166" rx="17" ry="11"/></g></g>
-    <path d="M44 50l-14 104" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
-    <path d="M44 8h30l6 34H38z" fill="#17325c"/><path d="M14 180h90l-16 34 18 46H12l18-46z" fill="#17325c"/><path d="M22 186h74l-3 7H25z" fill="#4a6ba3"/>
-</svg>

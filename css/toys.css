@@ -43,10 +43,6 @@ main {
   background: #fff;
   transform: rotate(3deg);
 }
-.name small {
-  display: block;
-  font: 800 calc(14 * var(--u)) / 1.25 Nunito, system-ui, sans-serif;
-}
 #toys a:hover img {
   transform: rotate(-2deg);
 }

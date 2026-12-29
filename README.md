@@ -5,6 +5,7 @@ Toys to play with in a browser. `index.html` is the desk they sit on.
 | Toy | Folder |
 | --- | --- |
 | Blue ocean | [`blue-ocean/`](blue-ocean/) |
+| Lava lamp | [`lava-lamp/`](lava-lamp/) |
 
 There is nothing to install or build. The pages need a web server, because browsers will not load modules from a file opened directly:
 

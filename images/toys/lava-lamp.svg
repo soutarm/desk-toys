@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="118" height="270" viewBox="0 0 118 270"><style>@keyframes rise{0%,100%{transform:translateY(0)}50%{transform:translateY(-74px)}}@keyframes sink{0%,100%{transform:translateY(0)}50%{transform:translateY(58px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><clipPath id="glass"><path d="M40 40h38l22 142H18z"/></clipPath></defs>
+    <ellipse cx="59" cy="260" rx="52" ry="8" fill="#d98a2c"/>
+    <g clip-path="url(#glass)"><rect width="118" height="190" fill="#8a1fc0"/><rect y="110" width="118" height="80" fill="#e23fc0"/>
+      <g fill="#ff6a1a"><ellipse cx="59" cy="186" rx="46" ry="22"/><g style="animation: rise 9s ease-in-out infinite"><ellipse cx="50" cy="146" rx="17" ry="20"/></g><g style="animation: sink 11s ease-in-out infinite"><ellipse cx="66" cy="74" rx="13" ry="15"/><circle cx="54" cy="106" r="7"/></g></g></g>
+    <path d="M44 50l-14 104" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+    <path d="M44 8h30l6 34H38z" fill="#17325c"/><path d="M14 180h90l-16 34 18 46H12l18-46z" fill="#17325c"/><path d="M22 186h74l-3 7H25z" fill="#4a6ba3"/>
+</svg>
