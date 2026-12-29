@@ -1,25 +1,31 @@
-// Draws a frame: the wax as soft dots, a very soft copy to tell how thick it is, then the lamp in one pass
+// Draws a frame: the wax as soft dots, a very soft copy to tell how thick it is, then the lamp and the room in one pass
 import {MAX_WAX} from '../config.js';
 import {settings, state} from '../state.js';
-import {shapeLamp} from '../shape.js';
+import {LAMPS, bottle} from '../lamps.js';
+import {layOut} from '../layout.js';
 import {px, py, heat, count, W, H} from '../sim/wax.js';
+import {blobOf} from '../sim/blobs.js';
 import {canvas, gl, loadShaders, buildPrograms, paintedTexture, makeTarget, dropTarget, drawInto} from './webgl.js';
 import {paintMetal} from './metal.js';
-import {rgb, warmer, waxShades, liquidShades} from './colours.js';
+import {paintRoom} from './room.js';
+import {waxShades, lightShades} from './colours.js';
 
 const DETAIL = 3, SOFT_DETAIL = 1.5;        // texels to one of the simulation's units
 const DOT = 4.5;                            // how far a dot reaches, in the same units
-const dots = new Float32Array(MAX_WAX * 3);
-let programs, precise, buffer, metal, field, soft, spare, builtFor = '', paintedFor = '';
+const dots = new Float32Array(MAX_WAX * 4);
+// How far back in the liquid each bit of wax is, 0 to 1. Every blob has its own place, and wax eases to it when blobs join or part.
+const back = new Float32Array(MAX_WAX), backOf = blob => blob ? blob * 37 % 64 / 64 : .3;
+let programs, precise, buffer, metal, room, field, soft, spare, builtFor = '', paintedFor = '';
+let lamp, place, outline;                   // the lamp on show, where it stands, and the shape of its glass
 
 export const loadAssets = loadShaders;
 
 export function initRenderer() {
   precise = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
-  programs = buildPrograms(); buffer = gl.createBuffer(); metal = undefined; field = null; builtFor = paintedFor = '';
+  programs = buildPrograms(); buffer = gl.createBuffer(); metal = room = undefined; field = null; builtFor = paintedFor = '';
 }
 
-// Keeps the targets and the painted metal the right size and colour
+// Keeps the targets and the painted parts the right size, and the right lamp
 function prepare() {
   const size = [W, H].map(n => n.toFixed(2)).join();
   if (size !== builtFor) {
@@ -28,10 +34,13 @@ function prepare() {
     soft = makeTarget(Math.ceil(W * SOFT_DETAIL), Math.ceil(H * SOFT_DETAIL), precise); spare = makeTarget(soft.width, soft.height, precise);
     builtFor = size;
   }
-  const paint = [canvas.width, canvas.height, settings.waxHue].join();
+  const paint = [canvas.width, canvas.height, settings.lamp].join();
   if (paint !== paintedFor) {
-    const glow = 'rgb(' + rgb(warmer(settings.waxHue, 30), 1, .6).map(c => Math.round(c * 255)).join() + ')';
-    metal = paintedTexture(paintMetal(canvas.width, canvas.height, canvas.width / canvas.clientWidth, glow), metal); paintedFor = paint;
+    lamp = LAMPS[settings.lamp]; place = layOut(canvas.clientWidth, canvas.clientHeight, lamp);
+    const sharp = canvas.width / canvas.clientWidth, {sides, width} = bottle(lamp);
+    room = paintedTexture(paintRoom(canvas.width, canvas.height, sharp, place), room);
+    metal = paintedTexture(paintMetal(canvas.width, canvas.height, sharp, place, lamp), metal);
+    outline = Float32Array.from(sides, half => half * 2 / width); paintedFor = paint;
   }
 }
 
@@ -40,11 +49,11 @@ const fullScreen = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
 
 function drawWax() {
   const {program, at} = programs.particle;
-  for (let k = 0, q = 0; k < count; k++) { dots[q++] = px[k]; dots[q++] = py[k]; dots[q++] = heat[k]; }
+  for (let k = 0, q = 0; k < count; k++) { dots[q++] = px[k]; dots[q++] = py[k]; dots[q++] = heat[k]; dots[q++] = back[k] += (backOf(blobOf[k]) - back[k]) * .02; }
   drawInto(field); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.useProgram(program); gl.uniform2f(at.size, W, H); gl.uniform1f(at.dot, DOT * 2 * DETAIL);
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, dots.subarray(0, count * 3), gl.DYNAMIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, dots.subarray(0, count * 4), gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, count); gl.disable(gl.BLEND);
   gl.disableVertexAttribArray(0);
 }
@@ -57,14 +66,17 @@ function soften(reach) {
 }
 
 function drawLamp(seconds) {
-  const {program, at} = programs.lamp, {finger} = state, h = canvas.clientHeight, {glass} = shapeLamp(canvas.clientWidth, h);
+  const {program, at} = programs.lamp, {finger} = state, {glass, stands, desk, scale} = place;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(program);
-  Object.entries({field: field.texture, soft: soft.texture, metal}).forEach(([name, texture], i) => { useTexture(i, texture); gl.uniform1i(at[name], i); });
-  gl.uniform2f(at.glass, 1 - (glass.top + glass.height) / h, glass.height / h); gl.uniform2f(at.size, W, H);
-  gl.uniform1f(at.time, seconds % 3600); gl.uniform3f(at.finger, finger.x, finger.y, finger.glow); gl.uniform1f(at.heat, settings.heat);
-  const wax = waxShades(settings.waxHue), liquid = liquidShades(settings.liquidHue);
+  Object.entries({field: field.texture, soft: soft.texture, metal, room}).forEach(([name, texture], i) => { useTexture(i, texture); gl.uniform1i(at[name], i); });
+  gl.uniform2f(at.page, canvas.clientWidth, canvas.clientHeight); gl.uniform4f(at.glass, glass.left, glass.top, glass.width, glass.height);
+  gl.uniform1fv(at['outline[0]'], outline); gl.uniform3f(at.stand, stands, desk, scale * lamp.wide / 2);
+  gl.uniform2f(at.size, W, H); gl.uniform1f(at.time, seconds % 3600); gl.uniform1f(at.heat, settings.heat);
+  gl.uniform3f(at.finger, finger.x, finger.y, finger.glow);
+  const wax = waxShades(settings.waxHue), light = lightShades(settings.lightHue);
   gl.uniform3fv(at.waxDeep, wax.deep); gl.uniform3fv(at.waxMiddle, wax.middle); gl.uniform3fv(at.waxBright, wax.bright);
-  gl.uniform3fv(at.liquidLow, liquid.low); gl.uniform3fv(at.liquidMiddle, liquid.middle); gl.uniform3fv(at.liquidHigh, liquid.high);
+  gl.uniform3fv(at.liquidLow, light.low); gl.uniform3fv(at.liquidMiddle, light.middle); gl.uniform3fv(at.liquidHigh, light.high);
+  gl.uniform3fv(at.light, light.room);
   fullScreen();
 }
 

@@ -4,9 +4,9 @@
 import {MAX_WAX, clamp, mix} from '../config.js';
 
 export const MAX_BLOBS = 64;
-const USUAL = 105;                // bits in a blob of ordinary size
+const USUAL = 60;                // bits in a blob of ordinary size
 const LANDED = 18;                // a cool blob whose middle is this low has come home
-const POOL_KEEPS = .3;            // share of the wax that stays behind in the pool
+const POOL_KEEPS = .45;            // share of the wax that stays behind in the pool
 export const HOT = .95;           // the warmth at which a blob is let go
 
 export const blobOf = new Uint8Array(MAX_WAX);

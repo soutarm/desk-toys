@@ -2,7 +2,7 @@
 import {clamp} from './config.js';
 import {screenAngle, wantsStill} from './device.js';
 import {settings, state} from './state.js';
-import {shapeLamp} from './shape.js';
+import {LAMPS, bottle} from './lamps.js';
 import * as wax from './sim/wax.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
@@ -19,21 +19,21 @@ import {say} from './ui/messages.js';
 const STEP = 1 / 60, MOST_STEPS = 3, BUDGET = 10;        // milliseconds a frame: a phone that cannot keep up runs the wax slower instead of jerking
 const WARM_UP = 60;                         // steps
 const SETTLES = 5;                          // seconds the wax keeps moving after a touch while it is paused
-let width = 0, height = 0, angle = 0, size = 0;
+let width = 0, height = 0, angle = 0, size = 0, lamp = -1;
 let last = 0, owed = 0, nudge = 0, running = 1, awake = 0, request = 0;
 
-// Keeps up with the window: its size, its shape, and which way round the phone is. Also with the blob size.
+// Keeps up with the window, and with the lamp and blob size chosen. The lamp always stands upright on the screen.
 function fit() {
-  const w = canvas.clientWidth, h = canvas.clientHeight, a = screenAngle();
-  if (!w || !h || (w === width && h === height && a === angle && size === settings.size)) return;
-  const first = !width, quarter = first ? 0 : Math.round((a - angle + 360) / 90) % 4, {glass} = shapeLamp(w, h);
-  width = w; height = h; angle = a; size = settings.size;
-  const sharp = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
-  if (first) {
-    wax.fillLamp(glass.width, glass.height, settings.amount, size);
+  const w = canvas.clientWidth, h = canvas.clientHeight; angle = screenAngle();
+  if (w && h && (w !== width || h !== height)) {
+    width = w; height = h;
+    const sharp = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
+  }
+  if (lamp !== settings.lamp) {
+    lamp = settings.lamp; size = settings.size; wax.fillLamp(bottle(LAMPS[lamp]), settings.amount, size);
     for (let i = 0; i < WARM_UP; i++) wax.step(STEP, 0, -1, 1);         // rounds off the shapes before anyone sees them
-  } else wax.reshape(glass.width, glass.height, size, quarter);
+  } else if (size !== settings.size) { size = settings.size; wax.resize(bottle(LAMPS[lamp]), size); }
 }
 
 function down(dt) {                         // which way the wax is pulled, in g, in screen directions

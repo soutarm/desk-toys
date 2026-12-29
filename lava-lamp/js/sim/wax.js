@@ -44,11 +44,20 @@ const REST = (() => {
 })();
 
 // Bits of wax for a share of the glass
-export const bitsFor = amount => Math.min(MAX_WAX, Math.round(amount * W * H / (SPACING * SPACING * .866)));
+export const bitsFor = amount => Math.min(MAX_WAX, Math.round(amount * room / (SPACING * SPACING * .866)));
 
-function setSize(width, height, size) {
-  const unit = Math.sqrt(GLASS_AREA / (width * height)) / size;       // bigger blobs come from a smaller world, seen closer
-  W = width * unit; H = height * unit;
+// The bottle: how far the glass is from the middle at a height. Read from a list of half widths at even steps up the lamp.
+let sides = new Float32Array([1, 1]), room = GLASS_AREA;
+export function sideAt(y) {
+  const at = clamp(y / H, 0, 1) * (sides.length - 1), i = Math.min(at | 0, sides.length - 2);
+  return mix(sides[i], sides[i + 1], at - i);
+}
+// bottle: {width, height, sides} in any unit, as only its proportions matter
+function setSize(bottle, size) {
+  const area = bottle.sides.reduce((sum, half) => sum + half * 2, 0) / bottle.sides.length * bottle.height;
+  const unit = Math.sqrt(GLASS_AREA / area) / size;         // bigger blobs come from a smaller world, seen closer
+  W = bottle.width * unit; H = bottle.height * unit; room = GLASS_AREA / (size * size);
+  sides = Float32Array.from(bottle.sides, half => half * unit);
 }
 const add = (x, y, warmth, blob = 0) => {
   if (count >= MAX_WAX) return;
@@ -56,41 +65,38 @@ const add = (x, y, warmth, blob = 0) => {
 };
 
 // A lamp that has been on for a while: a pool at the bottom, and blobs on their way up and down.
-// width and height can be in any unit, only their proportions matter.
-const TALL = [[.64, .4, 1, .84], [.3, .64, .8, .78], [.64, .85, 1.1, .46], [.24, .27, .5, .34]];       // where, how big, how warm
-const WIDE = [[.14, .5, 1, .8], [.38, .74, 1.05, .46], [.62, .5, .85, .84], [.86, .72, 1, .4], [.5, .36, .45, .3]];
-export function fillLamp(width, height, amount, size) {
-  setSize(width, height, size); count = 0;
-  const wanted = bitsFor(amount), row = SPACING * .866, places = H > W ? TALL : WIDE;
-  const share = Math.min(wanted * .58, 105 * places.length) / places.reduce((sum, p) => sum + p[2] ** 2, 0);
-  places.forEach(([x, y, r, warmth], blob) => {
+const START = [[.68, .4, 1, .84], [.2, .62, .8, .78], [.6, .82, .9, .46], [.2, .25, .5, .34]];       // where, how big, how warm
+export function fillLamp(bottle, amount, size) {
+  setSize(bottle, size); count = 0;
+  const wanted = bitsFor(amount), row = SPACING * .866;
+  const share = Math.min(wanted * .45, 60 * START.length) / START.reduce((sum, p) => sum + p[2] ** 2, 0);
+  START.forEach(([x, y, r, warmth], blob) => {
     r *= Math.sqrt(share * SPACING * row / Math.PI);
+    const cx = W / 2 + (x - .5) * 2 * Math.max(0, sideAt(y * H) - r - SKIN);
     for (let j = -20; j <= 20; j++) for (let i = -20; i <= 20; i++) {
       const a = (i + (j & 1) / 2) * SPACING, b = j * row;
-      if (a * a + b * b / 1.3 < r * r && count < wanted) add(clamp(x * W + a, SKIN, W - SKIN), clamp(y * H + b, SKIN, H - SKIN), warmth, blob + 1);
+      if (a * a + b * b / 1.3 < r * r && count < wanted) add(cx + a, clamp(y * H + b, SKIN, H - SKIN), warmth, blob + 1);
     }
   });
-  for (let j = 0; count < wanted && j < 200; j++) for (let x = SKIN + (j & 1) * SPACING / 2; x < W - SKIN && count < wanted; x += SPACING) add(x, SKIN + j * row, .3);
+  for (let j = 0; count < wanted && j < 200; j++) {
+    const y = SKIN + j * row, half = sideAt(y) - SKIN;
+    for (let x = W / 2 - half + (j & 1) * SPACING / 2; x < W / 2 + half && count < wanted; x += SPACING) add(x, y, .3);
+  }
   measure(px, py, heat, count); setWait(1);
   for (const b of blobs) { b.warming = false; b.age = 0; }
   const id = gather(W * .3, 0, 90, px, py, count);          // and the next one nearly ready to go
   for (let k = 0; k < count; k++) if (id && blobOf[k] === id) heat[k] = .7;
 }
 
-// After the screen changes shape, or the blob size is changed. quarter: quarter turns of the page, anticlockwise,
-// so the wax stays where it was on the phone.
-export function reshape(width, height, size, quarter = 0) {
-  for (let i = 0; i < quarter; i++) {
-    for (let k = 0; k < count; k++) { const x = px[k], u = vx[k]; px[k] = H - py[k]; py[k] = x; vx[k] = -vy[k]; vy[k] = u; }
-    [W, H] = [H, W];
-  }
+// The blob size was changed: the same wax in the same bottle, seen from nearer or further away
+export function resize(bottle, size) {
   const oldW = W, oldH = H;
-  setSize(width, height, size); measure(px, py, heat, count);
+  setSize(bottle, size); measure(px, py, heat, count);
   const across = W / oldW, up = H / oldH;
   for (let k = 0; k < count; k++) {
     const blob = blobOf[k], {x, y} = blobs[blob];           // blobs move whole and keep their shape, the pool spreads out
     px[k] = clamp(blob ? x * across + px[k] - x : px[k] * across, SKIN, W - SKIN);
-    py[k] = clamp(blob ? y * up + py[k] - y : quarter ? py[k] * up : py[k] / across, SKIN, H - SKIN);
+    py[k] = clamp(blob ? y * up + py[k] - y : py[k] / across, SKIN, H - SKIN);
   }
 }
 
@@ -132,7 +138,7 @@ export function step(dt, gx, gy, pace) {
   const half = (Math.abs(dx) * W + Math.abs(dy) * H) / 2, floor = (Math.abs(dy) * W + Math.abs(dx) * H) / 2;
   const heightOf = (x, y) => half - (x - W / 2) * dx - (y - H / 2) * dy;
   const alongOf = (x, y) => (y - H / 2) * dx - (x - W / 2) * dy;
-  const floorAt = t => { const a = (t * 2 - 1) * floor; return [clamp(W / 2 + dx * half - dy * a, 0, W), clamp(H / 2 + dy * half + dx * a, 0, H)]; };
+  const floorAt = t => { const a = (t * 2 - 1) * floor; const y = clamp(H / 2 + dy * half + dx * a, 0, H), side = sideAt(y); return [W / 2 + clamp(dx * half - dy * a, -side, side), y]; };
   const speed = pace * Math.sqrt(clamp(H * Math.abs(dy) + W * Math.abs(dx), 60, 170) / 110);
   measure(px, py, heat, count); tendBlobs(dt * pace, px, py, count, heightOf, floorAt, alongOf, clamp(floor / 38, 1, 2.2)); moveCurrents(dt); findPairs();
 
@@ -162,7 +168,7 @@ export function step(dt, gx, gy, pace) {
     // the bulb warms the blob it is working on, everything else cools, fastest at the top
     let warmer = nextHeat[k] + (blob.heat - h) * Math.min(1, dt * .6);
     if (blob.warming) warmer += dt * pace * .24 * (HOT + .1 - h) * 2;
-    else if (blobOf[k]) warmer -= dt * pace * (.012 + .13 * height * height) * (h - .1);
+    else if (blobOf[k]) warmer -= dt * pace * (.012 + .22 * height * height) * (h - .1);
     else warmer += dt * pace * .3 * (.3 - h);
     nextHeat[k] = clamp(warmer, 0, 1);
     const lift = clamp((h - FLOATS) * 2.6, -1, 1) * LIFT * speed;
@@ -170,12 +176,18 @@ export function step(dt, gx, gy, pace) {
     let ax = -dx * lift + clamp(gx, -1, 1) * Math.abs(dy) * LEAN - dy * blob.aside * ASIDE, ay = -dy * lift + dx * blob.aside * ASIDE, u = nextX[k] + (flowX[k] - vx[k]) * slow, v = nextY[k] + (flowY[k] - vy[k]) * slow;
     if (jolt) { joltAt(x, y); ax += flow.x * jolt * 260; ay += flow.y * jolt * 260; }
     // the glass nudges wax away before it touches the sides
-    const side = 7; if (Math.abs(dy) > .7) { if (x < side) ax += (side - x) * 1.6; else if (x > W - side) ax -= (x - W + side) * 1.6; }
+    const gap = 7 - (sideAt(y) - Math.abs(ox)); if (gap > 0 && Math.abs(dy) > .7) ax -= Math.sign(ox) * gap * 1.6;
     u += ax * dt; v += ay * dt;
     const fast = Math.hypot(u, v); if (fast > TOP_SPEED) { u *= TOP_SPEED / fast; v *= TOP_SPEED / fast; }
     let qx = x + u * dt, qy = y + v * dt;
-    if (qx < SKIN) { qx = SKIN; u = Math.max(0, u); } else if (qx > W - SKIN) { qx = W - SKIN; u = Math.min(0, u); }
     if (qy < SKIN) { qy = SKIN; v = Math.max(0, v); } else if (qy > H - SKIN) { qy = H - SKIN; v = Math.min(0, v); }
+    const way = qx < W / 2 ? -1 : 1, over = Math.abs(qx - W / 2) - sideAt(qy) + SKIN;
+    if (over > 0) {                                          // slides along the glass, whichever way it leans there
+      const lean = (sideAt(qy + 1) - sideAt(qy - 1)) / 2, part = 1 / (1 + lean * lean), out = u * way - v * lean;
+      qx -= way * over * part; qy = clamp(qy + lean * over * part, SKIN, H - SKIN);
+      if (out > 0) { u -= way * out * part; v += lean * out * part; }
+      const inner = Math.max(0, sideAt(qy) - SKIN); qx = W / 2 + clamp(qx - W / 2, -inner, inner);
+    }
     px[k] = qx; py[k] = qy; vx[k] = u; vy[k] = v; heat[k] = nextHeat[k];
   }
 }

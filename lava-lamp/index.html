@@ -35,8 +35,10 @@
       <div id="main-toggles">
         <button id="tilt" aria-pressed="false"><span class="icon icon-tilt"></span>Tilt</button>
       </div>
-      <label for="wax-hue">Wax colour<input id="wax-hue" class="hue" type="range" min="0" max="359" value="14"><output for="wax-hue"><i></i></output></label>
-      <label for="liquid-hue">Liquid colour<input id="liquid-hue" class="hue" type="range" min="0" max="359" value="288"><output for="liquid-hue"><i></i></output></label>
+      <h3>Lamp<span id="lamp-name"></span></h3>
+      <div id="lamp-tiles" class="tiles" role="radiogroup" aria-label="Lamp"></div>
+      <label for="wax-hue">Wax colour<input id="wax-hue" class="hue" type="range" min="0" max="359" value="20"><output for="wax-hue"><i></i></output></label>
+      <label for="light-hue">Light colour<input id="light-hue" class="hue" type="range" min="0" max="359" value="288"><output for="light-hue"><i></i></output></label>
       <label for="amount">Amount<input id="amount" type="range" min="10" max="36" value="24"><output for="amount"></output></label>
       <label for="heat">Heat<input id="heat" type="range" min="40" max="200" step="5" value="100"><output for="heat"></output></label>
       <label for="size">Blob size<input id="size" type="range" min="75" max="150" step="5" value="100"><output for="size"></output></label>

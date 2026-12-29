@@ -15,12 +15,14 @@ export function warmer(hue, most) {
 }
 
 export const waxShades = hue => ({
-  deep: rgb(hue - mix(0, 14, hue > 20 && hue < 60 ? 1 : 0) + 360, .92, .36),
+  deep: rgb(hue - (hue > 20 && hue < 60 ? 8 : 0) + 360, .92, .36),
   middle: rgb(warmer(hue, 6), 1, .54),
   bright: rgb(warmer(hue, 36), 1, .66)
 });
-export const liquidShades = hue => ({
+// The light: the colour it gives the liquid, and the room around the lamp
+export const lightShades = hue => ({
   low: rgb(warmer(hue, 42), .95, .60),
   middle: rgb(hue, .72, .46),
-  high: rgb(hue + 352, .70, .27)
+  high: rgb(hue + 352, .70, .27),
+  room: rgb(warmer(hue, 8), .9, .62)
 });

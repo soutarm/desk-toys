@@ -46,6 +46,40 @@
   background: var(--accent);
   color: var(--on);
 }
+h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 6px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+h3 span {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.tiles button {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  padding: 2px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.tiles [aria-checked="true"] {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.tiles canvas {
+  position: static;
+  width: 44px;
+  height: 54px;
+  pointer-events: none;
+}
 #corner-buttons {
   position: absolute;
   right: calc(14px + var(--r));
@@ -139,7 +173,7 @@ input::-moz-range-thumb {
   box-shadow: 0 1px 5px #0006;
 }
 .hue {
-  --c: hsl(14 95% 55%);
+  --c: hsl(20 95% 55%);
 }
 .hue::-webkit-slider-runnable-track {
   background: linear-gradient(90deg, red, #ff0, #0f0, #0ff, #00f, #f0f, red);

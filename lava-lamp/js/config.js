@@ -1,6 +1,6 @@
 // Numbers shared by several files. Anything used in one place only lives there.
 
-export const GLASS_AREA = 10000;  // the glass is always this big in the simulation's own units, whatever the screen
+export const GLASS_AREA = 7000;   // every bottle holds this much, in the simulation's own units, whatever its shape
 export const SPACING = 1.8;       // how far apart bits of wax sit, in the same units
 export const MAX_WAX = 2400;      // bits of wax: enough for the most wax at the smallest blob size
 

@@ -5,7 +5,7 @@
   --l: env(safe-area-inset-left, 0px);
   --r: env(safe-area-inset-right, 0px);
   color-scheme: light dark;
-  --bg: #7a2fc0;
+  --bg: #1c2347;
   --ink: light-dark(#35124a, #fbeeff);
   --panel: light-dark(#fffaf5, #26142f);
   --accent: light-dark(#c2331a, #ff9a5c);
