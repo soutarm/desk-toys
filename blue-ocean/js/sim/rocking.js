@@ -19,7 +19,7 @@ export const restartRocking = () => { clock = 0; };
 export function rock(dt, push) {
   nudge += (push * .9 - nudge) * Math.min(1, dt * 6);
   clock += dt * settings.pace; sway += ((state.rocking ? 1 : 0) - sway) * Math.min(1, dt * 1.5);
-  sweep += (rockLimit() - sweep) * Math.min(1, dt * 2);
+  sweep += (rockLimit() * settings.depth - sweep) * Math.min(1, dt * 2);
   const angle = Math.sin(clock * BEAT) * sweep * sway + nudge;
   return [Math.sin(angle), -Math.cos(angle)];
 }

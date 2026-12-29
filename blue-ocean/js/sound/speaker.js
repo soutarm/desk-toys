@@ -1,13 +1,22 @@
 // Turns the sound on and off, and passes it news of the toy. The sound itself is made in voice.js.
-// Browsers only allow sound after a tap, so setSound has to be called from one.
-let context, voice, volume, opening, on = false, loud = .6;
+// Browsers only allow sound after a tap, on this page or on the one that led to it. Until then it waits, and onWaiting says so.
+let context, voice, volume, opening, on = false, loud = .6, told = false, tellWaiting = () => { };
 
 export const canSound = !!(window.AudioContext && window.AudioWorkletNode);
 export const listening = () => on && !!voice && context.state === 'running';
 export const tell = news => voice.port.postMessage(news);
 
+// Calls back with true when there should be sound but the browser is holding it back, and false once it plays
+export function onWaiting(call) { tellWaiting = call; }
+const PATIENCE = 500;                         // milliseconds: sound can take a moment to start, and that is not waiting
+let check;
+function look() {
+  clearTimeout(check); const held = () => on && !!voice && context.state !== 'running' && !document.hidden, say = now => { if (now !== told) tellWaiting(told = now); };
+  if (held()) check = setTimeout(() => say(held()), PATIENCE); else say(false);
+}
+
 async function open() {
-  context = new AudioContext({latencyHint: 'interactive'});
+  context = new AudioContext({latencyHint: 'interactive'}); context.onstatechange = look;
   volume = new GainNode(context, {gain: 0});
   volume.connect(new DynamicsCompressorNode(context, {threshold: -9, knee: 6, ratio: 12, attack: .003, release: .2})).connect(context.destination);
   await context.audioWorklet.addModule(new URL('./voice.js', import.meta.url) + new URL(import.meta.url).search);
@@ -22,7 +31,8 @@ export async function setSound(wanted) {
     context?.resume(); await opening;
     if (on) fade(loud * loud * 1.6);
   } else if (context) { fade(0); setTimeout(() => { if (!on) context.suspend(); }, 500); }
+  look();
 }
 export function setVolume(share) { loud = share; if (voice && on) fade(loud * loud * 1.6); }       // 0 to 1
 
-document.addEventListener('visibilitychange', () => { if (context && on) document.hidden ? context.suspend() : context.resume(); });
+document.addEventListener('visibilitychange', () => { if (context && on) document.hidden ? context.suspend() : context.resume(); look(); });

@@ -7,6 +7,7 @@ export const settings = {
   flip: 0.95,           // how lively the liquid is: thick liquid loses its movement sooner
   froth: 1,
   pace: 1,              // rocking speed
+  depth: 1,             // how far it rocks, as a share of what suits the tank
   tint: 0,              // hue shift away from the original blue, in turns
   quality: 1,           // cells per unit of tank area
   qualityChanged: 0     // when, so the change can wait until the slider rests

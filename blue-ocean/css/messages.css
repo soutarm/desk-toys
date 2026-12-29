@@ -32,6 +32,46 @@
     max-width: min(440px, calc(100% - 136px));
   }
 }
+/* sound is on, but the browser is waiting for a touch */
+#wake-sound {
+  position: absolute;
+  left: 50%;
+  top: calc(72px + var(--t));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 22px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 4px 18px #0005;
+  font-size: 15px;
+  font-weight: 600;
+  transform: translateX(-50%);
+  animation: beckon 1.4s ease-in-out infinite alternate;
+}
+#wake-sound[hidden] {
+  display: none;
+}
+@keyframes beckon {
+  to {
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+@media (max-height: 460px) {
+  #wake-sound {
+    top: calc(14px + var(--t));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wake-sound {
+    animation: none;
+  }
+}
 #hint {
   position: absolute;
   inset: 0;

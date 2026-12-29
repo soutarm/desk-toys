@@ -82,10 +82,10 @@ export class Voice {
     const washLoud = .62 * Math.pow(stir, 1.1) * swell, bodyLoud = .8 * Math.pow(rush, 1.2) * swell;
 
     // bubbles in the slosh: more and bigger the harder it is stirred, and a big one now and then when the boat is under
-    this.owed += time * (2.5 * Math.min(1, move * 6) + 230 * Math.pow(stir, 1.35) * runny + 16 * glug);
+    this.owed += time * (2.5 * Math.min(1, move * 6) + 150 * Math.pow(stir, 1.35) * runny + 16 * glug);
     while (this.owed > chance()) {
-      this.owed -= 1; const big = glug > .5 && chance() < .4, small = chance(), size = big ? 3.5 + chance() * 3 : (1 + 4 * Math.pow(small, 2.6)) * (1 + .35 * thick);
-      this.bubble(size, (big ? .13 : .045 + .075 * stir) * Math.pow(size / 3.2, .9) * Math.pow(chance(), 1.4), side);
+      this.owed -= 1; const big = glug > .5 && chance() < .4, small = chance(), size = big ? 4.5 + chance() * 4 : (1.4 + 5.2 * Math.pow(small, 2.6)) * (1 + .35 * thick);
+      this.bubble(size, (big ? .08 : .018 + .036 * stir) * Math.pow(size / 4.3, .9) * Math.pow(chance(), 1.4), side);
     }
     rings.play(left, right);
 

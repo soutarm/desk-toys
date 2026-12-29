@@ -1,6 +1,6 @@
 // The Sound button and its volume. Off until it is asked for.
 import {store} from '../storage.js';
-import {canSound, setSound, setVolume} from '../sound/speaker.js';
+import {canSound, onWaiting, setSound, setVolume} from '../sound/speaker.js';
 import {$, press, wake} from './menus.js';
 import {say} from './messages.js';
 import {showSlider} from './sliders.js';
@@ -18,9 +18,9 @@ export function initSound() {
   $('volume').value = store.get('volume', $('volume').defaultValue); showVolume();
   $('volume').oninput = () => { store.set('volume', $('volume').value); showVolume(); wake(); };
   $('sound').onclick = () => { turn(!on); wake(); };
-  if (!store.get('sound', 0)) return;
-  // It was on last time. Browsers wait for a touch before they allow sound, so the first one brings it back.
-  on = true; press($('sound'), true); $('volume').disabled = false;
-  const first = e => { removeEventListener('pointerup', first); removeEventListener('keyup', first); if (on && !e.target.closest?.('#sound')) turn(true); };
-  addEventListener('pointerup', first); addEventListener('keyup', first);
+  // Browsers can hold the sound back until the page is touched: on opening it, or after a call or another app. Say so, and let any touch do.
+  let waiting = false; onWaiting(now => { waiting = now; $('wake-sound').hidden = !now; });
+  const touched = e => { if (waiting && !e.target.closest?.('#sound')) turn(true); };
+  addEventListener('pointerup', touched, true); addEventListener('keyup', touched, true);
+  if (store.get('sound', 0) && canSound) turn(true);           // it was on last time
 }

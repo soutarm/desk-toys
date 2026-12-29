@@ -9,7 +9,7 @@ import {showSlider} from './sliders.js';
 const ORIGINAL_HUE = 212;
 const HUES = ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Mint', 'Cyan', 'Blue', 'Indigo', 'Purple', 'Magenta', 'Pink'];
 // slider: the name its value is remembered under. The value set in index.html is the default, and what Reset goes back to.
-const SAVED_AS = {hue: 'hue', fill: 'fill', thickness: 'thick', froth: 'froth', 'rocking-speed': 'pace', quality: 'fine'};
+const SAVED_AS = {hue: 'hue', fill: 'fill', thickness: 'thick', froth: 'froth', 'rocking-speed': 'pace', 'rocking-depth': 'depth', quality: 'fine'};
 
 function apply() {
   const value = Object.fromEntries(Object.keys(SAVED_AS).map(id => [id, +$(id).value]));
@@ -18,6 +18,7 @@ function apply() {
   settings.flip = 1 - .004 - .55 * Math.pow(value.thickness / 100, 2.2);
   settings.froth = value.froth / 100;
   settings.pace = value['rocking-speed'] / 100;
+  settings.depth = value['rocking-depth'] / 100;
   if (settings.quality !== value.quality / 100) { settings.quality = value.quality / 100; settings.qualityChanged = performance.now(); }
   for (const id in SAVED_AS) { store.set(SAVED_AS[id], value[id]); if (id !== 'hue') showSlider(id, value[id] + '%'); }
 
