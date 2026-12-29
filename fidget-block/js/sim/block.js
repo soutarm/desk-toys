@@ -1,7 +1,7 @@
 // The block: which side faces you, and turning it. It rolls over one edge at a time, left, right, up or down.
 import {clamp} from '../config.js';
 import {spring} from './ease.js';
-import {note} from './events.js';
+import {hide, note} from './events.js';
 import * as click from './click.js';
 import * as pop from './pop.js';
 import * as spin from './spin.js';
@@ -54,6 +54,8 @@ export function step(dt) {
     if (before > .06 && Math.abs(block.at - block.to) <= .06) note('land', 1, 0);
     if (!moved && block.at) settle();
   }
-  for (const {play} of SIDES) if (play.step(dt)) busy = true;
+  const front = frontSide();
+  for (const side of SIDES) { hide(side !== front); if (side.play.step(dt)) busy = true; }
+  hide(false);
   return busy;
 }

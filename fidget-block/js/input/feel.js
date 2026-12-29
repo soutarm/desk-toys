@@ -1,7 +1,7 @@
 // What each thing feels like. A page can only turn the motor on and off, not set how strong it is, so the difference is all in the rhythm:
 // [on, off, on...] in milliseconds. Anything under about 10 is barely felt, and a longer pulse feels stronger.
 const FEELS = {
-  rocker: [35, 45, 12],                 // a heavy clunk, then the far end settling
+  rocker: [38],                         // one heavy clunk
   down: [22], up: [10],                 // in firmly, out lightly
   pop: [12, 28, 30],                    // gives way, then bursts
   unpop: [14],

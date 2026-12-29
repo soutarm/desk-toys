@@ -27,7 +27,7 @@ const STEEL = {tint: [.93, .95, .97], metal: 1, rough: .02};
 // add(shape, x, y, height, look, own turn). looks: the colours chosen in Settings.
 const DRAW = {
   Click(add, {second, third, dark, pale}) {
-    const {x, y, high} = click.ROCKER, tilt = click.rocker.at * .14; add('rockerFrame', x, y, 0, dark); add('rocker', x, y, .07, pale, tipped(tilt));
+    const {x, y, high} = click.ROCKER, tilt = click.rocker.at * -.14; add('rockerFrame', x, y, 0, dark); add('rocker', x, y, .07, pale, tipped(tilt));
     const on = side => [x, y + side * high * .6 * Math.cos(tilt) - .13 * Math.sin(tilt), .2 * Math.cos(tilt) + side * high * .6 * Math.sin(tilt)];
     add('rockerLine', ...on(1), second, tipped(tilt)); add('rockerDot', ...on(-1), dark, tipped(tilt));
     click.BUTTONS.forEach((b, i) => { add('collar', b.x, b.y, 0, dark); add('button', b.x, b.y, -.1 * click.buttons[i].at, i ? third : second); });

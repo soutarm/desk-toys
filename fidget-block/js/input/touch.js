@@ -12,6 +12,8 @@ function spot(side, e) {
   const t = (1 + HIGH - dot(from, side.out)) / dot(way, side.out), p = from.map((v, i) => v + way[i] * t); return [dot(p, side.right), dot(p, side.up)];
 }
 export function initTouch(onPress) {
+  // Holding a finger still would make the phone give a long press buzz of its own
+  canvas.addEventListener('touchstart', e => e.preventDefault(), {passive: false}); canvas.oncontextmenu = e => e.preventDefault();
   canvas.onpointerdown = e => {
     if (finger || !state.view) return;
     canvas.setPointerCapture(e.pointerId); onPress();

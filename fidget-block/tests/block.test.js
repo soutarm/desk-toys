@@ -22,13 +22,21 @@ test('hurried turns in mixed directions still land square', () => {
   for (const [way, n] of [['y', 1], ['x', 1], ['x', 1], ['y', -1], ['x', -1], ['y', 1], ['y', 1]]) { B.rollOver(way, n); run(.05); }
   run(3); for (const v of B.facing()) assert.ok(Math.abs(v - Math.round(v)) < 1e-6); assert.equal(B.frontSide(), B.nextSide());
 });
+test('only the side facing you is heard and felt', () => {
+  for (const way of ['y', 'x']) for (let i = 0; i < 4 && B.frontSide().name !== 'Click'; i++) { B.rollOver(way, 1); run(2); }
+  assert.equal(B.frontSide().name, 'Click'); takeEvents();
+  roll.press(0, 0); roll.release(); Object.assign(roll.balls[0], {x: -.5, y: .2, vx: 3, vy: -1}); spin.spinner.speed = 20; run(3); assert.deepEqual(kinds(), []); spin.spinner.speed = 0;
+});
 test('a small drag springs back and a flick carries over', () => {
   const was = B.frontSide(); B.grab('y'); B.drag(.4); B.drop(0); run(2); assert.equal(B.frontSide(), was);
   B.grab('y'); B.drag(.4); B.drop(5); run(2); assert.notEqual(B.frontSide(), was);
 });
 test('the block goes still when left alone', () => { assert.equal(run(90), false); });
 test('the rocker flips, one button springs back and the other stays', () => {
-  takeEvents(); assert.ok(click.press(-.4, .2)); click.release(); run(1, click.step); assert.equal(click.rocker.at, 1);
+  takeEvents(); assert.ok(click.press(-.4, .2)); click.release(); run(1, click.step); assert.equal(click.rocker.at, 1); assert.deepEqual(kinds(), ['rocker']);
+  click.press(-.4, .4); run(1, click.step); click.release(); assert.ok(click.rocker.on, 'the end that is down stays down'); assert.deepEqual(kinds(), []);
+  click.press(-.4, -.2); run(2, click.step); click.release(); assert.equal(click.rocker.at, -1); assert.deepEqual(kinds(), ['rocker'], 'once, however long it is held');
+  click.press(-.4, -.3); click.move(-.4, .3); click.release(); assert.ok(click.rocker.on, 'rolling a finger across rocks it');
   assert.ok(click.press(.42, .4)); run(.3, click.step); assert.ok(click.buttons[0].at > .9); click.release(); run(1, click.step); assert.equal(click.buttons[0].at, 0);
   click.press(.42, -.4); click.release(); run(1, click.step); assert.ok(click.buttons[1].at > .5); click.press(.42, -.4); click.release(); run(1, click.step); assert.equal(click.buttons[1].at, 0);
   assert.equal(click.press(0, .9), false); click.release();
