@@ -1,0 +1,89 @@
+// Starts everything and runs the loop: work out which way is down, move the wax, draw
+import {clamp} from './config.js';
+import {screenAngle, wantsStill} from './device.js';
+import {settings, state} from './state.js';
+import {shapeLamp} from './shape.js';
+import * as wax from './sim/wax.js';
+import {canvas, gl} from './render/webgl.js';
+import {loadAssets, initRenderer, draw} from './render/renderer.js';
+import {initTouch, arrowPush} from './input/touch.js';
+import {initMotion, pull} from './input/motion.js';
+import {feelShake} from './input/shake.js';
+import {initMenus, openSheet, showSheet} from './ui/menus.js';
+import {initFullscreen} from './ui/fullscreen.js';
+import {initSettings} from './ui/settings.js';
+import {initSensorDetails} from './ui/sensor-details.js';
+import {startHint, endHint} from './ui/hint.js';
+import {say} from './ui/messages.js';
+
+const STEP = 1 / 60, MOST_STEPS = 3, BUDGET = 10;        // milliseconds a frame: a phone that cannot keep up runs the wax slower instead of jerking
+const WARM_UP = 60;                         // steps
+const SETTLES = 5;                          // seconds the wax keeps moving after a touch while it is paused
+let width = 0, height = 0, angle = 0, size = 0;
+let last = 0, owed = 0, nudge = 0, running = 1, awake = 0, request = 0;
+
+// Keeps up with the window: its size, its shape, and which way round the phone is. Also with the blob size.
+function fit() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, a = screenAngle();
+  if (!w || !h || (w === width && h === height && a === angle && size === settings.size)) return;
+  const first = !width, quarter = first ? 0 : Math.round((a - angle + 360) / 90) % 4, {glass} = shapeLamp(w, h);
+  width = w; height = h; angle = a; size = settings.size;
+  const sharp = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
+  if (first) {
+    wax.fillLamp(glass.width, glass.height, settings.amount, size);
+    for (let i = 0; i < WARM_UP; i++) wax.step(STEP, 0, -1, 1);         // rounds off the shapes before anyone sees them
+  } else wax.reshape(glass.width, glass.height, size, quarter);
+}
+
+function down(dt) {                         // which way the wax is pulled, in g, in screen directions
+  nudge += (arrowPush() * .8 - nudge) * Math.min(1, dt * 5);
+  if (!state.tilting) return [nudge, -1];
+  const a = angle * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return [pull.x * c - pull.y * s + nudge, pull.x * s + pull.y * c];
+}
+
+function frame(now) {
+  request = requestAnimationFrame(frame);
+  if (gl.isContextLost()) return;
+  const dt = clamp((now - last) / 1000, 0, .1); last = now;
+  fit(); if (!width) return;
+
+  const {gravity, finger} = state;
+  [gravity.x, gravity.y] = down(dt);
+  if (state.tilting) { const hard = feelShake(dt, gravity.x, gravity.y); if (hard) wax.shake(hard); }
+  finger.glow += ((finger.on ? 1 : 0) - finger.glow) * Math.min(1, dt * 6);
+
+  awake = finger.on || Math.abs(nudge) > .05 ? SETTLES : awake - dt;
+  running += ((state.flowing || state.tilting || awake > 0 ? 1 : 0) - running) * Math.min(1, dt * 2);
+  owed = Math.min(owed + dt, STEP * MOST_STEPS);
+  const began = performance.now();
+  for (; owed >= STEP * .98 && performance.now() - began < BUDGET; owed -= STEP) {
+    wax.setAmount(settings.amount);
+    if (running < .01) continue;
+    if (finger.on) { wax.touch(STEP, finger.x, finger.y, finger.sx, finger.sy); finger.sx *= .8; finger.sy *= .8; }
+    wax.step(STEP * running, gravity.x, gravity.y, settings.heat);
+  }
+  draw(now / 1000);
+}
+
+// Nothing runs while the page is out of sight, and time does not jump when it comes back
+function watch() {
+  cancelAnimationFrame(request); request = 0;
+  if (!document.hidden) { last = performance.now(); request = requestAnimationFrame(frame); }
+}
+
+async function start() {
+  state.flowing = !wantsStill; running = state.flowing ? 1 : 0; angle = screenAngle();
+  initMenus(); initFullscreen(); initSettings(); initSensorDetails();
+  initTouch(() => { endHint(); if (openSheet()) showSheet(); });        // touching the lamp puts any menu away
+  if (!gl) return say('This browser cannot draw the lamp because WebGL 2 is off.', 60000);
+  initMotion();
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', initRenderer);
+  try { await loadAssets(); }
+  catch { return say('Some of the lamp did not load. Check your connection, then reload the page.', 60000); }
+  initRenderer(); startHint();
+  document.addEventListener('visibilitychange', watch); watch();
+}
+start();

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lava lamp</title>
+  <meta name="description" content="A lava lamp desk toy. Watch the wax rise and sink, tilt your phone to make it lean, or drag to push and warm it.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/icons.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/menus.css">
+  <link rel="stylesheet" href="css/messages.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <canvas id="lamp" role="img" aria-label="A lava lamp with blobs of glowing wax that rise and sink"></canvas>
+
+  <!-- First visit: shows that the wax can be touched -->
+  <div id="hint" hidden>
+    <img id="hint-hand" src="images/icons/hand.svg" alt="">
+    <p id="hint-text" role="status"></p>
+  </div>
+
+  <div id="controls">
+    <a id="home" href="../" aria-label="All desk toys" title="All desk toys"><span class="icon icon-home"></span></a>
+    <div id="corner-buttons">
+      <button id="fullscreen" aria-label="Enter full screen" title="Full screen" hidden><span class="icon icon-expand"></span></button>
+      <button id="sensors-button" aria-label="Sensor details" title="Sensor details" aria-expanded="false" aria-controls="sensors"><span class="icon icon-info"></span></button>
+    </div>
+
+    <p id="message" role="status" hidden></p>
+
+    <section id="settings" class="sheet" aria-label="Settings" hidden>
+      <header>Settings<button class="close" aria-label="Close"><span class="icon icon-close"></span></button></header>
+      <div id="main-toggles">
+        <button id="tilt" aria-pressed="false"><span class="icon icon-tilt"></span>Tilt</button>
+      </div>
+      <label for="wax-hue">Wax colour<input id="wax-hue" class="hue" type="range" min="0" max="359" value="14"><output for="wax-hue"><i></i></output></label>
+      <label for="liquid-hue">Liquid colour<input id="liquid-hue" class="hue" type="range" min="0" max="359" value="288"><output for="liquid-hue"><i></i></output></label>
+      <label for="amount">Amount<input id="amount" type="range" min="10" max="36" value="24"><output for="amount"></output></label>
+      <label for="heat">Heat<input id="heat" type="range" min="40" max="200" step="5" value="100"><output for="heat"></output></label>
+      <label for="size">Blob size<input id="size" type="range" min="75" max="150" step="5" value="100"><output for="size"></output></label>
+      <div id="settings-actions">
+        <button id="flowing">Pause wax</button>
+        <button id="reset">Reset</button>
+      </div>
+    </section>
+
+    <section id="sensors" class="sheet" aria-label="Sensor details" hidden>
+      <header>Sensor details<button class="close" aria-label="Close"><span class="icon icon-close"></span></button></header>
+      <dl id="sensor-list"></dl>
+    </section>
+
+    <div id="menu-buttons">
+      <button id="settings-button" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings"><span class="icon icon-cog"></span></button>
+    </div>
+  </div>
+</body>
+</html>

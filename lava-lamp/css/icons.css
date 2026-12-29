@@ -1,0 +1,32 @@
+/* Icons take the colour of the text around them, so each file is used as a mask */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  pointer-events: none;
+  -webkit-mask: var(--icon) center/contain no-repeat;
+  mask: var(--icon) center/contain no-repeat;
+}
+.icon-close {
+  --icon: url("../images/icons/close.svg");
+}
+.icon-cog {
+  --icon: url("../images/icons/cog.svg");
+}
+.icon-expand {
+  --icon: url("../images/icons/expand.svg");
+}
+.icon-home {
+  --icon: url("../images/icons/home.svg");
+}
+.icon-info {
+  --icon: url("../images/icons/info.svg");
+}
+.icon-shrink {
+  --icon: url("../images/icons/shrink.svg");
+}
+.icon-tilt {
+  --icon: url("../images/icons/tilt.svg");
+}
