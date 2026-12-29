@@ -16,7 +16,7 @@ const sources = {};
 
 export async function loadShaders() {
   await Promise.all([...new Set([NOISE, ...Object.values(PARTS).flat()])].map(async file => {
-    const reply = await fetch(new URL('../../shaders/' + file, import.meta.url));
+    const reply = await fetch(new URL('../../shaders/' + file, import.meta.url) + new URL(import.meta.url).search);
     if (!reply.ok) throw Error('Could not load ' + file);
     sources[file] = await reply.text();
   }));

@@ -53,6 +53,12 @@
   font-weight: 600;
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
+#sensors-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
 dl {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

@@ -75,10 +75,6 @@ body {
   font-size: 15px;
   animation: appear 0.6s 10s both;
 }
-#loader .failed-text {
-  display: none;
-  max-width: 290px;
-}
 #patch {
   position: relative;
   width: 132px;
@@ -109,13 +105,14 @@ body:not(.loading) #loader {
   opacity: 0;
   pointer-events: none;
 }
-.failed #patch,
-.failed #loader .late,
-.failed #loader .busy-text {
-  display: none;
-}
-.failed #loader .failed-text {
-  display: block;
+#loader button {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: #3d2c1a;
+  font: inherit;
 }
 @keyframes rake {
   0%,

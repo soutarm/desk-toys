@@ -27,11 +27,22 @@ vec3 roomAt(vec2 spot) {
   float reach = min(glass.w, page.x * .42);
   float far = max(length(spot - middle) - glass.z * .4, 0.) / reach;
   float near = .72 / (1. + pow(far * 2.5, 2.)) * (.86 + .14 * heat);
+  // The bulb throws the shadows of the blobs on the wall behind, larger and softer. Follow the light back from the wall to where
+  // it passed through the glass, and see how much wax was there.
+  vec2 bulb = vec2(middle.x, glass.y + glass.w * 1.06), from = bulb + (spot - bulb) / 1.75;
+  float shade = 0.;
+  for (int i = 0; i < 9; i++) {
+    vec2 at = from + vec2(float(i % 3) - 1., float(i / 3) - 1.) * glass.w * .035;
+    vec2 g = vec2((at.x - glass.x) / glass.z, 1. - (at.y - glass.y) / glass.w);
+    if (g.y > 0. && g.y < 1. && g.x > 0. && g.x < 1.) shade += smoothstep(.12, .85, thick(g)) / 9.;
+  }
   float onDesk = smoothstep(stand.y - 1., stand.y + 1., spot.y);
   // the desk catches a pool of light, and the lamp's own shadow under its foot
   vec2 pool = (spot - vec2(middle.x, stand.x)) / vec2(stand.z * 3.2, stand.z * 1.1);
   near += onDesk * .5 * exp(-dot(pool, pool));
-  vec3 lit = paint * (vec3(.17, .19, .36) + light * near * 1.05) + light * near * near * mix(.30, .05, onDesk);
+  // a little of the wax's colour comes through with the light
+  shade *= 1. - onDesk;
+  vec3 lit = paint * (vec3(.17, .19, .36) + light * near * 1.05 * (1. - .48 * shade) + waxMiddle * near * .16 * shade) + light * near * near * mix(.30, .05, onDesk) * (1. - .5 * shade);
   vec2 foot = (spot - vec2(middle.x, stand.x - 1.)) / vec2(stand.z * 1.12, max(3., stand.z * .2));
   return lit * (1. - onDesk * .5 * smoothstep(1.25, .55, length(foot)));
 }

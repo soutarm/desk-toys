@@ -15,7 +15,7 @@ export function showSheet(name) {                           // no name: close
 }
 function close() {                                          // and put the keyboard back where it was
   const name = openSheet(); showSheet();
-  if (name) $(SHEETS[name]).focus({preventScroll: true});
+  if (name) (name === 'sensors' ? $('settings-button') : $(SHEETS[name])).focus({preventScroll: true});       // that one is inside Settings
 }
 
 let fading;

@@ -20,6 +20,7 @@ export function stamped(toy) {
     '<!-- Written by tools/stamp.js. Do not edit by hand. -->',
     '<script type="importmap">{"imports": {', scripts.map(file => `  "./${file}": "./${file}${v}"`).join(',\n'), '}}</script>',
     ...scripts.map(file => `<link rel="modulepreload" href="${file}${v}">`),
+    ...files.filter(file => file.startsWith('shaders/')).map(file => `<link rel="preload" href="${file}${v}" as="fetch" crossorigin>`),
     `<script type="module" src="js/main.js${v}"></script>`,
     '<!-- end of stamp -->'
   ].join('\n').replace(/^/gm, '  ');

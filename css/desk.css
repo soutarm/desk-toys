@@ -1,9 +1,10 @@
 /* The room: wall, desk and the things around the toys.
    Everything is measured in --u, which grows with the window, so the scene keeps its proportions.
-   On a tall screen the scene is 390 units wide. On a wide one it is 900 by 420. */
+   On a tall screen the scene is 390 units wide. On a wide one it is 1000 by 420. */
 :root {
-  --u: min(100vw / 390, 100svh / 750);
-  --desk: calc(168 * var(--u) + env(safe-area-inset-bottom));
+  --u: min(100vw / 390, 100svh / 820);
+  --desk: calc(250 * var(--u) + env(safe-area-inset-bottom));
+  --front: calc(52 * var(--u) + env(safe-area-inset-bottom)); /* the front edge of the desk, below its top */
   --ink: #17325c;
 }
 * {
@@ -47,19 +48,19 @@ header p {
 }
 #window {
   right: calc(18 * var(--u));
-  top: calc(196 * var(--u) + env(safe-area-inset-top));
+  top: calc(180 * var(--u) + env(safe-area-inset-top));
   width: calc(160 * var(--u));
 }
 #shelf {
   left: calc(24 * var(--u));
-  top: calc(238 * var(--u) + env(safe-area-inset-top));
+  top: calc(212 * var(--u) + env(safe-area-inset-top));
   width: calc(150 * var(--u));
 }
 #desk {
   inset: auto 0 0;
   height: var(--desk);
   border-top: calc(16 * var(--u)) solid #ffd38a;
-  background: linear-gradient(#ffb84d 55%, #e08a2c 0);
+  background: linear-gradient(to top, #e08a2c var(--front), transparent 0) #ffb84d;
 }
 /* the drawer */
 #desk::before,
@@ -70,14 +71,14 @@ header p {
   transform: translateX(-50%);
 }
 #desk::before {
-  top: 66%;
+  top: calc(100% - var(--front) + 10 * var(--u));
   bottom: 0;
   width: calc(154 * var(--u));
   border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
   background: #c97420;
 }
 #desk::after {
-  top: 75%;
+  top: calc(100% - var(--front) + 22 * var(--u));
   width: calc(50 * var(--u));
   height: calc(12 * var(--u));
   border-radius: calc(6 * var(--u));
@@ -89,16 +90,17 @@ header p {
   width: calc(72 * var(--u));
 }
 #pencil {
-  left: calc(8 * var(--u));
-  bottom: calc(var(--desk) - 84 * var(--u));
+  right: calc(12 * var(--u));
+  bottom: calc(var(--front) + 34 * var(--u));
   width: calc(118 * var(--u));
   transform: rotate(-6deg);
 }
 
 @media (min-aspect-ratio: 1/1) {
   :root {
-    --u: min(100vw / 900, 100svh / 420);
+    --u: min(100vw / 1000, 100svh / 420);
     --desk: calc(100 * var(--u) + env(safe-area-inset-bottom));
+    --front: calc(38 * var(--u) + env(safe-area-inset-bottom));
   }
   header {
     left: calc(44 * var(--u) + env(safe-area-inset-left));
@@ -122,10 +124,11 @@ header p {
     width: calc(130 * var(--u));
   }
   #mug {
-    right: calc(120 * var(--u));
+    right: calc(44 * var(--u));
     bottom: calc(var(--desk) - 20 * var(--u));
   }
   #pencil {
+    right: auto;
     left: calc(110 * var(--u));
     bottom: calc(var(--desk) - 46 * var(--u));
   }

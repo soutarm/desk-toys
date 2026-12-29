@@ -2,6 +2,6 @@
 import {$} from './menus.js';
 
 export function endLoading() {
-  document.body.classList.remove('loading');
+  document.body.classList.remove('loading'); dispatchEvent(new Event('toy-started'));
   setTimeout(() => { $('loader').hidden = true; }, 600);
 }
