@@ -15,6 +15,7 @@ import {initSettings} from './ui/settings.js';
 import {initSensorDetails} from './ui/sensor-details.js';
 import {startHint, endHint} from './ui/hint.js';
 import {say} from './ui/messages.js';
+import {hideLoader} from './ui/loader.js';
 
 const STEP = 1 / 60, MOST_STEPS = 3, BUDGET = 10;        // milliseconds a frame: a phone that cannot keep up runs the wax slower instead of jerking
 const WARM_UP = 60;                         // steps
@@ -77,13 +78,13 @@ async function start() {
   state.flowing = !wantsStill; running = state.flowing ? 1 : 0; angle = screenAngle();
   initMenus(); initFullscreen(); initSettings(); initSensorDetails();
   initTouch(() => { endHint(); if (openSheet()) showSheet(); });        // touching the lamp puts any menu away
-  if (!gl) return say('This browser cannot draw the lamp because WebGL 2 is off.', 60000);
+  if (!gl) { hideLoader(); return say('This browser cannot draw the lamp because WebGL 2 is off.', 60000); }
   initMotion();
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', initRenderer);
   try { await loadAssets(); }
-  catch { return say('Some of the lamp did not load. Check your connection, then reload the page.', 60000); }
-  initRenderer(); startHint();
+  catch { hideLoader(); return say('Some of the lamp did not load. Check your connection, then reload the page.', 60000); }
+  initRenderer(); last = performance.now(); frame(last); hideLoader(); startHint();
   document.addEventListener('visibilitychange', watch); watch();
 }
 start();

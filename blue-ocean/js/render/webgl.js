@@ -1,4 +1,5 @@
 // Small helpers around WebGL 2
+import {track} from '../ui/loader.js';
 
 export const canvas = document.getElementById('tank');
 export const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, powerPreference: 'high-performance'});
@@ -15,11 +16,11 @@ const USES_DYE = ['bubble.frag', 'water.frag'];
 const sources = {};
 
 export async function loadShaders() {
-  await Promise.all([...new Set(['dye.glsl', ...Object.values(PAIRS).flat()])].map(async file => {
-    const reply = await fetch(new URL('../../shaders/' + file, import.meta.url));
+  await Promise.all([...new Set(['dye.glsl', ...Object.values(PAIRS).flat()])].map(file => track((async () => {
+    const reply = await fetch(new URL('../../shaders/' + file, import.meta.url) + new URL(import.meta.url).search);          // the same version as this script
     if (!reply.ok) throw Error('Could not load ' + file);
     sources[file] = await reply.text();
-  }));
+  })())));
 }
 
 // Returns {name: {program, at}}, where at holds the uniform locations by name

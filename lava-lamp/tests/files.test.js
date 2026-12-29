@@ -7,7 +7,7 @@ const here = new URL('../', import.meta.url), has = path => existsSync(new URL(p
 const scripts = readdirSync(new URL('js/', here), {recursive: true}).filter(file => file.endsWith('.js')).map(file => 'js/' + file);
 
 test('every file named in the page and styles exists', () => {
-  for (const [, path] of read('index.html').matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(has(path), path);
+  for (const [, path] of read('index.html').matchAll(/(?:src|href)="([^"?]+)[^"]*"/g)) assert.ok(has(path), path);
   for (const file of readdirSync(new URL('css/', here))) for (const [, path] of read('css/' + file).matchAll(/url\("\.\.\/([^"]+)"\)/g)) assert.ok(has(path), path);
 });
 test('every shader the code loads exists', () => {
@@ -25,4 +25,9 @@ test('scripts only import files from this toy, and they exist', () => {
 });
 test('the simulation knows nothing about drawing, sensors or menus', () => {
   for (const file of scripts.filter(file => file.startsWith('js/sim/'))) assert.doesNotMatch(read(file), /\.\.\/(render|input|ui|state|device)|document|window/, file);
+});
+test('every script is listed for early loading, and nothing else is', () => {
+  const listed = [...read('index.html').matchAll(/modulepreload" href="([^"?]+)/g)].map(m => m[1]).sort();
+  const there = readdirSync(new URL('js/', here), {recursive: true}).filter(file => file.endsWith('.js') && !['main.js', 'watch.js'].includes(file)).map(file => 'js/' + file).sort();
+  assert.deepEqual(listed, there);
 });

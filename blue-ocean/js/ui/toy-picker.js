@@ -15,7 +15,7 @@ function addTiles(id, toys, none, onPick, role) {
   const tiles = [...toys, {name: none}].map(({name, image}, i) => {
     const button = Object.assign(document.createElement('button'), {title: name, onclick() { onPick(i < toys.length ? i : -1); wake(); }});
     button.setAttribute('aria-label', name); if (role) button.setAttribute('role', role);
-    button.append(image ? Object.assign(document.createElement('img'), {src: image, alt: ''}) : Object.assign(document.createElement('span'), {className: 'icon icon-none'}));
+    button.append(image ? Object.assign(document.createElement('img'), {crossOrigin: 'anonymous', loading: 'lazy', src: image, alt: ''}) : Object.assign(document.createElement('span'), {className: 'icon icon-none'}));
     return button;
   });
   $(id).replaceChildren(...tiles);

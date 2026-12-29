@@ -2,17 +2,83 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Lava lamp</title>
+  <title>Lava Lamp</title>
   <meta name="description" content="A lava lamp desk toy. Watch the wax rise and sink, tilt your phone to make it lean, or drag to push and warm it.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/icons.css">
-  <link rel="stylesheet" href="css/controls.css">
-  <link rel="stylesheet" href="css/menus.css">
-  <link rel="stylesheet" href="css/messages.css">
-  <script type="module" src="js/main.js"></script>
+  <link rel="stylesheet" href="css/loader.css?v=a50adef8">
+  <!-- Written by tools/stamp.js. Do not edit by hand. -->
+  <script type="importmap">{"imports": {
+    "./js/config.js": "./js/config.js?v=a50adef8",
+    "./js/device.js": "./js/device.js?v=a50adef8",
+    "./js/input/motion.js": "./js/input/motion.js?v=a50adef8",
+    "./js/input/shake.js": "./js/input/shake.js?v=a50adef8",
+    "./js/input/touch.js": "./js/input/touch.js?v=a50adef8",
+    "./js/lamps.js": "./js/lamps.js?v=a50adef8",
+    "./js/layout.js": "./js/layout.js?v=a50adef8",
+    "./js/render/colours.js": "./js/render/colours.js?v=a50adef8",
+    "./js/render/metal.js": "./js/render/metal.js?v=a50adef8",
+    "./js/render/renderer.js": "./js/render/renderer.js?v=a50adef8",
+    "./js/render/room.js": "./js/render/room.js?v=a50adef8",
+    "./js/render/webgl.js": "./js/render/webgl.js?v=a50adef8",
+    "./js/sim/blobs.js": "./js/sim/blobs.js?v=a50adef8",
+    "./js/sim/currents.js": "./js/sim/currents.js?v=a50adef8",
+    "./js/sim/wax.js": "./js/sim/wax.js?v=a50adef8",
+    "./js/state.js": "./js/state.js?v=a50adef8",
+    "./js/storage.js": "./js/storage.js?v=a50adef8",
+    "./js/ui/fullscreen.js": "./js/ui/fullscreen.js?v=a50adef8",
+    "./js/ui/hint.js": "./js/ui/hint.js?v=a50adef8",
+    "./js/ui/lamp-picker.js": "./js/ui/lamp-picker.js?v=a50adef8",
+    "./js/ui/loader.js": "./js/ui/loader.js?v=a50adef8",
+    "./js/ui/menus.js": "./js/ui/menus.js?v=a50adef8",
+    "./js/ui/messages.js": "./js/ui/messages.js?v=a50adef8",
+    "./js/ui/sensor-details.js": "./js/ui/sensor-details.js?v=a50adef8",
+    "./js/ui/settings.js": "./js/ui/settings.js?v=a50adef8",
+    "./js/ui/sliders.js": "./js/ui/sliders.js?v=a50adef8"
+  }}</script>
+  <link rel="modulepreload" href="js/config.js?v=a50adef8">
+  <link rel="modulepreload" href="js/device.js?v=a50adef8">
+  <link rel="modulepreload" href="js/input/motion.js?v=a50adef8">
+  <link rel="modulepreload" href="js/input/shake.js?v=a50adef8">
+  <link rel="modulepreload" href="js/input/touch.js?v=a50adef8">
+  <link rel="modulepreload" href="js/lamps.js?v=a50adef8">
+  <link rel="modulepreload" href="js/layout.js?v=a50adef8">
+  <link rel="modulepreload" href="js/render/colours.js?v=a50adef8">
+  <link rel="modulepreload" href="js/render/metal.js?v=a50adef8">
+  <link rel="modulepreload" href="js/render/renderer.js?v=a50adef8">
+  <link rel="modulepreload" href="js/render/room.js?v=a50adef8">
+  <link rel="modulepreload" href="js/render/webgl.js?v=a50adef8">
+  <link rel="modulepreload" href="js/sim/blobs.js?v=a50adef8">
+  <link rel="modulepreload" href="js/sim/currents.js?v=a50adef8">
+  <link rel="modulepreload" href="js/sim/wax.js?v=a50adef8">
+  <link rel="modulepreload" href="js/state.js?v=a50adef8">
+  <link rel="modulepreload" href="js/storage.js?v=a50adef8">
+  <link rel="modulepreload" href="js/ui/fullscreen.js?v=a50adef8">
+  <link rel="modulepreload" href="js/ui/hint.js?v=a50adef8">
+  <link rel="modulepreload" href="js/ui/lamp-picker.js?v=a50adef8">
+  <link rel="modulepreload" href="js/ui/loader.js?v=a50adef8">
+  <link rel="modulepreload" href="js/ui/menus.js?v=a50adef8">
+  <link rel="modulepreload" href="js/ui/messages.js?v=a50adef8">
+  <link rel="modulepreload" href="js/ui/sensor-details.js?v=a50adef8">
+  <link rel="modulepreload" href="js/ui/settings.js?v=a50adef8">
+  <link rel="modulepreload" href="js/ui/sliders.js?v=a50adef8">
+  <script type="module" src="js/main.js?v=a50adef8"></script>
+  <!-- end of stamp -->
 </head>
-<body>
+<body class="loading">
+  <!-- Goes once the first picture is drawn. The other styles come after it, so that it does not wait for them. -->
+  <div id="loader" role="status">
+    <div id="loader-art"><i></i></div>
+    <p>Warming the wax</p>
+    <div id="loader-bar"><i></i></div>
+    <p id="loader-slow">Still loading. Slow connections can take a little longer.</p>
+  </div>
+  <script src="js/watch.js?v=a50adef8"></script>
+  <link rel="stylesheet" href="css/base.css?v=a50adef8">
+  <link rel="stylesheet" href="css/icons.css?v=a50adef8">
+  <link rel="stylesheet" href="css/controls.css?v=a50adef8">
+  <link rel="stylesheet" href="css/menus.css?v=a50adef8">
+  <link rel="stylesheet" href="css/messages.css?v=a50adef8">
+
   <canvas id="lamp" role="img" aria-label="A lava lamp with blobs of glowing wax that rise and sink"></canvas>
 
   <!-- First visit: shows that the wax can be touched -->

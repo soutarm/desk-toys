@@ -1,4 +1,4 @@
-# Lava lamp
+# Lava Lamp
 
 Blobs of warm wax that rise, cool, sink and melt together, over a bulb you cannot see. There are five lamps to choose from, standing on a desk at night. The light they give colours the room.
 

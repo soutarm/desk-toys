@@ -1,4 +1,4 @@
-# Blue ocean
+# Blue Ocean
 
 A tank of blue liquid that moves with your phone. It rocks by itself when tilt is off, and you can stir it with a finger.
 

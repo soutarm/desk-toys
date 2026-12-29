@@ -5,15 +5,20 @@ import {px, py, vx, vy, foam, count, W, H, gW, gH, R, MAX_PARTICLES} from '../si
 import {bubbles} from '../sim/bubbles.js';
 import {canvas, gl, loadShaders, buildPrograms, emptyTexture, fillTexture, makeTarget, dropTarget, drawInto} from './webgl.js';
 import {loadImages} from './images.js';
+import {track} from '../ui/loader.js';
 import {paintBackdrop} from './backdrop.js';
-import {TOY_IMAGES, initToys, anyToys, drawToys} from './toys.js';
+import {toyImages, initToys, anyToys, drawToys} from './toys.js';
 
 const DETAIL = 4;                 // texels per cell in the sharp field
 const particleData = new Float32Array(MAX_PARTICLES * 4), bubbleData = new Float32Array(MAX_BUBBLES * 4);
 let programs, precise, particleBuffer, bubbleBuffer, backdropTexture, videoTexture, videoTime = -1;
 let field, soft, softSpare, deep, deepSpare, toyLayer;
 
-export const loadAssets = () => Promise.all([loadShaders(), loadImages(TOY_IMAGES)]);
+// What the first picture needs, then the other toys while someone is already playing, one at a time so nothing stutters
+export const loadAssets = () => Promise.all([loadShaders(), ...toyImages().now.map(path => track(loadImages([path])))]);
+export async function loadTheRest() {
+  for (const path of toyImages().later) await loadImages([path]).catch(() => { });
+}
 
 export function initRenderer() {
   field = null;

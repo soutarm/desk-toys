@@ -9,7 +9,7 @@ import {sail} from './toys/boat.js';
 import {swim} from './toys/fish.js';
 import {fly} from './toys/plane.js';
 import {canvas, gl} from './render/webgl.js';
-import {loadAssets, initRenderer, resizeRenderer, draw} from './render/renderer.js';
+import {loadAssets, initRenderer, resizeRenderer, loadTheRest, draw} from './render/renderer.js';
 import {initTouch, arrowPush} from './input/touch.js';
 import {initMotion, pull} from './input/motion.js';
 import {initCamera} from './input/camera.js';
@@ -20,6 +20,7 @@ import {initToyPicker} from './ui/toy-picker.js';
 import {initSensorDetails} from './ui/sensor-details.js';
 import {startHint, endHint, moveHint} from './ui/hint.js';
 import {say} from './ui/messages.js';
+import {hideLoader} from './ui/loader.js';
 
 let width = 0, height = 0, angle = screenAngle();
 let last = 0, cost = 4;             // cost: milliseconds a frame takes to work out, smoothed
@@ -39,8 +40,8 @@ function fit() {
   width = w; height = h; angle = a;
   const sharp = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
-  if (first) fluid.fillTank(w, h, settings.fill); else carryAll(fluid.reshape(w, h, quarter), quarter);
-  resizeRenderer();
+  if (first) return fluid.fillTank(w, h, settings.fill);          // the renderer is not ready yet
+  carryAll(fluid.reshape(w, h, quarter), quarter); resizeRenderer();
 }
 
 function down(dt) {                 // the pull on the liquid in g, in screen directions
@@ -81,12 +82,13 @@ async function start() {
   initMenus(); initFullscreen(); initSettings(); initSensorDetails();
   initTouch(() => { endHint(); if (openSheet()) showSheet(); });        // touching the water puts any menu away
   initMotion(); initCamera();
-  if (!gl) return say('This browser cannot draw the liquid because WebGL 2 is off.');
+  if (!gl) { hideLoader(); return say('This browser cannot draw the liquid because WebGL 2 is off.'); }
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', () => { initRenderer(); resizeRenderer(); });
+  fit(); initToyPicker();                                   // the tank and what is in it, so that only the pictures it needs are waited for
   try { await loadAssets(); }
-  catch { return say('Some of the toy did not load. Check your connection, then reload the page.', 60000); }
-  initRenderer(); fit(); initToyPicker(); startHint();
-  requestAnimationFrame(frame);
+  catch { hideLoader(); return say('Some of the toy did not load. Check your connection, then reload the page.', 60000); }
+  initRenderer(); resizeRenderer();
+  frame(performance.now()); hideLoader(); startHint(); loadTheRest();
 }
 start();

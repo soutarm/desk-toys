@@ -1,0 +1,112 @@
+/* What shows while the toy loads. The only styles in the page head, so it appears before anything else arrives. */
+body {
+  margin: 0;
+  background: #a3dcfb;
+}
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  background: #a3dcfb;
+  color: #10204a;
+  font: 600 17px/1.4 ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: center;
+  transition: opacity 0.4s;
+}
+#loader.done {
+  opacity: 0;
+  pointer-events: none;
+}
+#loader p {
+  margin: 0;
+}
+#loader-bar {
+  width: 160px;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #ffffff;
+}
+#loader-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 4px;
+  background: #0b4fe0;
+  transform: translateX(-94%);
+  transition: transform 0.3s;
+}
+/* only seen on slow connections */
+#loader-slow {
+  max-width: 280px;
+  font-weight: 400;
+  opacity: 0;
+  animation: appear 0.6s 10s forwards;
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+#loader button {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: #10204a;
+  font: inherit;
+}
+/* nothing to press yet, except the way back */
+body.loading #controls > :not(#home) {
+  visibility: hidden;
+}
+body.loading #home {
+  z-index: 6;
+}
+canvas {
+  opacity: 1;
+}
+body.loading canvas {
+  opacity: 0;
+}
+/* a porthole with water rocking in it */
+#loader-art {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border: 8px solid #fff;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #d9f3fe;
+}
+#loader-art i {
+  position: absolute;
+  left: -50%;
+  top: 52%;
+  width: 200%;
+  height: 100%;
+  background: #1591ff;
+  border-top: 6px solid #a5e6ff;
+  transform-origin: 50% 0;
+  animation: rock 3s ease-in-out infinite;
+}
+@keyframes rock {
+  0%,
+  100% {
+    transform: rotate(-11deg);
+  }
+  50% {
+    transform: rotate(11deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loader-art i {
+    animation: none;
+  }
+}
