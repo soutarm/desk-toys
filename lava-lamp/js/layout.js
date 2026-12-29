@@ -3,8 +3,8 @@ import {bottle} from './lamps.js';
 
 export function layOut(w, h, lamp) {
   const wide = w > h;
-  const stands = h * (wide ? .94 : .9);                      // the foot of the lamp
-  const scale = Math.min((stands - h * (wide ? .035 : .09)) / lamp.tall, w * .92 / lamp.wide);
+  const stands = h * (wide ? .965 : .95);                      // the foot of the lamp
+  const scale = Math.min((stands - h * (wide ? .02 : .04)) / lamp.tall, w * .95 / lamp.wide);
   const {width, height} = bottle(lamp), low = lamp.glass[0][0];
   return {
     wide, stands, scale, middle: w / 2,

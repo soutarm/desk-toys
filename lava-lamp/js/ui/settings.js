@@ -6,9 +6,10 @@ import {$, press, wake, openSheet, showSheet} from './menus.js';
 import {showSlider} from './sliders.js';
 import {initLampPicker, showLamps, chooseLamp} from './lamp-picker.js';
 
+const USUAL_SIZE = 1.5;         // what 100% means to the simulation
 const HUES = ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Mint', 'Cyan', 'Blue', 'Indigo', 'Purple', 'Magenta', 'Pink'];
 // slider: the name its value is remembered under. The value set in index.html is the default, and what Reset goes back to.
-const SAVED_AS = {'wax-hue': 'wax', 'light-hue': 'liquid', amount: 'amount', heat: 'heat', size: 'size'};
+const SAVED_AS = {'wax-hue': 'wax', 'light-hue': 'liquid', amount: 'amount', heat: 'heat', size: 'blobs'};
 
 function showHue(id) {
   const slider = $(id), color = `hsl(${slider.value} 95% 55%)`;
@@ -19,7 +20,7 @@ function showHue(id) {
 function apply() {
   const value = Object.fromEntries(Object.keys(SAVED_AS).map(id => [id, +$(id).value]));
   settings.waxHue = value['wax-hue']; settings.lightHue = value['light-hue'];
-  settings.amount = value.amount / 100; settings.heat = value.heat / 100; settings.size = value.size / 100;
+  settings.amount = value.amount / 100; settings.heat = value.heat / 100; settings.size = value.size / 100 * USUAL_SIZE;
   for (const id of ['amount', 'heat', 'size']) showSlider(id, value[id] + '%');
   showHue('wax-hue'); showHue('light-hue'); showLamps();
 }

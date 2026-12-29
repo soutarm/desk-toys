@@ -111,7 +111,7 @@ void main() {
   // metal, brighter and tinted where it is near the glass
   vec4 m = texture(metal, uv);
   float by = max(glass.y - spot.y, spot.y - glass.y - glass.w) / glass.w;
-  vec3 shone = m.rgb * mix(vec3(.62, .62, .78), vec3(.72) + light * .62, exp(-max(by, 0.) * 7.));
+  vec3 shone = m.rgb * mix(vec3(.66, .66, .82), vec3(.78) + light * .60, exp(-max(by, 0.) * 7.)) * (1. + .32 * smoothstep(.72, 1., m.g));
   // the window and the candle flame keep their own light. Metal is always nearly grey, a flame never is.
   float most = max(m.r, max(m.g, m.b)), least = min(m.r, min(m.g, m.b));
   float own = abs(spot.x - glass.x - glass.z * .5) > stand.z * 1.1 ? 1. : smoothstep(.2, .28, (most - least) / max(most, .01)) * step(m.b, m.r);

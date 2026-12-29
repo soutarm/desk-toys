@@ -26,7 +26,7 @@ export function buildPrograms() {
     const program = gl.createProgram();
     files.forEach((file, i) => {
       const shader = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER);
-      gl.shaderSource(shader, '#version 300 es\nprecision highp float;\n' + sources[file]);
+      gl.shaderSource(shader, '#version 300 es\nprecision highp float;\nprecision highp sampler2D;\n' + sources[file]);
       gl.compileShader(shader);
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(file + ': ' + gl.getShaderInfoLog(shader));
       gl.attachShader(program, shader);

@@ -15,15 +15,27 @@ export function tracePart(x, outline, low, high) {
   x.quadraticCurveTo(0, y0 - low * 2, -half(0), y0); x.closePath();
 }
 
-const polish = (x, half) => {
-  const g = x.createLinearGradient(-half, 0, half, 0);
-  for (const [at, c] of [[0, '#5a5575'], [.1, '#9c96b8'], [.24, '#f7f6ff'], [.34, '#cfcbe2'], [.55, '#8f89ab'], [.8, '#d6d2e8'], [.92, '#8a84a6'], [1, '#4c4766']]) g.addColorStop(at, c);
+// Polished metal, across a round part from -1 to 1: one highlight a little left of the middle, fading into shade at both sides
+const SHEEN = [[0, '#37324f'], [.06, '#514b6d'], [.2, '#857fa3'], [.31, '#c3bfd8'], [.365, '#f3f2fb'], [.385, '#ffffff'], [.405, '#f3f2fb'], [.47, '#c6c2da'], [.62, '#918baf'], [.8, '#67618a'], [.94, '#463f62'], [1, '#332e49']];
+function sheen(x) {
+  const g = x.createLinearGradient(-1, 0, 1, 0);
+  for (const [at, color] of SHEEN) g.addColorStop(at, color);
   return g;
-};
-const widest = outline => Math.max(...outline.map(p => p[1]));
+}
 
+// Painted in thin slices, each as wide as the part is there, so the highlight follows its curves.
+// Slopes that face up catch a little more light, and those that face down a little less.
 function part(x, outline, low, high) {
-  tracePart(x, outline, low, high); x.fillStyle = polish(x, widest(outline)); x.fill();
+  const y0 = outline[0][0] - Math.max(0, low) - 1, y1 = outline[outline.length - 1][0] + Math.max(0, -high) + 1, n = Math.ceil((y1 - y0) * 5), step = (y1 - y0) / n;
+  x.save(); tracePart(x, outline, low, high); x.clip();
+  const metal = sheen(x);
+  for (let i = 0; i < n; i++) {
+    const y = y0 + i * step, half = Math.max(widthAt(outline, y), .3), lean = Math.atan(widthAt(outline, y - .6) - widthAt(outline, y + .6)) / 1.57;
+    x.save(); x.translate(0, y); x.scale(half * 1.01, step * 1.6); x.fillStyle = metal; x.fillRect(-1.5, 0, 3, 1);
+    if (Math.abs(lean) > .01) { x.fillStyle = lean > 0 ? `rgba(255,255,255,${lean * .3})` : `rgba(24,16,48,${-lean * .42})`; x.fillRect(-1.5, 0, 3, 1); }
+    x.restore();
+  }
+  x.restore();
 }
 // a line round the lamp at a height. bow: how far it curves down in the middle
 function ring(x, y, half, bow, color, thick) {
@@ -34,9 +46,9 @@ const STANDS = {
   fins(x) {
     for (const way of [-1, 1]) {
       x.save(); x.scale(way, 1); x.beginPath(); x.moveTo(7, 25); x.bezierCurveTo(19, 23, 25, 13, 25, 0); x.lineTo(20.5, 0); x.bezierCurveTo(19.5, 8, 13, 13, 4, 14); x.closePath();
-      const g = x.createLinearGradient(5, 20, 25, 0); g.addColorStop(0, '#8f89ab'); g.addColorStop(.45, '#f1effa'); g.addColorStop(1, '#8a84a6'); x.fillStyle = g; x.fill(); x.restore();
+      const g = x.createLinearGradient(5, 20, 25, 0); g.addColorStop(0, '#5b5578'); g.addColorStop(.34, '#a9a4c2'); g.addColorStop(.46, way < 0 ? '#ffffff' : '#cfcbe2'); g.addColorStop(.6, '#a29cbd'); g.addColorStop(1, '#4a4466'); x.fillStyle = g; x.fill(); x.restore();
     }
-    x.fillStyle = '#e9e6f6'; x.beginPath(); x.roundRect(-1.8, -1.6, 3.6, 20, 1.2); x.fill(); x.fillStyle = '#8f89ab'; x.fillRect(.7, -1, 1.1, 19);
+    x.beginPath(); x.roundRect(-1.8, -1.6, 3.6, 20, 1.2); x.save(); x.scale(1.8, 1); x.fillStyle = sheen(x); x.fill(); x.restore();
   },
   candle(x) {
     part(x, [[0, 20], [2.4, 20], [4, 18.6]], 2, 1.6);

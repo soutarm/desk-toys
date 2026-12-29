@@ -10,13 +10,13 @@ import {paintMetal} from './metal.js';
 import {paintRoom} from './room.js';
 import {waxShades, lightShades} from './colours.js';
 
-const DETAIL = 3, SOFT_DETAIL = 1.5;        // texels to one of the simulation's units
+const SHARP = 3;                            // texels to one of the simulation's units, for blobs of size 1. Bigger blobs need more.
 const DOT = 4.5;                            // how far a dot reaches, in the same units
 const dots = new Float32Array(MAX_WAX * 4);
 // How far back in the liquid each bit of wax is, 0 to 1. Every blob has its own place, and wax eases to it when blobs join or part.
 const back = new Float32Array(MAX_WAX), backOf = blob => blob ? blob * 37 % 64 / 64 : .3;
 let programs, precise, buffer, metal, room, field, soft, spare, builtFor = '', paintedFor = '';
-let lamp, place, outline;                   // the lamp on show, where it stands, and the shape of its glass
+let detail = SHARP, lamp, place, outline;                   // the lamp on show, where it stands, and the shape of its glass
 
 export const loadAssets = loadShaders;
 
@@ -27,11 +27,12 @@ export function initRenderer() {
 
 // Keeps the targets and the painted parts the right size, and the right lamp
 function prepare() {
-  const size = [W, H].map(n => n.toFixed(2)).join();
+  detail = SHARP * settings.size;
+  const size = [W, H].map(n => n.toFixed(2)).join(), softer = detail / 2;
   if (size !== builtFor) {
     if (field) for (const t of [field, soft, spare]) dropTarget(t);
-    field = makeTarget(Math.ceil(W * DETAIL), Math.ceil(H * DETAIL), precise);
-    soft = makeTarget(Math.ceil(W * SOFT_DETAIL), Math.ceil(H * SOFT_DETAIL), precise); spare = makeTarget(soft.width, soft.height, precise);
+    field = makeTarget(Math.ceil(W * detail), Math.ceil(H * detail), precise);
+    soft = makeTarget(Math.ceil(W * softer), Math.ceil(H * softer), precise); spare = makeTarget(soft.width, soft.height, precise);
     builtFor = size;
   }
   const paint = [canvas.width, canvas.height, settings.lamp].join();
@@ -51,7 +52,7 @@ function drawWax() {
   const {program, at} = programs.particle;
   for (let k = 0, q = 0; k < count; k++) { dots[q++] = px[k]; dots[q++] = py[k]; dots[q++] = heat[k]; dots[q++] = back[k] += (backOf(blobOf[k]) - back[k]) * .02; }
   drawInto(field); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.useProgram(program); gl.uniform2f(at.size, W, H); gl.uniform1f(at.dot, DOT * 2 * DETAIL);
+  gl.useProgram(program); gl.uniform2f(at.size, W, H); gl.uniform1f(at.dot, DOT * 2 * detail);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, dots.subarray(0, count * 4), gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, count); gl.disable(gl.BLEND);

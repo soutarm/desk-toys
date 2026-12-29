@@ -37,9 +37,9 @@ export function paintRoom(w, h, sharp, place) {
   box('#ffb84d', 0, desk, W, deep); box('#ffd38a', 0, desk, W, Math.max(3, deep * .07));
   x.strokeStyle = '#f0a236'; x.lineWidth = 3 * u; x.lineCap = 'round';
   for (const [a, b, l] of [[.04, .5, .13], [.3, .82, .16], [.7, .62, .1], [.84, .36, .12], [.6, .9, .1]]) { x.beginPath(); x.moveTo(a * W, desk + deep * b); x.lineTo((a + l) * W, desk + deep * b); x.stroke(); }
-  // a mug, for company
-  const m = wide ? desk / 330 : u * .82, mx = wide ? place.middle + place.scale * 42 + 26 * m : W - 74 * m, foot = desk + deep * (wide ? .42 : .3);
-  if (mx + 70 * m < W + 2) {
+  // a mug, for company, where there is room beside the lamp
+  const m = desk / 330, mx = place.middle + place.scale * 42 + 26 * m, foot = desk + deep * .42;
+  if (wide && mx + 70 * m < W) {
     x.save(); x.translate(mx, foot - 64 * m); x.scale(m, m);
     x.strokeStyle = '#f0447c'; x.lineWidth = 9; x.beginPath(); x.arc(46, 29, 14, -1.5, 1.5); x.stroke();
     box('#f0447c', 0, 0, 48, 64, [2, 2, 12, 12]); box('#ff86ad', 6, 6, 7, 44, 3.5); x.restore();

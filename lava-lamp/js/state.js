@@ -7,7 +7,7 @@ export const settings = {
   waxHue: 20, lightHue: 288,      // degrees round the colour wheel. The light colours the liquid and the room.
   amount: 0.24,                   // how much of the glass is wax, 0 to 1
   heat: 1,                        // how hot the bulb runs, which sets the speed
-  size: 1                         // size of the blobs
+  size: 1.5                       // size of the blobs
 };
 
 export const state = {
