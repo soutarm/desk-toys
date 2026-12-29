@@ -20,12 +20,11 @@ function passes(tool, across, make, square) {
 }
 const clearOf = tool => TOOLS[tool].clear + 1;
 
-// Rings round every rock, drawn last so that they lie on top
-function rings(list = rocks, most = 2) {
-  return [...list].sort((a, b) => a.y - b.y).flatMap(rock => {
-    const start = between(0, 6.28), way = either() ? 1 : -1, {width} = TOOLS[fine];
-    const room = Math.min(...rocks.map(other => other === rock ? Infinity : Math.hypot(other.x - rock.x, other.y - rock.y) - other.r - rock.r)), many = rock.r > 6.5 && room > width * 3 ? most : 1;       // a second ring where it will not run over a neighbour's
-    return Array.from({length: many}, (_, i) => ({tool: fine, ring: true, path: () => rocks.includes(rock) ? cut(ring(rock, 1.5 + width * (i + .5), start + i * .7, way), 1) : []}));
+// A band of rings round every rock, drawn last so that they lie on top
+function rings(list = rocks) {
+  return [...list].sort((a, b) => a.y - b.y).map(rock => {
+    const start = between(0, 6.28), way = either() ? 1 : -1;
+    return {tool: fine, ring: true, path: () => rocks.includes(rock) ? cut(ring(rock, 1.5 + TOOLS[fine].width / 2, start, way), 1) : []};
   });
 }
 
@@ -43,7 +42,7 @@ function ripples() {
   const rock = rocks[0], {width} = TOOLS[wide], [x, y, from] = rock ? [rock.x, rock.y, rock.r * 1.2 + width / 2] : [W * between(.35, .65), H * between(.35, .65), width / 2];
   const far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([a, b]) => Math.hypot(a - x, b - y))) + width / 2, start = between(0, 6.28), way = either() ? 1 : -1;
   const whole = spiral(x, y, from, far, width, start, way);
-  return [{tool: wide, path: () => cut(whole, clearOf(wide), 8)}, ...rings(rocks.slice(1), 1), ...rings(rocks.slice(0, 1), 1)];
+  return [{tool: wide, path: () => cut(whole, clearOf(wide), 8)}, ...rings(rocks.slice(1)), ...rings(rocks.slice(0, 1))];
 }
 
 // Squares raked by turns down and across
@@ -54,13 +53,13 @@ function chequer() {
     if ((i + j) % 2 !== +across) continue;
     strokes.push({tool: wide, path: () => cut(across ? line(x - w / 2 + 1, y, x + w / 2 - 1, y) : line(x, y - h / 2 + 1, x, y + h / 2 - 1), clearOf(wide))});
   }
-  return [...strokes, ...rings(rocks, 1)];
+  return [...strokes, ...rings()];
 }
 // A ball rolled in a wide spiral
 function rolling() {
   const x = W * between(.42, .58), y = H * between(.42, .58), far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([a, b]) => Math.hypot(a - x, b - y)));
   const whole = spiral(x, y, 1, far, 11.5, between(0, 6.28), either() ? 1 : -1);
-  return [...rings(rocks, 1), {tool: ball, path: () => cut(whole, TOOLS[fine].width + TOOLS[ball].clear, 6)}];         // the ball stays off the rings, as its groove is too deep to rake out
+  return [...rings(), {tool: ball, path: () => cut(whole, TOOLS[fine].width + TOOLS[ball].clear, 6)}];         // the ball stays off the rings, as its groove is too deep to rake out
 }
 
 export const PATTERNS = [lines, waves, ripples, chequer, rolling];

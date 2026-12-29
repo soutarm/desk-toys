@@ -50,5 +50,5 @@ export function cut(path, room, edge = 5) {
     if (clear) part.push([x, y]); else if (part.length) { parts.push(part); part = []; }
   }
   if (part.length) parts.push(part);
-  return parts.filter(p => p.length > 5);
+  return parts.filter(p => p.length > 12);
 }

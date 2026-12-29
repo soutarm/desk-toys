@@ -10,6 +10,7 @@ export let W = 0, H = 0;               // size of the garden, in units
 export let K = 4;                      // cells to a unit
 export let nx = 0, ny = 0;             // size of the garden, in cells
 export let height = new Float32Array(0);        // sand, in units above or below level
+export let bed = new Float32Array(0);           // where the sand lies when it has been smoothed
 export let stone = new Float32Array(0);         // rock, in units above level. 0: no rock here.
 let awake = new Uint8Array(0), tx = 0, ty = 0, pass = 0;
 
@@ -29,7 +30,7 @@ export function touched(x0, y0, x1, y1) {       // tell everyone that these cell
 }
 
 // Level sand is not perfectly level: long, very low swells and a little roughness
-export function levelAt(x, y) {
+function levelAt(x, y) {
   return REST + .07 * Math.sin(x * .11 + 1.3 * Math.sin(y * .07)) * Math.sin(y * .09 + 1.1 * Math.sin(x * .05)) + .045 * Math.sin(x * .31 + y * .17) * Math.sin(y * .27 - x * .12);
 }
 
@@ -37,10 +38,12 @@ function allocate(w, h, k) {
   W = w; H = h; K = k; nx = Math.max(8, Math.round(w * k)); ny = Math.max(8, Math.round(h * k));
   height = new Float32Array(nx * ny); stone = new Float32Array(nx * ny);
   tx = Math.ceil(nx / TILE); ty = Math.ceil(ny / TILE); awake = new Uint8Array(tx * ty);
+  bed = new Float32Array(nx * ny);
+  for (let j = 0, i = 0; j < ny; j++) for (let x = 0; x < nx; x++, i++) bed[i] = levelAt((x + .5) / K, (j + .5) / K) + (crumb() - .5) * .05;
 }
 export function layFresh(w, h, k) {
   allocate(w, h, k);
-  for (let j = 0, i = 0; j < ny; j++) for (let x = 0; x < nx; x++, i++) height[i] = levelAt((x + .5) / K, (j + .5) / K) + (crumb() - .5) * .05;
+  height.set(bed);
   touched(0, 0, nx - 1, ny - 1); awake.fill(0);
 }
 

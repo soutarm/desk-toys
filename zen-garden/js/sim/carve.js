@@ -1,7 +1,7 @@
 // What touches the sand: a tooth or ball that ploughs a groove, and a board that levels.
 // Sand is moved, not made: whatever is dug out is laid beside and ahead of the tool.
 import {crumb} from '../config.js';
-import {height, stone, nx, ny, K, levelAt, touched} from './sand.js';
+import {height, stone, nx, ny, K, bed, touched} from './sand.js';
 
 const most = 128 * 128;
 const share = new Float32Array(most);
@@ -28,7 +28,7 @@ export function plough(ax, ay, bx, by, {radius, depth, reach, ahead, rough}) {
     }
     const d = Math.sqrt(d2);
     if (d > inner) {
-      const q = (d - middle) / half, front = length ? (run - length) / d : 0;
+      const q = (d - middle) / half, front = length ? Math.max(-1, (run - length) / d) : 0;
       const w = (1 - q * q) * (front > 0 ? 1 + (ahead - 1) * front : 1 + front * .8) * (1 - rough * .7 + rough * 1.4 * crumb());
       share[n] = w; total += w;
     }
@@ -57,7 +57,7 @@ export function level(x, y, angle, {width, thickness, step, strength = 1, strew 
     const gx = (i + .5) / K, gy = (j + .5) / K, px = gx - x, py = gy - y, f = px * c + py * s, l = py * c - px * s, n = i + j * nx;
     if (l <= -half || l >= half || f <= -back || f >= pile || stone[n] > 0 || found >= most) continue;
     under[found] = n; ahead[found] = f; bin[found] = Math.min(count - 1, (l + half) / width * count | 0);
-    flat[found++] = levelAt(gx, gy) - .05 + .02 * Math.sin(l * 5.1) + .02 * Math.sin(l * 2.3 + 1);             // the edge is not quite true, so it leaves faint streaks
+    flat[found++] = bed[n] - .05 + .02 * Math.sin(l * 5.1) + .02 * Math.sin(l * 2.3 + 1);             // the edge is not quite true, so it leaves faint streaks
   }
   for (let i = 0; i < found; i++) if (ahead[i] < front) { const n = under[i], d = (height[n] - flat[i]) * strength; if (d > 0) { bins[bin[i]] += d; height[n] -= d; } }
   const spread = () => { for (let i = 0; i < count; i++) spare[i] = (bins[Math.max(0, i - 1)] + bins[i] * 2 + bins[Math.min(count - 1, i + 1)]) / 4; bins.set(spare.subarray(0, count)); };

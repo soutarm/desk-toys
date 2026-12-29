@@ -53,10 +53,11 @@ export function play(dt) {
     hand.seen = Math.min(1, hand.seen + dt * 8); hand.lift = Math.max(0, hand.lift - dt * 8);
     for (const point of waiting) follow(point);
     if (ended) { if (stroke.begun) drag(...stroke.last); else press(); }
-  } else if (waiting.length) {
-    const [x, y] = waiting.at(-1), {rock} = grabbed;
+  } else {
+    const [x, y] = waiting.at(-1) || [grabbed.x, grabbed.y], {rock} = grabbed;
+    hand.seen = Math.max(0, hand.seen - dt * 4);
     if (!lifted && Math.hypot(x - grabbed.x, y - grabbed.y) > 1) { lifted = true; pickUp(rock); }
-    if (lifted) carry(rock, x + grabbed.dx, y + grabbed.dy);
+    if (lifted && waiting.length) carry(rock, x + grabbed.dx, y + grabbed.dy);
   }
   waiting = [];
   if (ended) letGoOfAll();

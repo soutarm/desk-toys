@@ -21,7 +21,7 @@ import {startHint, endHint} from './ui/hint.js';
 import {say} from './ui/messages.js';
 
 const FINEST = 4, MOST_CELLS = 520000;      // cells to a unit, and in all: a phone has about 350,000
-const LEFT = 3;                             // strokes of the first pattern still to come on opening
+const LEFT = 2;                             // strokes of the first pattern still to come on opening
 const PUT_AWAY = 1.4;                       // seconds a tool stays in view after it is let go
 let width = 0, height = 0, angle = 0, last = 0, request = 0, idle = 0, ready = false, shown = false;
 

@@ -6,7 +6,7 @@ import {keepOff, onRock, rim} from './rocks.js';
 import {TOOLS} from './tools.js';
 
 const STEP = .35;                            // units between marks
-const COMB_EVERY = 3;                        // marks between combing out what was there
+const COMB_EVERY = 1;                        // units between combing out what was there
 
 export const hand = {
   tool: 0,                                   // position in TOOLS
@@ -17,6 +17,7 @@ export const hand = {
   roll: [1, 0, 0, 0, 1, 0, 0, 0, 1]          // how the ball has turned, as a matrix
 };
 let marks = 0, settleEvery = 3;              // marks between letting the sand slip
+let uncombed = 0;
 
 function rollBall(dx, dy, size) {
   const d = Math.hypot(dx, dy); if (!d) return;
@@ -30,7 +31,9 @@ function mark(fromX, fromY, fromAngle) {
   const {x, y, angle} = hand, tool = TOOLS[hand.tool];
   if (tool.board) level(x, y, angle, {...tool.board, step: Math.hypot(x - fromX, y - fromY)});
   else {
-    if (tool.comb && marks % COMB_EVERY === 0) {
+    const outer = Math.abs(angle - fromAngle) * tool.width / 2;            // the far end of a turning rake covers more ground
+    if (tool.comb && (uncombed += Math.hypot(x - fromX, y - fromY) + outer) >= COMB_EVERY) {
+      uncombed = 0;
       const way = Math.atan2(y - fromY, x - fromX);
       level(x + Math.cos(way) * 2.2, y + Math.sin(way) * 2.2, angle, {...tool.comb, step: 0, strew: true});
     }
@@ -73,7 +76,7 @@ export function drag(toX, toY, square = false, step = STEP) {
     mark(x, y, angle);
   }
 }
-export function press() { marks = 1; mark(hand.x, hand.y, hand.angle); }              // sets it down without moving
+export function press() { mark(hand.x, hand.y, hand.angle); }              // sets it down without moving
 
 export function hold(tool, x, y, angle = hand.angle) {
   Object.assign(hand, {tool, angle}); [hand.x, hand.y] = keepOff(x, y, TOOLS[tool].clear);

@@ -5,7 +5,7 @@ export const SANDS = [
   {name: 'Gold', shown: '#d6ab6a', fleck: '#7d5526'},
   {name: 'Rose', shown: '#d2a08a', fleck: '#7e4a3c'},
   {name: 'Grey', shown: '#aaa9a5', fleck: '#4c4c4c'},
-  {name: 'Black', shown: '#55534f', fleck: '#c9c4b8'}
+  {name: 'Black', shown: '#55534f', fleck: '#8f8a80'}
 ];
 const linear = hex => [1, 3, 5].map(i => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2));
 export const shades = i => ({tint: linear(SANDS[i].shown).map(c => c * .84), fleck: linear(SANDS[i].fleck)});

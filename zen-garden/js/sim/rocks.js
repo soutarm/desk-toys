@@ -3,6 +3,7 @@ import {MAX_ROCKS, between, clamp, crumb} from '../config.js';
 import {W, H, K, nx, ny, height, stone, touched} from './sand.js';
 
 const SIZES = [9.4, 5.6, 7.4, 4.4, 8, 5, 6.4];             // the first few make a pleasing group by themselves
+const CORNER = 20;                                         // corners are left open where there is somewhere better
 const APART = 13, EDGE = .75;                              // room for the rings between rocks, and how near the edge one can lie, in its own radii
 
 export const rocks = [];                                   // {x, y, r, spin, seed, tone, held}
@@ -62,6 +63,7 @@ function findRoom(r) {                                     // the roomiest of ma
     const x = between(r * 1.5 + 3, W - r * 1.5 - 3), y = between(r * 1.5 + 3, H - r * 1.5 - 3);
     let room = Math.min(40, Math.min(x, W - x, y, H - y) * 2.2 - r) + 8 * Math.min(1, Math.hypot(x / W - .5, y / H - .5) * 4);
     for (const rock of rocks) room = Math.min(room, Math.hypot(x - rock.x, y - rock.y) - rock.r - r - APART);
+    if (Math.min(x, W - x) < CORNER && Math.min(y, H - y) < CORNER * 1.6) room -= 25;
     room += between(0, 10);
     if (room > most) { most = room; best = [x, y]; }
   }

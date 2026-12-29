@@ -91,3 +91,10 @@ test('left alone it rakes, moves slowly, rests, smooths and starts again, and pi
   }
   assert.ok(smoothed >= 1); assert.ok(fastest < 20, fastest); smoothFirst();
 });
+test('tight turns never throw up piles or pits', () => {
+  for (const step of [.35, .7]) for (const tool of [0, 1]) {
+    fresh(); hold(tool, 60, 100, Math.PI / 2);
+    for (let a = 0; a < 14; a += .08) drag(50 + 10 * Math.cos(a), 100 + 10 * Math.sin(a), false, step);
+    still(); assert.ok(sand.height.every(h => Math.abs(h) < 2.6), `${TOOLS[tool].id} ${step}: ${sand.height.reduce((m, h) => Math.max(m, Math.abs(h)), 0)}`);
+  }
+});
