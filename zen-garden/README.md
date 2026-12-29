@@ -14,6 +14,7 @@ js/
   sim/              the sand, what digs into it, the tools, the rocks, and the breeze that smooths it
   auto/             the patterns the garden draws, and the gardener that follows them
   render/           drawing, with WebGL 2. The tools are painted by code, to fit the screen.
+  sound/            what it sounds like
   input/            touch
   ui/               loader, menus, tools, settings, messages, hint
 shaders/            one file per thing drawn, and shared noise
@@ -44,3 +45,7 @@ The sand turns with the phone, as it would in a tray. On a phone the garden is a
 `css/loader.css` is the only stylesheet the page waits for. Every script is listed in `index.html` so that they all load at once: add new ones there too, and the tests will say if one is missing.
 
 For people who ask for less motion, the garden does not rake itself until it is asked to.
+
+## Sound
+
+`js/sound/` makes the sound from what the tool is doing. Sand is thousands of tiny ticks, as grains knock together, and each tool has its own pitch in `voice.js`. Rocks land with a thud, and the breeze can be heard as it smooths the sand. Nothing is recorded.

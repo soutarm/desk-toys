@@ -96,6 +96,11 @@ header p {
   transform: rotate(-6deg);
 }
 
+@media (max-aspect-ratio: 1/1) {
+  #pencil {
+    display: none; /* no room for it in front */
+  }
+}
 @media (min-aspect-ratio: 1/1) {
   :root {
     --u: min(100vw / 1000, 100svh / 420);
@@ -112,24 +117,25 @@ header p {
   header p {
     left: calc(4 * var(--u));
     top: calc(138 * var(--u));
-    width: calc(230 * var(--u));
+    width: calc(150 * var(--u));
   }
   #window {
     right: calc(50 * var(--u) + env(safe-area-inset-right));
     top: calc(30 * var(--u) + env(safe-area-inset-top));
   }
   #shelf {
-    left: calc(56 * var(--u) + env(safe-area-inset-left));
-    top: calc(208 * var(--u) + env(safe-area-inset-top));
+    left: calc((100vw - 1000 * var(--u)) / 2 + 604 * var(--u));
+    top: calc(64 * var(--u) + env(safe-area-inset-top));
     width: calc(130 * var(--u));
   }
   #mug {
-    right: calc(44 * var(--u));
+    right: auto;
+    left: calc((100vw - 1000 * var(--u)) / 2 + 92 * var(--u));
     bottom: calc(var(--desk) - 20 * var(--u));
   }
   #pencil {
     right: auto;
-    left: calc(110 * var(--u));
+    left: calc((100vw - 1000 * var(--u)) / 2 + 112 * var(--u));
     bottom: calc(var(--desk) - 46 * var(--u));
   }
 }

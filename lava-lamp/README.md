@@ -15,6 +15,7 @@ js/
   config.js  device.js  storage.js
   sim/              the wax, which blob each bit belongs to, and the currents around it
   render/           drawing, with WebGL 2. The metal and the room are painted by code, to fit the screen.
+  sound/            what it sounds like
   input/            tilt, shakes and touch
   ui/               menus, settings, messages, hint
 shaders/            one file per effect
@@ -39,6 +40,10 @@ Add it to the end of the list in `js/lamps.js`: the outline of the glass, the ba
 ## Light in the wax
 
 `shaders/lamp.frag` walks from each point of wax towards the bulb and adds up the wax in the way. Light that has come through more wax has lost more of its other colours, so thin parts glow and thick parts go deep. Thin edges let the liquid show through, and each blob sits at its own depth, with more or less liquid in front of it.
+
+## Sound
+
+`js/sound/` makes the sound from what the lamp is doing. The bulb hums, a little louder when it runs hot, and the Candle lamp crackles instead. Each blob makes a soft, round sound as it leaves the pool or melts into another. Nothing is recorded.
 
 ## Phones
 

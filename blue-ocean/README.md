@@ -12,6 +12,7 @@ js/
   sim/              the liquid, bubbles and rocking
   toys/             the list of toys, and how boats, fish and the plane move
   render/           drawing, with WebGL 2. The backdrop is painted by code, to fit the screen.
+  sound/            what it sounds like
   input/            tilt, camera, touch and permissions
   ui/               menus, settings, toy picker, messages, hint
 shaders/            one file per effect
@@ -28,6 +29,10 @@ The simulation knows nothing about drawing or menus. Menus and sensors write to 
 2. Add a line at the end of the matching list in `js/toys/catalogue.js`.
 
 To draw one in the same plastic style, add it to `tools/draw-toys/`, open that page, and select the picture to download it.
+
+## Sound
+
+`js/sound/` makes the sound from what the water is doing: `listen.js` measures how fast it moves, how hard it is thrown about and how much foam there is, and `voice.js` turns that into lapping, sloshing, bubbles and fizz. The boat knocks on the glass and the plane buzzes past. Nothing is recorded.
 
 ## Phones
 
