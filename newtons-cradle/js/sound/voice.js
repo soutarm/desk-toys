@@ -35,16 +35,16 @@ class Rings {
       const turn = TAU * note.pitch / this.rate, die = Math.exp(-note.fade / this.rate), c = Math.cos(turn) * die, s = Math.sin(turn) * die;
       let {x, y} = note;
       for (let i = 0; i < n; i++) { const was = x; x = x * c - y * s; y = was * s + y * c; left[i] += y * note.left; right[i] += y * note.right; }
-      note.x = x; note.y = y; note.pitch = Math.min(note.pitch * (1 + note.rise * n / this.rate), 12000);
+      note.x = x; note.y = y; note.pitch = Math.min(note.pitch * (1 + note.rise * n / this.rate), 15000);
       if (x * x + y * y < 1e-7) note.loud = 0;
     }
   }
 }
-// What rings: the balls themselves, high and very short, then the frame and strings, longer and much quieter, then the wooden base.
+// What rings: hard steel, so everything is high, and nothing below 3000. Each note is a pair very slightly apart, which gives the shimmer of metal.
 // pitch, how fast it fades, how loud, and how much of it only a hard knock brings out
-const MODES = [[2480, 95, .16, .3], [3910, 120, .20, .5], [5630, 150, .17, .8], [7840, 210, .12, 1], [1240, 24, .012, .4], [1873, 19, .010, .5], [205, 38, .10, .2]];
+const MODES = [[3480, 70, .07, .2], [5270, 62, .15, .3], [5312, 58, .11, .3], [7690, 80, .14, .6], [7752, 74, .10, .6], [10350, 120, .10, 1], [6480, 26, .018, .5]];
 export class Voice {
-  constructor(rate) { this.rate = rate; this.rings = new Rings(rate, 64); this.later = []; this.hiss = 0; this.side = 0; this.bite = new Filter(rate, 4200, .8); }
+  constructor(rate) { this.rate = rate; this.rings = new Rings(rate, 64); this.later = []; this.hiss = 0; this.side = 0; this.bite = new Filter(rate, 7800, .8); }
   hear(news) { if (news.knock) this.later.push({...news}); }
   click({knock, side = 0}) {
     const loud = Math.pow(knock, 1.15), off = 1 + noise() * .012;                                 // no two are quite the same

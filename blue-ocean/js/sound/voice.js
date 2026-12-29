@@ -50,7 +50,7 @@ class Rings {
 export class Voice {
   constructor(rate) {
     this.rate = rate; this.want = {move: 0, rush: 0, fizz: 0, thick: .5, side: 0, glug: 0, plane: 0, jet: 0, at: 0}; this.now = {...this.want};
-    this.pink = [new Pink(), new Pink()]; this.wash = [new Filter(rate, 300, .7), new Filter(rate, 300, .7)]; this.body = new Filter(rate, 380, 1.4);
+    this.pink = [new Pink(), new Pink()]; this.wash = [new Filter(rate, 300, .7), new Filter(rate, 300, .7)]; this.body = new Filter(rate, 900, .9); this.under = [new Filter(rate, 420, .7), new Filter(rate, 420, .7)];
     this.floor = [new Filter(rate, 2600, .6), new Filter(rate, 2600, .6)]; this.roof = [new Filter(rate, 7000, .6), new Filter(rate, 7000, .6)]; this.rings = new Rings(rate, 72);
     this.froth = 0; this.shimmer = 1; this.calm = 0; this.tiny = new Rings(rate, 48); this.tinyOwed = 0;
     this.hum = new Filter(rate, 700, 1); this.turn = 0; this.beat = 0; this.lap = 0; this.lapTo = 0; this.lapFor = 0; this.owed = 0;
@@ -75,17 +75,17 @@ export class Voice {
     this.froth += (fizz - this.froth) * Math.min(1, time * (fizz > this.froth ? 3.5 : 1.1));
 
     // small waves lapping: the wash is never quite steady
-    if ((this.lapFor -= time) < 0) { this.lapFor = .18 + chance() * .5; this.lapTo = chance(); }
-    this.lap += (this.lapTo - this.lap) * Math.min(1, time * 4);
-    const swell = .55 + .45 * this.lap, deep = 320 + 520 * this.calm * (1.1 - .35 * thick) * (.85 + .25 * this.lap);
-    this.wash[0].tune(deep, .7); this.wash[1].tune(deep * 1.07, .7); this.body.tune(330 + 190 * this.calm + 60 * this.lap, .9);
+    if ((this.lapFor -= time) < 0) { this.lapFor = .12 + chance() * .34; this.lapTo = chance(); }
+    this.lap += (this.lapTo - this.lap) * Math.min(1, time * 6);
+    const swell = .55 + .45 * this.lap, deep = 760 + 980 * this.calm * (1.1 - .35 * thick) * (.85 + .25 * this.lap);
+    this.wash[0].tune(deep, .7); this.wash[1].tune(deep * 1.07, .7); this.body.tune(820 + 420 * this.calm + 140 * this.lap, .9);
     const washLoud = .62 * Math.pow(stir, 1.1) * swell, bodyLoud = .8 * Math.pow(rush, 1.2) * swell;
 
     // bubbles in the slosh: more and bigger the harder it is stirred, and a big one now and then when the boat is under
     this.owed += time * (2.5 * Math.min(1, move * 6) + 230 * Math.pow(stir, 1.35) * runny + 16 * glug);
     while (this.owed > chance()) {
-      this.owed -= 1; const big = glug > .5 && chance() < .4, small = chance(), size = big ? 6 + chance() * 6 : (1.5 + 8.5 * Math.pow(small, 2.6)) * (1 + .35 * thick);
-      this.bubble(size, (big ? .13 : .045 + .075 * stir) * Math.pow(size / 6, .9) * Math.pow(chance(), 1.4), side);
+      this.owed -= 1; const big = glug > .5 && chance() < .4, small = chance(), size = big ? 3.5 + chance() * 3 : (1 + 4 * Math.pow(small, 2.6)) * (1 + .35 * thick);
+      this.bubble(size, (big ? .13 : .045 + .075 * stir) * Math.pow(size / 3.2, .9) * Math.pow(chance(), 1.4), side);
     }
     rings.play(left, right);
 
@@ -101,6 +101,7 @@ export class Voice {
       const a = this.pink[0].next(), b = this.pink[1].next(); this.wash[0].run(a); this.wash[1].run(b); this.body.run(a);
       const mid = this.body.band * bodyLoud;
       let L = this.wash[0].low * washLoud + mid * l, R = this.wash[1].low * washLoud + mid * r;
+      const [u, v] = this.under; u.run(L); v.run(R); L -= u.low + u.band; R -= v.low + v.band;       // a tank this small has no deep sound in it
       if (froth > .002) for (let k = 0; k < 2; k++) {       // noise with its bottom taken off, then its top softened
         const x = noise(), f = this.floor[k], g = this.roof[k]; f.run(x); g.run(x - f.low - f.band); if (k) R += g.low * hiss; else L += g.low * hiss;
       }
