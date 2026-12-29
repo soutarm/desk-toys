@@ -24,7 +24,7 @@ Phones keep files for a while after a push. `npm run stamp` gives changed files 
 
 `manifest.webmanifest` lets browsers install the site, and `sw.js` keeps a copy of every file for when there is no connection. With one, pages are always asked for fresh, so a push shows the next time a page opens. `npm run stamp` writes the list of files into `sw.js`.
 
-The drawers on the desk (`js/apps.js`) offer the Android app, the iPhone app, which is not made yet, and installing the site. The Android app is in [`android/`](android/). It shows this same site, so it stays up to date by itself.
+The drawers on the desk (`js/apps.js`) offer the Android app, the iPhone app, which is not made yet, and the web app, which is this site, installed. The Android app is in [`android/`](android/). It shows this same site, so it stays up to date by itself.
 
 ## Adding a toy
 

@@ -1,4 +1,4 @@
-// The drawers of the desk: the Android app, the iPhone app (not made yet) and installing the site itself.
+// The drawers of the desk: the Android app, the iPhone app (not made yet) and the web app, which is this site, installed.
 // Also keeps a copy of everything for when there is no connection. sw.js does that part.
 const REPO = 'soutarm/desk-toys', APK = `https://github.com/${REPO}/releases/latest/download/desk-toys.apk`;
 const drawers = document.getElementById('apps'), note = document.getElementById('note');
@@ -6,7 +6,13 @@ const isApple = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platfor
 const inApp = +(navigator.userAgent.match(/DeskToysApp\/(\d+)/)?.[1] || 0);              // which Android app this is running in, if it is
 const installed = ['standalone', 'fullscreen'].some(mode => matchMedia(`(display-mode: ${mode})`).matches) || navigator.standalone;
 
-function tell(title, text) { document.getElementById('note-title').textContent = title; document.getElementById('note-text').textContent = text; note.showModal(); }
+// offerWeb: adds a button that goes on to the web app
+function tell(title, text, offerWeb = false) {
+  document.getElementById('note-title').textContent = title; document.getElementById('note-text').textContent = text; document.getElementById('note-web').hidden = !offerWeb;
+  note.returnValue = ''; note.showModal();
+}
+note.addEventListener('close', () => { if (note.returnValue === 'web') OPEN.web(); });
+if (!matchMedia('(pointer: coarse)').matches) drawers.querySelector('[data-app=web] img').src = 'images/apps/laptop.svg';
 
 // The number of the newest Android app. 0 if there is none yet, null if there is no way to know.
 async function newestApp() {
@@ -22,14 +28,14 @@ addEventListener('appinstalled', () => { drawers.hidden = true; });
 
 const OPEN = {
   async android() {
-    if (await newestApp() === 0) return tell('Nearly there', 'The Android app is not ready to download yet. Install works today, and does almost everything it will.');
+    if (await newestApp() === 0) return tell('Coming soon', 'The Android app is not ready to download yet. The web app is, and it has all the same toys.', true);
     location.href = APK;
   },
-  iphone() { tell('Coming later', 'There is no iPhone app yet. ' + (isApple ? 'Until then, tap Share in Safari, then Add to Home Screen.' : 'Until then, open this page in Safari on the iPhone, tap Share, then Add to Home Screen.')); },
-  async install() {
+  iphone() { tell('Coming later', 'There is no iPhone app yet. The web app has all the same toys.' + (isApple ? '' : ' To get it, open this page on the iPhone.'), isApple); },
+  async web() {
     if (offer) { offer.prompt(); await offer.userChoice; offer = null; return; }
-    if (isApple) return tell('Install Desk Toys', 'Tap Share, then Add to Home Screen. It opens full screen and works without a connection.');
-    tell('Install Desk Toys', 'Open your browser\u2019s menu and choose Install or Add to Home screen. If it is not there, this browser can\u2019t install sites, or Desk Toys is already installed.');
+    if (isApple) return tell('Get the web app', 'Tap Share, then Add to Home Screen. Desk Toys then opens like any other app, even without a connection.');
+    tell('Get the web app', 'Open your browser\u2019s menu and choose Install or Add to Home screen. If you can\u2019t see either, you may already have it, or this browser can\u2019t do it.');
   }
 };
 drawers.addEventListener('click', e => { const button = e.target.closest('button'); if (button) OPEN[button.dataset.app](); });

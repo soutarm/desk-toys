@@ -74,6 +74,16 @@
 #note p {
   margin: 0 0 18px;
 }
+#note form {
+  display: grid;
+  gap: 8px;
+}
+#note #note-web:not([hidden]) + button {
+  background: #e8edf4;
+}
+#note [hidden] {
+  display: none;
+}
 #note button {
   width: 100%;
   min-height: 46px;

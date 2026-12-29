@@ -13,12 +13,12 @@
   <link rel="stylesheet" href="css/desk.css?v=799d72ca">
   <link rel="stylesheet" href="css/toys.css?v=a8137642">
   <link rel="stylesheet" href="css/picked.css?v=a5c3b082">
-  <link rel="stylesheet" href="css/apps.css?v=6619ec78">
+  <link rel="stylesheet" href="css/apps.css?v=d1067eaa">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Desk Toys">
   <script src="js/picked.js?v=d8241024" defer></script>
-  <script src="js/apps.js?v=6b073784" defer></script>
+  <script src="js/apps.js?v=0c2e5be6" defer></script>
 </head>
 <body>
   <header>
@@ -73,12 +73,15 @@
   <nav id="apps" aria-label="Get the app" hidden>
     <button data-app="android"><img src="images/apps/android.svg" width="24" height="24" alt="">Android</button>
     <button data-app="iphone"><img src="images/apps/iphone.svg" width="24" height="24" alt="">iPhone</button>
-    <button data-app="install"><img src="images/apps/install.svg" width="24" height="24" alt="">Install</button>
+    <button data-app="web"><img src="images/apps/phone.svg" width="24" height="24" alt="">Web app</button>
   </nav>
   <dialog id="note" aria-labelledby="note-title">
     <h2 id="note-title"></h2>
     <p id="note-text"></p>
-    <form method="dialog"><button>OK</button></form>
+    <form method="dialog">
+      <button id="note-web" value="web" hidden>Get the web app</button>
+      <button value="">OK</button>
+    </form>
   </dialog>
 </body>
 </html>
