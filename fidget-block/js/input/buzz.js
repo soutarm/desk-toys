@@ -1,9 +1,12 @@
 // Lets you feel what happens, on phones that let a page use the motor. iPhones do not. feel.js says what each thing feels like.
+// Inside the Android app, window.DeskToysApp can also set how strong each pulse is.
 import {settings} from '../state.js';
-import {next} from './feel.js';
+import {next, strengthOf} from './feel.js';
 
-export const canBuzz = typeof navigator.vibrate === 'function' && matchMedia('(pointer:coarse)').matches;
+const app = window.DeskToysApp;
+export const canBuzz = !!app?.feel || typeof navigator.vibrate === 'function' && matchMedia('(pointer:coarse)').matches;
 export function buzz(events) {
   if (!canBuzz || !settings.buzz) return;
-  const feel = next(events, performance.now()); if (feel) navigator.vibrate(feel);
+  const feel = next(events, performance.now()); if (!feel) return;
+  if (app?.feel) app.feel(feel.join(), strengthOf(feel).join()); else navigator.vibrate(feel);
 }

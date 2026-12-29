@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Desk Toys",
+  "short_name": "Desk Toys",
+  "description": "A desk full of toys to play with.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#7fdcc0",
+  "theme_color": "#7fdcc0",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "images/icons/app-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "images/icons/app-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "images/icons/app-round-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

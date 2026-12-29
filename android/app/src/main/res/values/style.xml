@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wall">#7FDCC0</color>
+    <style name="Desk" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/wall</item>
+        <item name="android:colorPrimaryDark">@color/wall</item>
+        <item name="android:navigationBarColor">@color/wall</item>
+    </style>
+</resources>

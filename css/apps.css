@@ -1,0 +1,92 @@
+/* The drawers in the front of the desk */
+#apps {
+  left: 50%;
+  bottom: env(safe-area-inset-bottom);
+  display: flex;
+  gap: calc(8 * var(--u));
+  width: calc(374 * var(--u));
+  height: calc(46 * var(--u));
+  transform: translateX(-50%);
+}
+#apps[hidden] {
+  display: none;
+}
+#desk:has(~ #apps:not([hidden]))::before,
+#desk:has(~ #apps:not([hidden]))::after {
+  display: none; /* these take the place of the plain drawer */
+}
+#apps button {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--u));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
+  background: #b8651a;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#apps button::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0 0; /* a little more to press */
+}
+#apps button:hover {
+  background: #a95a14;
+}
+#apps button:active {
+  transform: translateY(2px);
+}
+#apps button:focus-visible,
+#note button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+#apps img {
+  width: calc(22 * var(--u));
+  height: auto;
+}
+#note {
+  position: fixed;
+  width: min(320px, 100vw - 32px);
+  margin: auto;
+  padding: 22px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--ink);
+  background: #fff;
+  font: 600 16px / 1.45 Nunito, system-ui, sans-serif;
+}
+#note::backdrop {
+  background: #0c1c38b3;
+}
+#note h2 {
+  margin: 0 0 6px;
+  font: 400 26px / 1.1 "Lilita One", sans-serif;
+}
+#note p {
+  margin: 0 0 18px;
+}
+#note button {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 23px;
+  background: #ffd93b;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+@media (min-aspect-ratio: 1/1) {
+  #apps {
+    height: calc(34 * var(--u));
+  }
+}

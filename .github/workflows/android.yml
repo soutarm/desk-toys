@@ -1,0 +1,52 @@
+# Builds the Android app and puts it on the Releases page, where the Android drawer on the site downloads it from.
+# Runs when something in android/ changes, or by hand from the Actions page. The toys do not need it: the app loads them from the site.
+name: Android app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+concurrency: android
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.11.1'}
+      - name: Copy the site into the app
+        run: node tools/bundle.js
+      - name: Build
+        env:
+          KEY: ${{ secrets.ANDROID_KEY }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > "$RUNNER_TEMP/key.p12"; export KEY_FILE="$RUNNER_TEMP/key.p12"; fi
+          gradle -p android assembleRelease lintVitalRelease --console=plain 2>&1 | tee build.log
+          rm -f "$RUNNER_TEMP/key.p12"
+          ls -l android/app/build/outputs/apk/release | tee -a build.log
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          signed=android/app/build/outputs/apk/release/app-release.apk
+          if [ ! -f "$signed" ]; then echo "::notice::Built, but not signed or released. Run android/make-key.sh once."; echo "NOT SIGNED" >> build.log; exit 0; fi
+          tag="android-$(tr -d '[:space:]' < android/version.txt)"; cp "$signed" desk-toys.apk
+          if gh release view "$tag" > /dev/null 2>&1; then gh release upload "$tag" desk-toys.apk --clobber
+          else gh release create "$tag" desk-toys.apk --title "Desk Toys for Android" --notes "Download desk-toys.apk on an Android phone and open it." --latest; fi
+          echo "RELEASED $tag" >> build.log
+      - name: Leave the log where it can be read
+        if: always()
+        run: |
+          [ -f build.log ] || echo "stopped before building" > build.log
+          mkdir "$RUNNER_TEMP/log" && cp build.log "$RUNNER_TEMP/log/" && cd "$RUNNER_TEMP/log"
+          git init -q && git checkout -q -b build-log && git add build.log
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android build of ${{ github.sha }}: ${{ job.status }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build-log

@@ -9,11 +9,16 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="images/favicon-48.png" sizes="48x48" type="image/png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/desk.css">
-  <link rel="stylesheet" href="css/toys.css">
-  <link rel="stylesheet" href="css/picked.css">
-  <script src="js/picked.js" defer></script>
+  <link rel="stylesheet" href="css/fonts.css?v=36ac5a7e">
+  <link rel="stylesheet" href="css/desk.css?v=799d72ca">
+  <link rel="stylesheet" href="css/toys.css?v=a8137642">
+  <link rel="stylesheet" href="css/picked.css?v=a5c3b082">
+  <link rel="stylesheet" href="css/apps.css?v=6619ec78">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Desk Toys">
+  <script src="js/picked.js?v=d8241024" defer></script>
+  <script src="js/apps.js?v=6b073784" defer></script>
 </head>
 <body>
   <header>
@@ -63,5 +68,17 @@
       </li>
     </ul>
   </main>
+
+  <!-- The drawers: ways to keep Desk Toys on a phone or computer. js/apps.js opens them. -->
+  <nav id="apps" aria-label="Get the app" hidden>
+    <button data-app="android"><img src="images/apps/android.svg" width="24" height="24" alt="">Android</button>
+    <button data-app="iphone"><img src="images/apps/iphone.svg" width="24" height="24" alt="">iPhone</button>
+    <button data-app="install"><img src="images/apps/install.svg" width="24" height="24" alt="">Install</button>
+  </nav>
+  <dialog id="note" aria-labelledby="note-title">
+    <h2 id="note-title"></h2>
+    <p id="note-text"></p>
+    <form method="dialog"><button>OK</button></form>
+  </dialog>
 </body>
 </html>

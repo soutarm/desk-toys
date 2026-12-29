@@ -2,9 +2,11 @@
 // Run `npm run stamp` before pushing. `npm test` fails if it was forgotten.
 //
 // In each toy's index.html it writes the version after every stylesheet and script, the list of scripts to fetch early,
-// and an import map, which makes imports between the scripts use the same version.
+// and an import map, which makes imports between the scripts use the same version. The desk page gets versions too, and sw.js gets the list of
+// everything to keep for playing without a connection.
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = new URL('../', import.meta.url);
@@ -29,4 +31,26 @@ export function stamped(toy) {
     .replace(/((?:href|src)="(?:css|js)\/[\w/-]+\.(?:css|js))(?:\?v=\w+)?"/g, `$1${v}"`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) for (const toy of toys()) { writeFileSync(new URL(`${toy}/index.html`, root), stamped(toy)); console.log('stamped', toy); }
+const short = data => createHash('sha256').update(data).digest('hex').slice(0, 8);
+
+export function deskStamped() {                 // the desk itself: a version for each of its styles and scripts
+  return readFileSync(new URL('index.html', root), 'utf8').replace(/((?:href|src)="((?:css|js)\/[\w-]+\.(?:css|js)))(?:\?v=\w+)?"/g, (_, start, path) => `${start}?v=${short(readFileSync(new URL(path, root)))}"`);
+}
+
+// Everything a browser needs, without tests, notes and tools. The Android app carries the same files.
+export function siteFiles() {
+  const base = fileURLToPath(root), inside = folder => readdirSync(new URL(folder + '/', root), {recursive: true, withFileTypes: true}).filter(f => f.isFile()).map(f => relative(base, join(f.parentPath, f.name)).replaceAll('\\', '/'));
+  return ['index.html', 'manifest.webmanifest', ...['css', 'fonts', 'images', 'js', ...toys()].flatMap(inside)].filter(path => !/\/tests\/|\.md$|\/\./.test(path)).sort();
+}
+export function workerStamped(pages) {          // pages: what stamping has made of the pages, which may not be saved yet
+  const print = path => short(pages[path] ?? readFileSync(new URL(path, root)));
+  const versions = Object.fromEntries(toys().map(toy => [toy, pages[toy + '/index.html'].match(/js\/main\.js\?v=(\w+)/)[1]]));
+  const block = `// files\nconst VERSIONS = ${JSON.stringify(versions, null, 2)};\nconst FILES = ${JSON.stringify(Object.fromEntries(siteFiles().map(path => [path, print(path)])), null, 2)};\n// end of files`;
+  return readFileSync(new URL('sw.js', root), 'utf8').replace(/\/\/ files\n[^]*\/\/ end of files/, () => block);
+}
+export function everything() {                  // {path: what it should hold}
+  const pages = Object.fromEntries(toys().map(toy => [toy + '/index.html', stamped(toy)])); pages['index.html'] = deskStamped();
+  return {...pages, 'sw.js': workerStamped(pages)};
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) for (const [path, text] of Object.entries(everything())) { writeFileSync(new URL(path, root), text); console.log('stamped', path); }
