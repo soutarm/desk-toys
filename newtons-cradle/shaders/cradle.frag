@@ -1,4 +1,6 @@
 // The whole picture. Follows light back from each pixel, bouncing off the metal until it reaches the desk, the wall or the window.
+// js/render/quality.js puts three numbers above this: LOOKS at each pixel, how many MIRRORS deep to follow things in each other,
+// and whether the BARS_SHADE the desk.
 const int MOST = 7, BARS = 18;
 uniform vec2 size;
 uniform vec3 at, right, up, eye;            // the camera
@@ -34,11 +36,13 @@ float meetBar(vec3 o, vec3 d, vec3 a, vec3 b, out vec3 n) {       // a round bar
   if (y > 0. && y < bb) { n = (o + d * t - a - ab * y / bb) / bar; return t > .002 ? t : 1e9; }
   vec3 end = y <= 0. ? a : b; t = meetBall(o, d, end, bar); n = (o + d * t - end) / bar; return t;
 }
+bool misses(vec3 o, vec3 d) {                // everything is inside one box, so most of the picture stops here
+  vec3 low = vec3(-base.x - cord, 0, -base.z), high = vec3(base.x + cord, top + bar, base.z), a = (low - o) / d, b = (high - o) / d, c = min(a, b), e = max(a, b);
+  return max(max(c.x, c.y), c.z) > min(min(e.x, e.y), e.z) || min(min(e.x, e.y), e.z) < 0.;
+}
 int seek(vec3 o, vec3 d, bool first, out float t, out vec3 n) {
   t = 1e9; int what = 0; vec3 m;
-  // everything is inside one box, so most of the picture stops here
-  vec3 low = vec3(-base.x - cord, 0, -base.z), high = vec3(base.x + cord, top + bar, base.z), a = (low - o) / d, b = (high - o) / d, c = min(a, b), e = max(a, b);
-  if (max(max(c.x, c.y), c.z) > min(min(e.x, e.y), e.z) || min(min(e.x, e.y), e.z) < 0.) return 0;
+  if (misses(o, d)) return 0;
   for (int i = 0; i < count; i++) {
     float s = meetBall(o, d, ball[i], 1.); if (s < t) { t = s; n = o + d * s - ball[i]; what = 1 + i; }
     if (first) { s = meetBall(o, d, hook[i], .16); if (s < t) { t = s; n = (o + d * s - hook[i]) / .16; what = 20 + i; } }
@@ -58,7 +62,7 @@ int seek(vec3 o, vec3 d, bool first, out float t, out vec3 n) {
 float shade(vec3 p, bool bars) {            // how much of the window reaches a point. Shadows are softer further from what casts them.
   float lit = 1.;
   for (int i = 0; i < count; i++) { vec3 o = ball[i] - p; float t = dot(o, light); if (t > 0.) { float w = .06 + .045 * t; lit *= smoothstep(1. - w, 1. + w, length(o - light * t)); } }
-  if (bars) for (int i = 0; i < BARS; i++) {
+  if (BARS_SHADE && bars) for (int i = 0; i < BARS; i++) {
     vec3 u = to[i] - from[i], w = from[i] - p; float b = dot(u, light), c = dot(u, u), dd = dot(u, w), e = dot(light, w), s = clamp((b * e - dd) / max(c - b * b, 1e-4), 0., 1.);
     vec3 q = w + u * s; float t = dot(q, light); if (t > 0.) { float k = .04 + .045 * t; lit *= mix(1., smoothstep(bar - k, bar + k, length(q - light * t)), min(1., bar * 1.6 / k)); }
   }
@@ -108,6 +112,10 @@ vec3 look(vec3 o, vec3 d, int what, float t, vec3 n) {
     } else left *= mix(tint, vec3(1), edge);
     o = p + n * .003; d = reflect(d, n);
     if (what >= 40 && what < 60) { vec3 c = around(o, d, false); return sum + left * (d.y < 0. ? mix(c, room(vec3(d.x, -d.y * .8, d.z)), .62) : c); }       // too thin to show more than the room
+    if (bounce >= MIRRORS) {                // far enough: just the room, and the black base if that is below
+      if (what < 40 && d.y < -.01) { vec2 q = abs(o.xz - d.xz * (o.y - base.y) / d.y); if (q.x < base.x && q.y < base.z) { float shine = .05 + .55 * pow(1. + d.y, 5.); return sum + left * mix(vec3(.022, .023, .028), room(vec3(d.x, -d.y, d.z)), shine); } }
+      return sum + left * around(o, d, false);
+    }
     what = seek(o, d, false, t, n);
   }
   return sum + left * wall * .12;
@@ -115,17 +123,18 @@ vec3 look(vec3 o, vec3 d, int what, float t, vec3 n) {
 vec3 sight(vec2 pixel) { vec2 q = pixel / size * 2. - 1.; return normalize(-eye + right * q.x * lens * size.x / size.y + up * (q.y + shift) * lens); }
 
 void main() {
-  // Four looks at each pixel. Where they meet different things, metal or a rounded edge, the colour is worked out for all four, which keeps outlines
+  // Several looks at each pixel. Where they meet different things, metal or a rounded edge, the colour is worked out for all of them, which keeps outlines
   // and small reflections smooth. Anything flat only needs it once.
-  vec2 spots[4] = vec2[4](vec2(-.125, -.375), vec2(.375, -.125), vec2(.125, .375), vec2(-.375, .125));
-  int what[4]; float t[4]; vec3 n[4]; bool same = true;
-  for (int i = 0; i < 4; i++) { what[i] = seek(at, sight(gl_FragCoord.xy + spots[i]), true, t[i], n[i]); same = same && what[i] == what[0] && (what[i] == 0 || what[i] >= 60 && max(abs(n[i].x), max(abs(n[i].y), abs(n[i].z))) > .999); }
+  vec2 spots[4] = vec2[4](vec2(-.125, -.375), vec2(.125, .375), vec2(.375, -.125), vec2(-.375, .125));
+  if (LOOKS == 1) spots[0] = vec2(0);
+  int what[LOOKS]; float t[LOOKS]; vec3 n[LOOKS]; bool same = true;
+  for (int i = 0; i < LOOKS; i++) { what[i] = seek(at, sight(gl_FragCoord.xy + spots[i]), true, t[i], n[i]); same = same && what[i] == what[0] && (what[i] == 0 || what[i] >= 60 && max(abs(n[i].x), max(abs(n[i].y), abs(n[i].z))) > .999); }
   vec3 c = vec3(0); float close;
-  if (same) { c = look(at, sight(gl_FragCoord.xy + spots[0]), what[0], t[0], n[0]); close = t[0]; }
-  else { close = 0.; for (int i = 0; i < 4; i++) { vec3 s = look(at, sight(gl_FragCoord.xy + spots[i]), what[i], t[i], n[i]); c += min(s, vec3(1.6)) * .25; close = max(close, t[i]); } }
+  if (same || LOOKS == 1) { c = look(at, sight(gl_FragCoord.xy + spots[0]), what[0], t[0], n[0]); close = t[0]; }
+  else { close = 0.; for (int i = 0; i < LOOKS; i++) { vec3 s = look(at, sight(gl_FragCoord.xy + spots[i]), what[i], t[i], n[i]); c += min(s, vec3(1.6)) / float(LOOKS); close = max(close, t[i]); } }
   // the strings are thinner than a pixel, so they are laid over the picture by how much of it they cover
   vec3 d = sight(gl_FragCoord.xy);
-  for (int i = 0; i < count; i++) for (int k = 0; k < 2; k++) {
+  if (!misses(at, d)) for (int i = 0; i < count; i++) for (int k = 0; k < 2; k++) {
     vec3 a = hook[i], u = vec3(float(2 * i - count + 1), top, k == 0 ? deep : -deep) - a, w = at - a;
     float b = dot(u, d), cc = dot(u, u), dd = dot(u, w), e = dot(d, w), s = clamp((dd - b * e) / (cc - b * b), 0., 1.), z = b * s - e; if (z > close) continue;
     float pixel = z * 2. * lens / size.y, off = length(w + d * z - u * s), thick = .028; float cover = clamp((max(thick, pixel * .5) - off) / pixel + .5, 0., 1.) * min(1., thick / (pixel * .5));

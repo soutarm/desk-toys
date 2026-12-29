@@ -43,7 +43,7 @@ Add it to the end of the list in `js/lamps.js`: the outline of the glass, the ba
 
 ## Sound
 
-`js/sound/` makes the sound from what the lamp is doing. The bulb hums, a little louder when it runs hot, and the Candle lamp crackles instead. Each blob makes a soft, round sound as it leaves the pool or melts into another. Nothing is recorded.
+`js/sound/` makes the sound from what the lamp is doing. The bulb hums, a little louder when it runs hot, and the Candle lamp makes no sound of its own. Each blob makes a soft, round sound as it leaves the pool or melts into another. Nothing is recorded.
 
 ## Phones
 

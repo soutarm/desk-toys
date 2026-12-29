@@ -18,5 +18,5 @@ const peak = (news, seconds = 1) => record(news, seconds).reduce((most, v) => Ma
 test('The bulb hums quietly and steadily', () => { const l = level({heat: 1}); assert.ok(l > .004 && l < .02, 'level ' + l); });
 test('A hotter bulb hums a little louder', () => assert.ok(level({heat: 1.5}) > level({heat: .5})));
 test('A blob joining or leaving can be heard over the hum', () => { assert.ok(peak({part: .7}, .3) > 1.3 * peak({}, .3)); assert.ok(peak({join: .7}, .3) > 1.3 * peak({}, .3)); });
-test('The candle crackles instead of humming', () => assert.ok(high({candle: 1}) > 1.5 * high({candle: 0})));
+test('The candle is silent, apart from the wax', () => { assert.ok(level({candle: 1}) < .0005); assert.ok(peak({candle: 1, join: .7}, .3) > .05); });
 test('Everything at once stays within range', () => assert.ok(peak({heat: 1.6, part: 1, join: 1, burst: 1}) <= 1));

@@ -29,7 +29,7 @@ tests/
 
 Each ball is an angle and a speed. When two meet they swap speeds, which runs along the row and out at the far end. `sim/cradle.js` works that out 960 times a second, so knocks happen one after another as they do in steel.
 
-`shaders/cradle.frag` follows light back from each pixel, bouncing off the metal up to five times, so the balls reflect each other, the frame, the desk and the window. A phone that cannot keep up gets fewer pixels. When nothing moves, nothing is drawn.
+`shaders/cradle.frag` follows light back from each pixel, bouncing off the metal up to five times, so the balls reflect each other, the frame, the desk and the window. Quality, in Settings, chooses how much of that is done: `js/render/quality.js` has the three levels. A device that still cannot keep up gets fewer pixels. When nothing moves, nothing is drawn.
 
 ## Adding a metal
 

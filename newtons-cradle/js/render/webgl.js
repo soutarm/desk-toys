@@ -17,12 +17,13 @@ export async function loadShaders() {
 }
 
 // Returns {name: {program, at}}, where at holds the uniform locations by name
-export function buildPrograms() {
+// extra: put above every shader
+export function buildPrograms(extra = '') {
   return Object.fromEntries(Object.entries(PAIRS).map(([name, files]) => {
     const program = gl.createProgram();
     files.forEach((file, i) => {
       const shader = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER);
-      gl.shaderSource(shader, '#version 300 es\nprecision highp float;\nprecision highp sampler2D;\n' + sources[file]);
+      gl.shaderSource(shader, '#version 300 es\nprecision highp float;\nprecision highp sampler2D;\n' + extra + sources[file]);
       gl.compileShader(shader);
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(file + ': ' + gl.getShaderInfoLog(shader));
       gl.attachShader(program, shader);

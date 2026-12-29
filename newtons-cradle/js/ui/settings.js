@@ -4,16 +4,18 @@ import {settings, state} from '../state.js';
 import {store} from '../storage.js';
 import {toggleTilt, onTiltChange} from '../input/motion.js';
 import {$, press, wake, openSheet, showSheet} from './menus.js';
+import {LEVELS} from '../render/quality.js';
 import {showSlider} from './sliders.js';
 import {initFinishPicker, chooseFinish} from './finish-picker.js';
 
 const HUES = ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Mint', 'Cyan', 'Blue', 'Indigo', 'Purple', 'Magenta', 'Pink'];
-const SLIDERS = ['hue', 'count', 'speed'];         // The value set in index.html is the default, and what Reset goes back to
+const SLIDERS = ['hue', 'count', 'speed', 'quality'];         // The value set in index.html is the default, and what Reset goes back to
 
 function apply() {
   settings.hue = +$('hue').value; settings.count = +$('count').value; settings.pace = $('speed').value / 100;
   const colour = `hsl(${settings.hue} 45% 45%)`; $('hue').style.setProperty('--c', colour); $('hue').nextElementSibling.style.setProperty('--c', colour);
   $('hue').setAttribute('aria-valuetext', HUES[Math.round(settings.hue / 30) % 12]);
+  settings.quality = +$('quality').value; const {name} = LEVELS[settings.quality]; showSlider('quality', name); $('quality').setAttribute('aria-valuetext', name);
   showSlider('count', settings.count); showSlider('speed', $('speed').value + '%');
 }
 const save = () => { for (const id of SLIDERS) store.set(id, $(id).value); };

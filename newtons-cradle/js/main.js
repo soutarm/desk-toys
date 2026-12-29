@@ -6,6 +6,7 @@ import {lookAt} from './frame.js';
 import {habits, setCount, step, lift, isStill, held} from './sim/cradle.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
+import {LEVELS} from './render/quality.js';
 import {initTouch} from './input/touch.js';
 import {initMotion, pull} from './input/motion.js';
 import {follow, lightFrom} from './input/light.js';
@@ -20,17 +21,17 @@ import {say} from './ui/messages.js';
 import {hideLoader} from './ui/loader.js';
 
 const MOST_LEAN = .7, SLOW = 1 / 38, COARSEST = .5;       // a phone that draws slower than this gets fewer pixels, down to half
-let last = 0, count = 0, lean = 0, drawn = '', request = 0, sharp = 1, usual = 1 / 60, wait = 1;
+let last = 0, count = 0, lean = 0, drawn = '', request = 0, sharp = 1, usual = 1 / 60, wait = 1, quality = -1;
 
 function fit() {
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
   if (count !== settings.count) setCount(count = settings.count);
-  const scale = Math.min(devicePixelRatio || 1, 2) * sharp, wide = Math.round(w * scale), high = Math.round(h * scale);
+  if (quality !== settings.quality) { quality = settings.quality; sharp = 1; usual = 1 / 60; wait = 1.5; }       // a new level gets a fresh start
+  const scale = Math.min(devicePixelRatio || 1, 2, Math.sqrt(LEVELS[quality].most / (w * h))) * sharp, wide = Math.round(w * scale), high = Math.round(h * scale);
   if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; drawn = ''; }
   state.view = lookAt(w, h, count, state.turn); habits.swing = state.view.swing; return true;
 }
 function keepUp(dt) {                       // watches how long frames take, once things have settled
-  if (dt > .099) return;
   usual += (dt - usual) * .04; wait -= dt;
   if (wait < 0 && usual > SLOW && sharp > COARSEST) { sharp = Math.max(COARSEST, sharp * .8); usual = 1 / 60; wait = 1.5; }
 }
@@ -51,7 +52,7 @@ function frame(now) {
   if (!fit()) return;
   follow(dt, state.tilting); step(dt, leaning(dt), settings.pace, state.auto); listen();
   // nothing is drawn while nothing moves, which saves the battery
-  const looks = [state.turn, settings.finish, settings.hue, settings.count, lean.toFixed(4), ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join();
+  const looks = [state.turn, settings.finish, settings.hue, settings.quality, settings.count, lean.toFixed(4), ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join();
   if (looks === drawn && isStill(lean) && !held()) return;
   draw(state.view); drawn = looks; keepUp(dt);
 }

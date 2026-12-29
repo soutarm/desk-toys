@@ -6,7 +6,8 @@ export const settings = {
   finish: 0,                      // position in the list in finishes.js
   hue: 178,                       // colour of the room, in degrees round the colour wheel
   count: 5,                       // balls
-  pace: 1                         // how fast time runs
+  pace: 1,                        // how fast time runs
+  quality: 2                      // position in the list in render/quality.js
 };
 
 export const state = {

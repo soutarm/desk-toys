@@ -4,14 +4,16 @@ import {settings} from '../state.js';
 import {FINISHES} from '../finishes.js';
 import {BASE, BAR, DEPTH, place} from '../frame.js';
 import {lightIn, slantOf} from './window.js';
+import {LEVELS, setUp} from './quality.js';
 import {balls} from '../sim/cradle.js';
 import {canvas, gl, loadShaders, buildPrograms} from './webgl.js';
 
 export {loadShaders as loadAssets};
+const built = [];                              // the shader for each level, once it has been needed
 let program, at;
 
 export function initRenderer() {
-  ({cradle: {program, at}} = buildPrograms());
+  built.length = 0;
   gl.bindVertexArray(gl.createVertexArray());
 }
 
@@ -33,6 +35,7 @@ function wallColour(hue) {                  // calm enough to sit behind the met
 export function draw(view) {
   const n = balls.length, centres = balls.map((ball, i) => place(view, i, n, ball.angle));
   const hooks = centres.map(([x, y, z], i) => { const {angle} = balls[i]; return [x - Math.sin(angle) * 1.06, y + Math.cos(angle) * 1.06, z]; }), {from, to} = bars(view);
+  ({program, at} = built[settings.quality] ??= buildPrograms(setUp(LEVELS[settings.quality])).cradle);
   gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(program);
   gl.uniform2f(at.size, canvas.width, canvas.height);
   gl.uniform3fv(at.at, view.at); gl.uniform3fv(at.right, view.right); gl.uniform3fv(at.up, view.up); gl.uniform3fv(at.eye, view.eye);
