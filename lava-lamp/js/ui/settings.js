@@ -1,0 +1,48 @@
+// The Settings sheet: tilt, colours and the sliders
+import {settings, state} from '../state.js';
+import {store} from '../storage.js';
+import {toggleTilt, onTiltChange} from '../input/motion.js';
+import {$, press, wake, openSheet, showSheet} from './menus.js';
+import {showSlider} from './sliders.js';
+
+const HUES = ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Mint', 'Cyan', 'Blue', 'Indigo', 'Purple', 'Magenta', 'Pink'];
+// slider: the name its value is remembered under. The value set in index.html is the default, and what Reset goes back to.
+const SAVED_AS = {'wax-hue': 'wax', 'liquid-hue': 'liquid', amount: 'amount', heat: 'heat', size: 'size'};
+
+function showHue(id) {
+  const slider = $(id), color = `hsl(${slider.value} 95% 55%)`;
+  slider.style.setProperty('--c', color); slider.nextElementSibling.style.setProperty('--c', color);
+  slider.setAttribute('aria-valuetext', HUES[Math.round(slider.value / 30) % 12]);
+}
+
+function apply() {
+  const value = Object.fromEntries(Object.keys(SAVED_AS).map(id => [id, +$(id).value]));
+  settings.waxHue = value['wax-hue']; settings.liquidHue = value['liquid-hue'];
+  settings.amount = value.amount / 100; settings.heat = value.heat / 100; settings.size = value.size / 100;
+  for (const id of ['amount', 'heat', 'size']) showSlider(id, value[id] + '%');
+  showHue('wax-hue'); showHue('liquid-hue');
+}
+const save = () => { for (const id in SAVED_AS) store.set(SAVED_AS[id], $(id).value); };
+
+function showFlowing() {
+  $('flowing').hidden = state.tilting;
+  $('flowing').textContent = state.flowing ? 'Pause wax' : 'Start wax';
+}
+
+export function initSettings() {
+  for (const id in SAVED_AS) {
+    $(id).value = store.get(SAVED_AS[id], $(id).defaultValue);
+    $(id).oninput = () => { apply(); save(); wake(); };
+  }
+  apply();
+  $('reset').onclick = () => { for (const id in SAVED_AS) $(id).value = $(id).defaultValue; apply(); save(); wake(); };
+
+  $('flowing').onclick = () => { state.flowing = !state.flowing; showFlowing(); wake(); };
+  showFlowing();
+
+  $('tilt').onclick = toggleTilt;
+  onTiltChange(on => {
+    press($('tilt'), on); showFlowing();
+    if (on && openSheet() === 'settings') showSheet();           // out of the way, time to play
+  });
+}

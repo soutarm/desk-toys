@@ -1,0 +1,17 @@
+// Everything that changes while the toy runs and is needed in more than one place.
+// Menus and sensors write here, the simulation moves the wax, and the renderer draws it.
+
+// What the sliders say
+export const settings = {
+  waxHue: 14, liquidHue: 288,     // degrees round the colour wheel
+  amount: 0.24,                   // how much of the glass is wax, 0 to 1
+  heat: 1,                        // how hot the bulb runs, which sets the speed
+  size: 1                         // size of the blobs
+};
+
+export const state = {
+  tilting: false,                 // moved by the sensors
+  flowing: true,                  // the lamp is switched on. Off holds the wax still until it is touched or tilted.
+  gravity: {x: 0, y: -1},         // which way is down, in g, x right and y up the screen
+  finger: {on: false, x: 0, y: 0, sx: 0, sy: 0, glow: 0}       // sx, sy: speed. glow: fades the light under it in and out
+};
