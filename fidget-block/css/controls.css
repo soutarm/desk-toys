@@ -85,7 +85,7 @@ h3 span {
     0 0 0 2px var(--panel),
     0 0 0 5px var(--accent);
 }
-#sound:has(+ [hidden]) {
+#buzz {
   grid-column: 1 / -1;
 }
 #corner-buttons {

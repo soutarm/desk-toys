@@ -33,6 +33,10 @@ tests/
 
 Notches and stops share one line, `cling` in `sim/ease.js`: near a stop things hold on, and half way to the next they jump across. The balls are different. `sim/roll.js` pulls every pair together, harder the closer they are, so a slow drag brings neighbours along and a sharp one breaks away.
 
+## Light
+
+With Tilt light on, `js/input/light.js` keeps the window where it is in the room while the phone moves, so highlights and shadows swing round. It drifts slowly back.
+
 ## Changing a side
 
 Each file in `sim/` has the same four functions: `press` (true if something was there), `move`, `release` and `step`. Places on a side run from -1 to 1. Give it a drawing in `render/parts.js` and list it in `SIDES` in `sim/block.js`.

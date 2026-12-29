@@ -4,4 +4,7 @@ export const settings = {
   hue: 178,                       // colour of the room, in degrees round the colour wheel
   buzz: true                      // the phone buzzes with each click, where it can
 };
-export const state = {view: null};         // what frame.js made of the size of the window
+export const state = {
+  view: null,                     // what frame.js made of the size of the window
+  tilting: false                  // the sensors are moving the light
+};

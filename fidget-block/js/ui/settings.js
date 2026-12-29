@@ -1,6 +1,7 @@
 // The Settings sheet: colours, the room and the buzz
 import {settings} from '../state.js';
 import {store} from '../storage.js';
+import {toggleTilt, onTiltChange} from '../input/motion.js';
 import {canBuzz} from '../input/buzz.js';
 import {$, press, wake} from './menus.js';
 import {initLookPicker, chooseLook} from './look-picker.js';
@@ -17,6 +18,7 @@ export function initSettings() {
   initLookPicker();
   $('hue').value = store.get('hue', $('hue').defaultValue); showHue();
   $('hue').oninput = () => { showHue(); store.set('hue', $('hue').value); wake(); };
+  $('tilt').onclick = toggleTilt; onTiltChange(on => press($('tilt'), on));
   $('buzz').hidden = !canBuzz; setBuzz(!!store.get('buzz', 1));
   $('buzz').onclick = () => { setBuzz(!settings.buzz); wake(); };
   $('reset').onclick = () => { $('hue').value = $('hue').defaultValue; showHue(); store.set('hue', $('hue').value); chooseLook(0); wake(); };

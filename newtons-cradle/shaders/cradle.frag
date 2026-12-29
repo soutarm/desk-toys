@@ -13,7 +13,8 @@ uniform vec3 tint, wall;                    // the metal, and the colour of the 
 out vec4 colour;
 
 const float WALL = -13., EDGE = 14.;        // where the desk ends behind, and in front as the metal sees it
-const vec3 LIGHT = vec3(-.533, .666, .522); // towards the window
+uniform vec3 light;                         // the way to the window
+uniform vec2 slant;                         // how far its light has moved across the wall
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -56,10 +57,10 @@ int seek(vec3 o, vec3 d, bool first, out float t, out vec3 n) {
 // ---- Light and shade
 float shade(vec3 p, bool bars) {            // how much of the window reaches a point. Shadows are softer further from what casts them.
   float lit = 1.;
-  for (int i = 0; i < count; i++) { vec3 o = ball[i] - p; float t = dot(o, LIGHT); if (t > 0.) { float w = .06 + .045 * t; lit *= smoothstep(1. - w, 1. + w, length(o - LIGHT * t)); } }
+  for (int i = 0; i < count; i++) { vec3 o = ball[i] - p; float t = dot(o, light); if (t > 0.) { float w = .06 + .045 * t; lit *= smoothstep(1. - w, 1. + w, length(o - light * t)); } }
   if (bars) for (int i = 0; i < BARS; i++) {
-    vec3 u = to[i] - from[i], w = from[i] - p; float b = dot(u, LIGHT), c = dot(u, u), dd = dot(u, w), e = dot(LIGHT, w), s = clamp((b * e - dd) / max(c - b * b, 1e-4), 0., 1.);
-    vec3 q = w + u * s; float t = dot(q, LIGHT); if (t > 0.) { float k = .04 + .045 * t; lit *= mix(1., smoothstep(bar - k, bar + k, length(q - LIGHT * t)), min(1., bar * 1.6 / k)); }
+    vec3 u = to[i] - from[i], w = from[i] - p; float b = dot(u, light), c = dot(u, u), dd = dot(u, w), e = dot(light, w), s = clamp((b * e - dd) / max(c - b * b, 1e-4), 0., 1.);
+    vec3 q = w + u * s; float t = dot(q, light); if (t > 0.) { float k = .04 + .045 * t; lit *= mix(1., smoothstep(bar - k, bar + k, length(q - light * t)), min(1., bar * 1.6 / k)); }
   }
   return lit;
 }
@@ -70,20 +71,20 @@ vec3 desk(vec3 p, bool first) {
   c *= 1. - .5 * (1. - smoothstep(.0, .07, abs(fract(p.z / 3.6) - .5) * 3.6));
   // the shadow of the base, taken at three heights, and the dark line where it stands
   float lit = shade(p, first); vec2 h = base.xz;
-  for (int i = 0; i < 3; i++) { float y = base.y * (float(i) * .45 + .1); vec2 q = abs(p.xz + LIGHT.xz / LIGHT.y * y) - h; lit = min(lit, smoothstep(-.12, .12 + .1 * y, max(q.x, q.y))); }
+  for (int i = 0; i < 3; i++) { float y = base.y * (float(i) * .45 + .1); vec2 q = abs(p.xz + light.xz / light.y * y) - h; lit = min(lit, smoothstep(-.12, .12 + .1 * y, max(q.x, q.y))); }
   vec2 q = abs(p.xz) - h; float off = length(max(q, 0.)) + min(max(q.x, q.y), 0.), dark = 1. - .62 * exp(-max(off, 0.) * 1.6);
   return c * dark * (.34 * mix(vec3(1), wall * 1.6, .35) + 1.35 * lit * vec3(1, .93, .8)) * (1. - .35 * smoothstep(8., 30., length(p.xz)));
 }
 vec3 wallAt(vec2 p) {                       // plain, with the light from the window falling across it
-  vec2 q = vec2(p.x + p.y * .32 + 3.2, p.y - 11.) / vec2(6.2, 7.6), a = abs(q);
+  vec2 q = (vec2(p.x + p.y * .32 + 3.2, p.y - 11.) + slant * 4.) / vec2(6.2, 7.6), a = abs(q);
   float pane = smoothstep(1.04, .96, a.x) * smoothstep(1.03, .97, a.y) * smoothstep(.03, .075, a.x) * smoothstep(.02, .06, abs(a.y - .36));
   return wall * (.62 + .34 * smoothstep(26., 0., length(p - vec2(-3, 10)))) * (1. - .45 * exp(-p.y * .55)) + (wall * .55 + .1) * vec3(1.1, .95, .72) * pane * .85;
 }
 vec3 room(vec3 d) {                         // the rest of the room, only ever seen in the metal
   vec3 c = mix(wall * .28 + vec3(.02), wall * 1.1 + vec3(.05, .045, .04), smoothstep(-.1, .55, d.y)); c = mix(c, vec3(.42, .41, .40), smoothstep(.4, .95, d.y));
-  float ahead = dot(d, LIGHT);
+  float ahead = dot(d, light);
   if (ahead > .2) {
-    vec3 u = normalize(cross(vec3(0, 1, 0), LIGHT)), v = cross(LIGHT, u); vec2 q = abs(vec2(dot(d, u), dot(d, v)) / ahead) / vec2(.36, .46);
+    vec3 u = normalize(cross(vec3(0, 1, 0), light)), v = cross(light, u); vec2 q = abs(vec2(dot(d, u), dot(d, v)) / ahead) / vec2(.36, .46);
     float frame = smoothstep(1.04, .96, q.x) * smoothstep(1.04, .96, q.y), glass = smoothstep(.03, .08, q.x) * smoothstep(.02, .06, q.y);
     c = mix(c, mix(vec3(.5), vec3(4.6, 4.5, 4.3), glass), frame); c += vec3(.5, .47, .4) * exp(-3.5 * max(0., length(q) - 1.)) * (1. - frame);
   }
@@ -102,7 +103,7 @@ vec3 look(vec3 o, vec3 d, int what, float t, vec3 n) {
     if (what == 0) return sum + left * around(o, d, bounce == 0);
     vec3 p = o + d * t; float facing = clamp(-dot(n, d), 0., 1.), edge = pow(1. - facing, 5.);
     if (what >= 60) {                       // black lacquer: mostly its own colour, with a clear reflection on top
-      float lit = shade(p, bounce == 0) * max(0., dot(n, LIGHT)), shine = .05 + .55 * edge;
+      float lit = shade(p, bounce == 0) * max(0., dot(n, light)), shine = .05 + .55 * edge;
       sum += left * (1. - shine) * vec3(.016, .017, .021) * (.6 + 3. * lit); left *= shine; if (bounce > 1) return sum + left * wall * .4;
     } else left *= mix(tint, vec3(1), edge);
     o = p + n * .003; d = reflect(d, n);

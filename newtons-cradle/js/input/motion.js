@@ -4,6 +4,7 @@ import {isApple, isPhone} from '../device.js';
 import {state} from '../state.js';
 import {store} from '../storage.js';
 import {say} from '../ui/messages.js';
+import {leaned, turned} from './light.js';
 
 // Pull on the balls in the device's own axes (x right, y to the top of the phone), in g
 export const pull = {x: 0, y: -1};
@@ -19,6 +20,7 @@ const changed = () => { for (const f of watchers) f(state.tilting); };
 
 function onOrientation(e) {                         // used to settle the sign, and on its own where there is no motion
   if (muted || e.beta == null || e.gamma == null) return;
+  turned(e.alpha, e.beta, e.gamma, performance.now());
   const b = e.beta * RADIANS, c = e.gamma * RADIANS;
   down.x = Math.cos(b) * Math.sin(c); down.y = -Math.sin(b); down.z = -Math.cos(b) * Math.cos(c); down.known = true;
   if (performance.now() - lastMotion > 500) { pull.x = down.x; pull.y = down.y; working(); }
@@ -31,6 +33,7 @@ export function onMotion(e) {
     vote = clamp(vote + Math.sign(a.x * down.x + a.y * down.y + (a.z || 0) * down.z), -20, 20);
     if (Math.abs(vote) > 10) sign = Math.sign(vote);
   }
+  leaned(a.x, a.y, a.z || 0, lastMotion);
   let x = sign * a.x / 9.81, y = sign * a.y / 9.81;
   const m = Math.hypot(x, y); if (m > 2.6) { x *= 2.6 / m; y *= 2.6 / m; }
   const f = 1 - Math.exp(-(e.interval > 1 ? e.interval / 1000 : e.interval || .016) / .035);

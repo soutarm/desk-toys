@@ -46,6 +46,10 @@ The sand turns with the phone, as it would in a tray. On a phone the garden is a
 
 For people who ask for less motion, the garden does not rake itself until it is asked to.
 
+## Light
+
+Light from, in Settings, says where the light is. With Tilt light on, `js/input/light.js` keeps it there in the room while the phone moves, so ridges and shadows swing round, and it drifts slowly back. All the sand has to be lit again each time, so a slower phone gets fewer pixels until the light stops.
+
 ## Sound
 
 `js/sound/` makes the sound from what the tool is doing. Sand is thousands of tiny ticks, as grains knock together, and each tool has its own pitch in `voice.js`. Rocks land with a thud, and the breeze can be heard as it smooths the sand. Nothing is recorded.

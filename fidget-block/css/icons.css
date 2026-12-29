@@ -33,3 +33,6 @@
 .icon-buzz {
   --icon: url("../images/icons/buzz.svg");
 }
+.icon-tilt {
+  --icon: url("../images/icons/tilt.svg");
+}

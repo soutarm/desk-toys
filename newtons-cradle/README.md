@@ -2,7 +2,7 @@
 
 A row of metal balls on strings. Pull some back, let go, and the same number fly out at the other end.
 
-Drag a ball to pull it, and the ones beyond it come too. Several fingers can pull at once. Drag anywhere else to look round the cradle. The left and right arrow keys pull back the ball at that end until they are let go. Tilt the phone and all the balls hang over to one side.
+Drag a ball to pull it, and the ones beyond it come too. Several fingers can pull at once. Drag anywhere else to look round the cradle. The left and right arrow keys pull back the ball at that end until they are let go. Tilt the phone and all the balls hang over to one side, while the light from the window swings round them.
 
 Auto starts the cradle and keeps it going. With auto off, it dies away as a real one does: the clicks fade, and the balls end up swaying together.
 

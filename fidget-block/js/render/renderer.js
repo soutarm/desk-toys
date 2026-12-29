@@ -4,18 +4,19 @@ import {settings} from '../state.js';
 import {materials} from '../looks.js';
 import {SIDES, apply, facing, lift} from '../sim/block.js';
 import {canvas, gl, loadShaders, buildPrograms} from './webgl.js';
+import {lightIn, slantOf} from './window.js';
 import {load, sheet} from './meshes.js';
 import {SHAPES, drawSide} from './parts.js';
 
 export {loadShaders as loadAssets};
-const SHADOW = 1024, REACH = 3.1, LIGHT = [-.46, .68, .571];
+const SHADOW = 1024, REACH = 3.1;
 let programs, shapes, map, frame;
 
 // The light's own flat view of the block
-const SUN = (() => {
-  const d = Math.hypot(LIGHT[0], LIGHT[2]), u = [LIGHT[2] / d, 0, -LIGHT[0] / d], v = [LIGHT[1] * u[2], LIGHT[2] * u[0] - LIGHT[0] * u[2], -LIGHT[1] * u[0]], middle = [.25, .7, -.3], dot = a => -(a[0] * middle[0] + a[1] * middle[1] + a[2] * middle[2]) / REACH;
-  return [0, 1, 2].flatMap(i => [u[i] / REACH, v[i] / REACH, -LIGHT[i] / 6, 0]).concat([dot(u), dot(v), -dot(LIGHT) * REACH / 6, 1]);
-})();
+function sunView(light) {
+  const d = Math.hypot(light[0], light[2]), u = [light[2] / d, 0, -light[0] / d], v = [light[1] * u[2], light[2] * u[0] - light[0] * u[2], -light[1] * u[0]], middle = [.25, .7, -.3], dot = a => -(a[0] * middle[0] + a[1] * middle[1] + a[2] * middle[2]) / REACH;
+  return [0, 1, 2].flatMap(i => [u[i] / REACH, v[i] / REACH, -light[i] / 6, 0]).concat([dot(u), dot(v), -dot(light) * REACH / 6, 1]);
+}
 
 export function initRenderer() {
   programs = buildPrograms(); shapes = Object.fromEntries(Object.entries(SHAPES).map(([name, make]) => [name, load(make())])); shapes.sheet = load(sheet(30, 30));
@@ -42,13 +43,13 @@ function gather(looks) {
 const put = shape => { gl.bindVertexArray(shapes[shape].vao); gl.drawElements(gl.TRIANGLES, shapes[shape].count, gl.UNSIGNED_SHORT, 0); };
 
 export function draw(view) {
-  const list = gather(materials(settings.look)); let {program, at} = programs.shadow;
+  const light = lightIn(view), SUN = sunView(light), list = gather(materials(settings.look)); let {program, at} = programs.shadow;
   gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, SHADOW, SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(program); gl.uniformMatrix4fv(at.sun, false, SUN);
   for (const [shape, model] of list) { gl.uniformMatrix4fv(at.model, false, model); put(shape); }
 
   ({program, at} = programs.shape);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(program);
-  gl.bindTexture(gl.TEXTURE_2D, map); gl.uniform1i(at.shadow, 0); gl.uniformMatrix4fv(at.sun, false, SUN); gl.uniformMatrix4fv(at.view, false, view.matrix); gl.uniform3fv(at.eye, view.at); gl.uniform3fv(at.wall, wallColour(settings.hue)); gl.uniform1f(at.height, lift());
+  gl.bindTexture(gl.TEXTURE_2D, map); gl.uniform1i(at.shadow, 0); gl.uniformMatrix4fv(at.sun, false, SUN); gl.uniformMatrix4fv(at.view, false, view.matrix); gl.uniform3fv(at.eye, view.at); gl.uniform3fv(at.wall, wallColour(settings.hue)); gl.uniform1f(at.height, lift()); gl.uniform3fv(at.light, light); gl.uniform2fv(at.slant, slantOf(light));
   gl.uniform1i(at.what, 0);
   for (const [shape, model, {tint, metal, rough}] of list) { gl.uniformMatrix4fv(at.model, false, model); gl.uniform3fv(at.tint, tint); gl.uniform1f(at.metal, metal); gl.uniform1f(at.rough, rough); put(shape); }
   gl.uniform1i(at.what, 1); gl.uniformMatrix4fv(at.model, false, [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 24.5, 1]); put('sheet');

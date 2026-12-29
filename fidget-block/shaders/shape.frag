@@ -6,7 +6,8 @@ uniform float metal, rough;                  // metal: 0 plastic, 1 steel. rough
 uniform int what;                            // 0 a part of the block, 1 the desk, 2 the wall
 uniform float height;                        // how far the block is off the desk
 out vec4 colour;
-const vec3 LIGHT = vec3(-.46, .68, .571);
+uniform vec3 light;                          // the way to the window
+uniform vec2 slant;                          // how far its light has moved across the wall
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -21,15 +22,15 @@ vec3 wood(vec2 p) {
 }
 vec3 room(vec3 d, float soft) {              // what is around the block, for reflections: desk below, wall, ceiling, and the window
   vec3 c = mix(vec3(.12, .07, .045), wall * .9 + .04, smoothstep(-.12 - soft, .05 + soft, d.y)); c = mix(c, vec3(.45, .44, .43), smoothstep(.35, .95, d.y));
-  float ahead = dot(d, LIGHT); if (ahead < .1) return c;
-  vec3 u = normalize(cross(vec3(0, 1, 0), LIGHT)), v = cross(LIGHT, u); vec2 q = abs(vec2(dot(d, u), dot(d, v)) / ahead) / vec2(.34, .44); float e = .05 + soft * .9;
+  float ahead = dot(d, light); if (ahead < .1) return c;
+  vec3 u = normalize(cross(vec3(0, 1, 0), light)), v = cross(light, u); vec2 q = abs(vec2(dot(d, u), dot(d, v)) / ahead) / vec2(.34, .44); float e = .05 + soft * .9;
   float frame = smoothstep(1. + e, 1. - e, q.x) * smoothstep(1. + e, 1. - e, q.y), glass = mix(smoothstep(.03, .09, q.x) * smoothstep(.02, .07, q.y), .85, min(1., soft * 4.));
   return mix(c, vec3(4.) * mix(.15, 1., glass) / (1. + soft * 5.), frame);
 }
 void main() {
-  vec3 n = normalize(facing), d = normalize(at - eye), c; float sun = lit() * max(0., dot(n, LIGHT));
+  vec3 n = normalize(facing), d = normalize(at - eye), c; float sun = lit() * max(0., dot(n, light));
   if (what == 2) {
-    vec2 p = at.xy, q = vec2(p.x + p.y * .32 + 1.7, p.y - 3.6) / vec2(2.7, 3.2), a = abs(q);
+    vec2 p = at.xy, q = (vec2(p.x + p.y * .32 + 1.7, p.y - 3.6) + slant * 1.6) / vec2(2.7, 3.2), a = abs(q);
     float pane = smoothstep(1.04, .96, a.x) * smoothstep(1.03, .97, a.y) * smoothstep(.03, .075, a.x) * smoothstep(.02, .06, abs(a.y - .36));
     c = wall * (.62 + .34 * smoothstep(11., 0., length(p - vec2(-1.3, 3.5)))) * (1. - .45 * exp(-p.y * 1.3)) + (wall * .55 + .1) * vec3(1.1, .95, .72) * pane * .85;
   } else if (what == 1) {

@@ -2,6 +2,7 @@
 import {settings, state} from '../state.js';
 import {store} from '../storage.js';
 import {wantsStill} from '../device.js';
+import {toggleTilt, onTiltChange} from '../input/motion.js';
 import {setCount, describe} from '../sim/rocks.js';
 import {SANDS} from '../render/sands.js';
 import {$, press, wake} from './menus.js';
@@ -42,6 +43,7 @@ export function initSettings(onReset) {
   addChoices('sands', SANDS.map(({name, shown}) => { const dot = document.createElement('i'); dot.style.setProperty('--sand', shown); return {name, picture: dot}; }), i => { setSand(i); wake(); });
   const sand = store.get('sand', CREAM); setSand(SANDS[sand] ? sand : CREAM);
   apply();
+  $('tilt').onclick = toggleTilt; onTiltChange(on => press($('tilt'), on));
   $('auto').onclick = () => { setAuto(!state.auto); wake(); };
   setAuto(!!store.get('auto', wantsStill ? 0 : 1));
   $('reset').onclick = () => {

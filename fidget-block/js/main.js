@@ -7,6 +7,8 @@ import {takeEvents} from './sim/events.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
 import {initTouch} from './input/touch.js';
+import {follow, lightFrom} from './input/light.js';
+import {initMotion} from './input/motion.js';
 import {buzz} from './input/buzz.js';
 import {$, initMenus, openSheet, showSheet} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
@@ -30,11 +32,12 @@ function frame(now) {
   if (gl.isContextLost()) return;
   const dt = clamp((now - last) / 1000, .001, .05); last = now;
   if (!fit()) return;
+  follow(dt, state.tilting);
   const busy = step(dt), events = takeEvents(); if (events.length) buzz(events); listen(events);
   const side = (block.dragging ? frontSide() : nextSide()).name;
   if (side !== name) { if (name) endHint(); $('side').textContent = name = side; }
   // nothing is drawn while nothing moves, which saves the battery
-  const looks = [settings.look, settings.hue].join(); if (!busy && looks === drawn) return;
+  const looks = [settings.look, settings.hue, ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join(); if (!busy && looks === drawn) return;
   draw(state.view); drawn = busy ? '' : looks;
 }
 
@@ -48,6 +51,7 @@ async function start() {
   initMenus(); initFullscreen(); initSettings(); initSound();
   initTouch(() => { if (openSheet()) showSheet(); });                  // touching the block puts any menu away
   if (!gl) { hideLoader(); return say('This browser cannot draw the block because WebGL 2 is off.', 60000); }
+  initMotion();
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', () => { initRenderer(); drawn = ''; });
   try { await loadAssets(); }

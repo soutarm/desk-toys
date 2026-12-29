@@ -8,6 +8,7 @@ import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
 import {initTouch} from './input/touch.js';
 import {initMotion, pull} from './input/motion.js';
+import {follow, lightFrom} from './input/light.js';
 import {initMenus, openSheet, showSheet} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
 import {initSettings} from './ui/settings.js';
@@ -48,9 +49,9 @@ function frame(now) {
   if (gl.isContextLost()) return;
   const dt = clamp((now - last) / 1000, 0, .1); last = now;
   if (!fit()) return;
-  step(dt, leaning(dt), settings.pace, state.auto); listen();
+  follow(dt, state.tilting); step(dt, leaning(dt), settings.pace, state.auto); listen();
   // nothing is drawn while nothing moves, which saves the battery
-  const looks = [state.turn, settings.finish, settings.hue, settings.count, lean.toFixed(4)].join();
+  const looks = [state.turn, settings.finish, settings.hue, settings.count, lean.toFixed(4), ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join();
   if (looks === drawn && isStill(lean) && !held()) return;
   draw(state.view); drawn = looks; keepUp(dt);
 }

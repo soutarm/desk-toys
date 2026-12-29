@@ -3,6 +3,7 @@ import {clamp} from '../config.js';
 import {settings} from '../state.js';
 import {FINISHES} from '../finishes.js';
 import {BASE, BAR, DEPTH, place} from '../frame.js';
+import {lightIn, slantOf} from './window.js';
 import {balls} from '../sim/cradle.js';
 import {canvas, gl, loadShaders, buildPrograms} from './webgl.js';
 
@@ -36,6 +37,7 @@ export function draw(view) {
   gl.uniform2f(at.size, canvas.width, canvas.height);
   gl.uniform3fv(at.at, view.at); gl.uniform3fv(at.right, view.right); gl.uniform3fv(at.up, view.up); gl.uniform3fv(at.eye, view.eye);
   gl.uniform1f(at.lens, view.lens); gl.uniform1f(at.shift, view.shift); gl.uniform1f(at.top, view.top); gl.uniform1f(at.cord, view.cord); gl.uniform1f(at.bar, BAR); gl.uniform1f(at.deep, DEPTH);
+  const light = lightIn(view); gl.uniform3fv(at.light, light); gl.uniform2fv(at.slant, slantOf(light));
   gl.uniform1i(at.count, n); gl.uniform3fv(at['ball[0]'], centres.flat()); gl.uniform3fv(at['hook[0]'], hooks.flat()); gl.uniform3fv(at['from[0]'], from); gl.uniform3fv(at['to[0]'], to);
   gl.uniform3f(at.base, view.side + .8, BASE, DEPTH + .7);
   gl.uniform3fv(at.tint, FINISHES[settings.finish].tint); gl.uniform3fv(at.wall, wallColour(settings.hue));

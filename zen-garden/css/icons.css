@@ -30,3 +30,6 @@
 .icon-auto {
   --icon: url("../images/icons/auto.svg");
 }
+.icon-tilt {
+  --icon: url("../images/icons/tilt.svg");
+}
