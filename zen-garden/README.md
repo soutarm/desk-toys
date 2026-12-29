@@ -2,7 +2,7 @@
 
 A Japanese sand garden seen from straight above. The sand fills the screen, with a few small rocks half sunk in it.
 
-Drag to draw in the sand with one of five tools: a wide rake, a fine rake, a stick, a smoothing board and a ball. Drag a rock to move it. Left alone, the garden slowly rakes itself, rests, smooths the sand and begins another pattern. Touch it to take over, and it carries on after eight quiet seconds.
+Drag to draw in the sand with one of five tools: a wide rake, a fine rake, a stick, a smoothing board and a ball. The rakes and the stick are held by the handle, so the head is never under the finger. Drag a rock to move it. Left alone, the garden slowly rakes itself, rests, smooths the sand and begins another pattern, always with the tool that is chosen. Touch it to take over, and it carries on after eight quiet seconds.
 
 ```
 index.html          the loader, the page and its menus

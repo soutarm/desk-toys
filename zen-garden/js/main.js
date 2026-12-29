@@ -35,7 +35,7 @@ async function layGarden(places) {
   const count = +document.getElementById('rocks').value;
   if (places) layOut(places.slice(0, count));
   setCount(count); saveRocks();
-  await rakeAhead(state.auto ? LEFT : 0);
+  await rakeAhead(state.auto ? LEFT : 0, settings.tool);
   ready = true;
 }
 
@@ -67,7 +67,7 @@ function frame(now) {
   if (ready || !width) fit();
   if (!ready) return;
   if (state.busy) { idle = 0; play(dt); }
-  else if (state.auto && (state.quiet -= dt) <= 0) garden(dt, settings.speed);
+  else if (state.auto && (state.quiet -= dt) <= 0) garden(dt, settings.speed, settings.tool);
   else putAway(dt);
   blow(dt); settle(); settle();
   draw();

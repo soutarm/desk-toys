@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sand from '../js/sim/sand.js';
 import * as rocks from '../js/sim/rocks.js';
-import {hand, hold, drag} from '../js/sim/hand.js';
+import {hand, hold, drag, haul, onShaft} from '../js/sim/hand.js';
 import {TOOLS, toolCalled} from '../js/sim/tools.js';
 import {breeze, blow, startBreeze} from '../js/sim/breeze.js';
 import {garden, rakeAhead, letGo, smoothFirst} from '../js/auto/gardener.js';
@@ -76,7 +76,7 @@ test('the breeze smooths everything', () => {
 test('every pattern can be raked from end to end, with any number of rocks', async () => {
   for (const [w, h] of [[100, 216], [216, 100]]) for (const count of [0, 3, 7]) {
     fresh(count, w, h);
-    for (const pattern of PATTERNS) for (const stroke of pattern()) for (const path of stroke.path()) for (const [x, y] of path) assert.ok(Number.isFinite(x) && Number.isFinite(y));
+    for (let tool = 0; tool < TOOLS.length; tool++) for (const pattern of PATTERNS) for (const stroke of pattern(tool)) for (const path of stroke.path()) for (const [x, y] of path) assert.ok(Number.isFinite(x) && Number.isFinite(y));
   }
   fresh(3); await rakeAhead(0); assert.ok(rough() > .15); assert.ok(sand.height.every(Number.isFinite));
 });
@@ -97,4 +97,23 @@ test('tight turns never throw up piles or pits', () => {
     for (let a = 0; a < 14; a += .08) drag(50 + 10 * Math.cos(a), 100 + 10 * Math.sin(a), false, step);
     still(); assert.ok(sand.height.every(h => Math.abs(h) < 2.6), `${TOOLS[tool].id} ${step}: ${sand.height.reduce((m, h) => Math.max(m, Math.abs(h)), 0)}`);
   }
+});
+test('left alone, the garden uses the chosen tool, and changes when another is picked', async () => {
+  for (let tool = 0; tool < TOOLS.length; tool++) {
+    fresh(3); await rakeAhead(3, 0); const used = new Set();
+    for (let i = 0; i < 60 * 90; i++) { garden(1 / 60, 2, tool); if (!hand.lift && hand.seen > .9) used.add(hand.tool); blow(1 / 60); sand.settle(); }
+    assert.deepEqual([...used], [tool], TOOLS[tool].id); smoothFirst();
+  }
+});
+test('a rake held by its handle trails when pulled, leads when pushed, and never swings right round', () => {
+  for (const tool of [0, 1]) {
+    const {grip} = TOOLS[tool], pull = (from, to) => { for (let i = 0; i < 80; i++) { const at = t => from.map((v, k) => v + (to[k] - v) * t); haul(...at(i / 80), ...at((i + 1) / 80), grip); } };
+    fresh(); hold(tool, 50, 60, Math.PI / 2); pull([50, 60 + grip], [50, 160]); assert.ok(Math.abs(hand.y - (160 - grip)) < .5 && Math.abs(hand.x - 50) < .5);
+    pull([50, 160], [52, 80]); assert.ok(hand.y < 80 - grip * .9, 'pushed ahead of the finger');
+    pull([52, 80], [98, 80]); assert.ok(Math.hypot(hand.x - 98, hand.y - 80) - grip < .5 && hand.x < 88, 'swings behind the finger');
+  }
+});
+test('the handle can be taken hold of, and the head cannot', () => {
+  hold(0, 50, 100, 0); hand.seen = 1;
+  assert.equal(onShaft(70, 101), 20); assert.equal(onShaft(50, 100), 0); assert.equal(onShaft(70, 112), 0); hand.seen = 0; assert.equal(onShaft(70, 101), 0);
 });

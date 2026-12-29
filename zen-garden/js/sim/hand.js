@@ -6,6 +6,7 @@ import {keepOff, onRock, rim} from './rocks.js';
 import {TOOLS} from './tools.js';
 
 const STEP = .35;                            // units between marks
+const PUSHED = 2.2;                          // radians: the finger is going this far back towards the head, so it is pushing
 const COMB_EVERY = 1;                        // units between combing out what was there
 
 export const hand = {
@@ -57,7 +58,7 @@ function goRound(toX, toY, step, room) {
 }
 
 // Draws the tool through the sand to a point, sliding round any rock on the way.
-// square: keep facing the same way instead of turning to follow.
+// square: keep facing the same way instead of turning to follow. A number is the angle to have turned to on arrival.
 // step: units between marks. Longer is quicker and a little less fine.
 export function drag(toX, toY, square = false, step = STEP) {
   const tool = TOOLS[hand.tool];
@@ -70,11 +71,30 @@ export function drag(toX, toY, square = false, step = STEP) {
     let [nx, ny] = keepOff(x + dx * s, y + dy * s, tool.clear);
     if (Math.hypot(toX - nx, toY - ny) > left - step * s * .3) [nx, ny] = goRound(toX, toY, step, tool.clear) || [nx, ny];
     const gone = Math.hypot(nx - x, ny - y);
-    if (tool.turn && !square) hand.angle += (facing(angle, Math.atan2(ny - y, nx - x)) - angle) * (1 - Math.exp(-gone / tool.turn));
+    if (typeof square === 'number') hand.angle += turnBetween(angle, square) * s;
+    else if (tool.turn && !square) hand.angle += (facing(angle, Math.atan2(ny - y, nx - x)) - angle) * (1 - Math.exp(-gone / tool.turn));
     if (tool.size) rollBall(nx - x, ny - y, tool.size);
     hand.x = nx; hand.y = ny;
     mark(x, y, angle);
   }
+}
+// Holding a tool by its handle. grip: how far the finger is from the head.
+// Pulled, the head trails behind the finger. Pushed, it goes ahead. Either way it swings into line, as if on a loose wrist.
+export function haul(fromX, fromY, toX, toY, grip) {
+  const far = Math.hypot(toX - fromX, toY - fromY), {angle} = hand;
+  let face = angle;
+  if (far && TOOLS[hand.tool].turn) {
+    let turn = turnBetween(angle, Math.atan2(toY - fromY, toX - fromX));
+    if (Math.abs(turn) > PUSHED) turn -= Math.sign(turn) * Math.PI;
+    face += Math.sin(turn) * Math.min(1, far / grip);
+  }
+  drag(toX - Math.cos(face) * grip, toY - Math.sin(face) * grip, face);
+}
+// How far up the handle a point is, if it is on the handle of the tool in view, or 0
+export function onShaft(x, y) {
+  const {shaft} = TOOLS[hand.tool]; if (!shaft || hand.seen < .3) return 0;
+  const dx = x - hand.x, dy = y - hand.y, c = Math.cos(hand.angle), s = Math.sin(hand.angle), along = dx * c + dy * s;
+  return along > 4 && along < shaft + 3 && Math.abs(dy * c - dx * s) < 5 ? Math.min(along, shaft) : 0;
 }
 export function press() { mark(hand.x, hand.y, hand.angle); }              // sets it down without moving
 

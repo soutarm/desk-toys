@@ -1,7 +1,7 @@
 // Rakes the garden by itself: draws a pattern stroke by stroke, rests, smooths the sand, and begins another
 import {clamp, smooth, turnBetween} from '../config.js';
 import {hand, drag, hold} from '../sim/hand.js';
-import {TOOLS} from '../sim/tools.js';
+import {TOOLS, toolCalled} from '../sim/tools.js';
 import {settle, W, H} from '../sim/sand.js';
 import {breeze, startBreeze} from '../sim/breeze.js';
 import {PATTERNS, OPENING} from './patterns.js';
@@ -11,13 +11,13 @@ const RAISE = .9, LOWER = .8, REST = 20;     // seconds
 const TURN = 40;                             // milliseconds
 const FIRST_REST = 45;                       // longer with the garden that is there on opening
 
-let plan = [], paths = [], path = null, now = null, at = 0;
+let plan = [], paths = [], path = null, now = null, at = 0, using = 0;       // using: the tool the pattern is drawn with
 let doing = 'next', clock = 0, from = null, pattern = -1, rest = FIRST_REST;
 
 function choose(list) {
   const others = list.filter(i => i !== pattern);
   pattern = others[Math.random() * others.length | 0];
-  plan = PATTERNS[pattern]();
+  plan = PATTERNS[pattern](using); paths = [];
 }
 function nextPath() {                         // the next part of this stroke, or of the next one that has any
   while (!paths.length && plan.length) { now = plan.shift(); paths = now.path(); }
@@ -33,7 +33,9 @@ const facing = () => {                        // the handle leads, so the rake i
 
 // Works through most of a pattern at once, so that the garden opens already raked. leave: how many strokes are left to watch.
 // Done in short turns, with a breath between them, so that the page never seems stuck.
-export async function rakeAhead(leave) {
+// A board would only smooth it, so a rake draws the first pattern and leaves the board something to do.
+export async function rakeAhead(leave, tool = 0) {
+  using = TOOLS[tool].board ? toolCalled('wide-rake') : tool; if (using !== tool) leave = 0;
   choose(OPENING); rest = FIRST_REST;
   let began = performance.now();
   while ((plan.length > leave || paths.length) && nextPath()) {
@@ -55,8 +57,13 @@ export function letGo() {
 export const gardenReshaped = () => { letGo(); paths = []; plan = plan.filter(stroke => stroke.ring); };       // only the rings still fit
 export const smoothFirst = () => { plan = []; paths = []; path = null; doing = 'smooth'; };          // whatever was drawn is being swept away
 
-export function garden(dt, pace) {
+export function garden(dt, pace, tool = using) {
   clock += dt;
+  if (tool !== using && doing !== 'smooth') {                             // another tool was picked: a new pattern, for that one
+    using = tool; path = null;
+    if (TOOLS[tool].comb || TOOLS[tool].board) { choose(PATTERNS.map((_, i) => i)); doing = 'next'; }        // it clears its own way
+    else { plan = []; paths = []; startBreeze(); doing = 'smooth'; }                                         // a single point needs clean sand
+  }
   if (doing === 'next') {
     if (!nextPath()) { doing = 'rest'; clock = 0; return; }
     const [x, y] = path[0], goal = facing();
@@ -91,7 +98,7 @@ export function garden(dt, pace) {
     if (clock > rest) { rest = REST; startBreeze(); doing = 'smooth'; }
   } else if (doing === 'smooth') {
     hand.lift = Math.min(1, hand.lift + dt / RAISE); hand.seen = Math.max(0, hand.seen - dt);
-    if (breeze.at < 0) { choose(PATTERNS.map((_, i) => i)); doing = 'next'; }
+    if (breeze.at < 0) { using = tool; choose(PATTERNS.map((_, i) => i)); doing = 'next'; }
   }
 }
 
