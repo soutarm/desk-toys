@@ -48,11 +48,16 @@ test('the dial clicks past each notch and rests in one', () => {
   assert.equal(kinds().length, 3); assert.ok(Math.abs(turn.dial.at - 3 * turn.NOTCH) < 1e-6);
 });
 test('a slider clings to a stop, then jumps to the next', () => {
-  takeEvents(); slide.press(-slide.GAP, .36); slide.move(-slide.GAP + slide.GAP * .3); run(.5, slide.step); assert.ok(slide.sliders[0].at + slide.GAP < slide.GAP * .2, 'clings');
-  slide.move(-slide.GAP + slide.GAP * .7); run(.5, slide.step); assert.ok(slide.sliders[0].at + slide.GAP > slide.GAP * .8, 'jumps'); slide.release(); run(1, slide.step);
+  takeEvents(); slide.press(-slide.GAPS[0], .36); slide.move(-slide.GAPS[0] + slide.GAPS[0] * .3); run(.5, slide.step); assert.ok(slide.sliders[0].at + slide.GAPS[0] < slide.GAPS[0] * .2, 'clings');
+  slide.move(-slide.GAPS[0] + slide.GAPS[0] * .7); run(.5, slide.step); assert.ok(slide.sliders[0].at + slide.GAPS[0] > slide.GAPS[0] * .8, 'jumps'); slide.release(); run(1, slide.step);
   assert.deepEqual(kinds(), ['snap']); assert.ok(Math.abs(slide.sliders[0].at) < 1e-6);
 });
 const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) - 2 * roll.RADIUS;
+test('the second slider has twice as many stops', () => {
+  assert.equal(slide.STOPS[1], 2 * slide.STOPS[0]); slide.press(-slide.END, -.36); slide.move(-slide.END); run(1, slide.step); takeEvents();
+  for (let x = -slide.END; x <= slide.END + .01; x += .01) { slide.move(x); slide.step(1 / 60); } slide.release(); run(1, slide.step);
+  assert.deepEqual(kinds(), Array(9).fill('step')); assert.ok(Math.abs(slide.sliders[1].at - slide.END) < 1e-6);
+});
 test('magnetic balls snap together, stay in the tray and settle', () => {
   const [a, b] = roll.balls; roll.press(0, 0); roll.release(); roll.balls.forEach((ball, i) => Object.assign(ball, {x: i < 2 ? i * .5 - .25 : -.7 + i * .36, y: i < 2 ? .4 : -.4, vx: 0, vy: 0})); takeEvents();
   run(3, roll.step); assert.ok(gap(a, b) < .01, 'gap ' + gap(a, b)); assert.ok(kinds().includes('steel')); assert.equal(run(6, roll.step), false);

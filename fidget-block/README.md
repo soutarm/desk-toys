@@ -9,7 +9,7 @@ A chunky block with something to fidget with on each side. Swipe beside whatever
 | Spin | A spinner to flick or tap |
 | Turn | A dial with magnetic notches |
 | Roll | Five magnetic balls that snap together and pull apart |
-| Slide | Two sliders that cling to each stop and jump to the next |
+| Slide | Two sliders that cling to each stop and jump to the next. The second has twice as many |
 
 ```
 index.html          the page and its menus
@@ -37,4 +37,4 @@ Notches and stops share one line, `cling` in `sim/ease.js`: near a stop things h
 
 Each file in `sim/` has the same four functions: `press` (true if something was there), `move`, `release` and `step`. Places on a side run from -1 to 1. Give it a drawing in `render/parts.js` and list it in `SIDES` in `sim/block.js`.
 
-The buzz needs a phone and browser that let a page vibrate. iPhones do not.
+`js/input/feel.js` holds the buzz for each thing. A page can only turn the motor on and off, so each has a rhythm of its own. The buzz needs a phone and browser that let a page vibrate. iPhones do not.

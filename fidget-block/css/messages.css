@@ -85,6 +85,15 @@
     top: calc(58% - 26px);
   }
 }
+/* on a tall screen the block stands low, so the hint goes above it */
+@media (max-aspect-ratio: 1/1) {
+  #hint-text {
+    top: calc(18% + 34px);
+  }
+  #hint-hand {
+    top: calc(18% - 26px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #hint-hand {
     animation: none;

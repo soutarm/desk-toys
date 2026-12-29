@@ -1,11 +1,12 @@
-// Two sliders with magnetic stops. They cling to each stop, then jump to the next.
+// Two sliders with magnetic stops. They cling to each stop, then jump to the next. The second has twice as many, for a lighter, quicker feel.
 import {clamp} from '../config.js';
 import {cling, spring} from './ease.js';
 import {note} from './events.js';
 
-export const TRACKS = [.36, -.36], STOPS = 5, GAP = .31, KNOB = .2;                // where each track is, and how far apart the stops are
-export const sliders = [{at: -GAP}, {at: GAP}];
-const stops = [1, 3], END = GAP * (STOPS - 1) / 2;
+export const TRACKS = [.36, -.36], STOPS = [5, 10], END = .62, KNOB = .2;          // for each: where its track is, and how many stops. END: how far it goes each way
+export const GAPS = STOPS.map(count => 2 * END / (count - 1));
+const stops = [1, 6];
+export const sliders = stops.map((stop, i) => ({at: stop * GAPS[i] - END}));
 let held = -1, off = 0, finger = 0;
 
 export function press(x, y) {
@@ -17,8 +18,8 @@ export function release() { held = -1; }
 export function step(dt) {
   let busy = held >= 0;
   sliders.forEach((slider, i) => {
-    const mine = i === held, rest = stops[i] * GAP - END, to = mine ? cling(finger + END, GAP, .95) - END : rest, near = mine ? Math.round((finger + END) / GAP) : stops[i];
-    if (near !== stops[i]) { stops[i] = near; note('snap', 1, near * GAP - END); }
+    const gap = GAPS[i], mine = i === held, rest = stops[i] * gap - END, to = mine ? cling(finger + END, gap, .95) - END : rest, near = mine ? Math.round((finger + END) / gap) : stops[i];
+    if (near !== stops[i]) { stops[i] = near; note(i ? 'step' : 'snap', 1, near * gap - END); }
     if (spring(slider, to, dt, 2400, 58)) busy = true;
   });
   return busy;

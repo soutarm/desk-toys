@@ -46,7 +46,7 @@ const DRAW = {
   Slide(add, {dark, second, third, pale}) {
     slide.TRACKS.forEach((y, i) => {
       add('track', 0, y, 0, dark); add('groove', 0, y, .036, {tint: [.01, .01, .012], metal: 0, rough: .4});
-      for (let k = 0; k < slide.STOPS; k++) add('stop', (k - (slide.STOPS - 1) / 2) * slide.GAP, y + .16, .035, pale);
+      for (let k = 0; k < slide.STOPS[i]; k++) add('stop', k * slide.GAPS[i] - slide.END, y + .16, .035, pale);
       add('knob', slide.sliders[i].at, y, .03, i ? third : second); add('cap', slide.sliders[i].at, y, .03, pale);
     });
   }
