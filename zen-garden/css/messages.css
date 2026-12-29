@@ -1,0 +1,92 @@
+/* Messages, and the first-visit hint */
+#message {
+  position: absolute;
+  box-shadow: 0 4px 18px #3a2a1040;
+  left: 50%;
+  top: 25%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+  width: max-content;
+  max-width: min(440px, calc(100% - 32px));
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+#message button {
+  display: block;
+  margin: 8px auto 3px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 22px;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--on);
+}
+@media (max-height: 620px) {
+  #message {
+    max-width: min(440px, calc(100% - 136px - 2 * max(var(--l), var(--r)))); /* clear of the corner buttons */
+  }
+}
+#hint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+#hint.gone {
+  opacity: 0;
+}
+#hint-text {
+  position: absolute;
+  left: 50%;
+  top: calc(min(66%, 100% - 234px) + 34px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(330px, calc(100% - 32px));
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+  box-shadow: 0 4px 18px #3a2a1040;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+#hint-hand {
+  position: absolute;
+  left: calc(50% - 22px);
+  top: calc(min(66%, 100% - 234px) - 26px);
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 2px 5px #0006);
+  animation: swish 2.4s ease-in-out infinite;
+}
+@keyframes swish {
+  0%,
+  100% {
+    transform: translateX(-64px) rotate(-10deg);
+  }
+  50% {
+    transform: translateX(64px) rotate(10deg);
+  }
+}
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  #hint-text {
+    top: calc(58% + 30px);
+    max-width: min(420px, calc(100% - 150px));
+  }
+  #hint-hand {
+    top: calc(58% - 26px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hint-hand {
+    animation: none;
+  }
+}

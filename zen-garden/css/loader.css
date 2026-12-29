@@ -1,0 +1,144 @@
+/* What shows while everything else is on its way: colours, the home button and a small patch of sand being raked.
+   The only stylesheet the page waits for, so keep it small. */
+:root {
+  --t: env(safe-area-inset-top, 0px);
+  --b: env(safe-area-inset-bottom, 0px);
+  --l: env(safe-area-inset-left, 0px);
+  --r: env(safe-area-inset-right, 0px);
+  color-scheme: light dark;
+  --bg: #d8c49c;
+  --ink: light-dark(#33302a, #f3eee2);
+  --panel: light-dark(#fffaf0, #26251f);
+  --accent: light-dark(#4c6b3c, #a9c78f);
+  --on: light-dark(#fff, #18210f);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+}
+#home {
+  position: fixed;
+  z-index: 6;
+  left: calc(14px + var(--l));
+  top: calc(14px + var(--t));
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 4px 18px #3a2a1040;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.3s;
+}
+#home i {
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("../images/icons/home.svg") center/contain no-repeat;
+  mask: url("../images/icons/home.svg") center/contain no-repeat;
+}
+#loader {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #d8c49c;
+  color: #4a3d22;
+  font:
+    17px/1.4 ui-rounded,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  text-align: center;
+  transition: opacity 0.5s;
+}
+#loader p {
+  margin: 18px 0 0;
+}
+#loader .late {
+  max-width: 270px;
+  min-height: 2.8em;
+  margin-top: 6px;
+  font-size: 15px;
+  animation: appear 0.6s 10s both;
+}
+#loader .failed-text {
+  display: none;
+  max-width: 290px;
+}
+#patch {
+  position: relative;
+  width: 132px;
+  height: 60px;
+  overflow: hidden;
+  background: repeating-linear-gradient(#f3e4c0 0 4px, #b39c6c 7px 9px, #d8c49c 12px);
+}
+/* smooth sand that slides away behind the rake */
+#patch i {
+  position: absolute;
+  inset: 0 -12px 0 0;
+  background: #d8c49c;
+  animation: rake 4.5s ease-in-out infinite;
+}
+#patch i::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9px;
+  border-radius: 3px;
+  background: #8a5c33;
+}
+.loading #corner-buttons,
+.loading #menu-buttons {
+  visibility: hidden;
+}
+body:not(.loading) #loader {
+  opacity: 0;
+  pointer-events: none;
+}
+.failed #patch,
+.failed #loader .late,
+.failed #loader .busy-text {
+  display: none;
+}
+.failed #loader .failed-text {
+  display: block;
+}
+@keyframes rake {
+  0%,
+  8% {
+    transform: translateX(0);
+  }
+  80%,
+  100% {
+    transform: translateX(132px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #patch i {
+    animation: none;
+    transform: translateX(66px);
+  }
+  #loader,
+  #home {
+    transition: none;
+  }
+}

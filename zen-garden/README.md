@@ -1,0 +1,46 @@
+# Zen Garden
+
+A Japanese sand garden seen from straight above. The sand fills the screen, with a few small rocks half sunk in it.
+
+Drag to draw in the sand with one of five tools: a wide rake, a fine rake, a stick, a smoothing board and a ball. Drag a rock to move it. Left alone, the garden slowly rakes itself, rests, smooths the sand and begins another pattern. Touch it to take over, and it carries on after eight quiet seconds.
+
+```
+index.html          the loader, the page and its menus
+css/                loader (comes first, and holds the colours), base, icons, controls, menus, messages
+js/
+  main.js           starts everything and runs the loop
+  state.js          what the menus and fingers change
+  config.js  device.js  storage.js
+  sim/              the sand, what digs into it, the tools, the rocks, and the breeze that smooths it
+  auto/             the patterns the garden draws, and the gardener that follows them
+  render/           drawing, with WebGL 2. The tools are painted by code, to fit the screen.
+  input/            touch
+  ui/               loader, menus, tools, settings, messages, hint
+shaders/            one file per thing drawn, and shared noise
+images/icons/
+tests/
+```
+
+The simulation knows nothing about drawing or menus. Lengths are in units: a phone screen is 100 units wide.
+
+## How the sand works
+
+The sand is a grid of heights, four cells to a unit, so about 350,000 cells on a phone and never more than about 520,000. A tooth digs a groove, and what it digs out is laid beside it and a little ahead, so no sand is made or lost. Wherever sand has moved, slopes that are too steep slip until they stand. Only the parts that are moving are worked on.
+
+A rake also combs out most of what was there, just ahead of its teeth, which is why new strokes cut cleanly across old ones. It turns to follow the stroke, and each tooth lifts by itself where it meets a rock.
+
+The numbers worth changing are in `sim/tools.js`, and at the top of `sim/sand.js`.
+
+## How it is drawn
+
+The finished sand is kept as a picture, and only the part round the tool is drawn again each frame. A still garden is not drawn at all. The outline and height of a rock are worked out in both `sim/rocks.js` and `shaders/rock.frag`, so change them together.
+
+## Turning the phone
+
+The sand turns with the phone, as it would in a tray. Where the new shape shows more than before, the edge is a mirror of the sand beside it. The part of a pattern still to be drawn is dropped, apart from rings round the rocks.
+
+## Loading
+
+`css/loader.css` is the only stylesheet the page waits for. Every script is listed in `index.html` so that they all load at once: add new ones there too, and the tests will say if one is missing.
+
+For people who ask for less motion, the garden does not rake itself until it is asked to.

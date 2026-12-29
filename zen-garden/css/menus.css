@@ -1,0 +1,63 @@
+/* The sheets that open from the buttons: tools and settings */
+.sheet {
+  position: absolute;
+  background: var(--panel);
+  box-shadow: 0 4px 18px #3a2a1040;
+  right: calc(78px + var(--r));
+  bottom: calc(14px + var(--b));
+  width: min(360px, calc(100% - 92px - var(--l) - var(--r)));
+  max-height: calc(100% - 28px - var(--t) - var(--b));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  padding: 4px 16px 12px;
+}
+.sheet header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel);
+  font-weight: 700;
+  margin-right: -10px;
+}
+.close {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+}
+@media (max-width: 379px) {
+  .sheet {
+    right: 12px;
+    bottom: calc(138px + var(--b));
+    width: calc(100% - 24px);
+    max-height: calc(100% - 150px - var(--t) - var(--b));
+  }
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.actions button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+@media (max-height: 460px) and (min-width: 640px) {
+  #tools {
+    width: min(500px, calc(100% - 160px - var(--l) - var(--r)));
+  }
+  #tools .tiles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
