@@ -2,7 +2,8 @@
 // speaker.js sends it a few numbers every frame, worked out in listen.js.
 //
 // Most of what we hear as water is bubbles, each one ringing like a small bell at a pitch set by its size, and rising as it
-// nears the surface. So the slosh is a crowd of those over a low wash, and the fizz is thousands of the tiniest ones popping.
+// nears the surface. So the slosh is a crowd of those over a low wash. Froth is so many tiny ones that they run together into a soft hiss,
+// and what makes it soft is that it is even: no pop stands out, and nothing starts, stops or changes pitch suddenly.
 //   move: how fast the liquid runs. rush: how hard it is being thrown about. fizz: how much froth there is. Each 0 to 1.
 //   thick: 0 watery to 1 syrupy. side: which side is busiest, -1 to 1. glug: the boat is under. knock: it hit the glass.
 //   plane: 0 none, or how loud. jet: it is the jet. at: where it is, -1 to 1.
@@ -29,10 +30,10 @@ class Pink {
 // Many short ringing notes at once
 class Rings {
   constructor(rate, most) { this.rate = rate; this.notes = Array.from({length: most}, () => ({loud: 0})); this.next = 0; }
-  // fade: how fast it dies away. rise: how much its pitch climbs each second. side: -1 left to 1 right
+  // fade: how fast it dies away. rise: how much its pitch climbs each second, up to half as high again. side: -1 left to 1 right
   add(pitch, fade, loud, rise = 0, side = 0) {
     const note = this.notes[this.next = (this.next + 1) % this.notes.length];
-    Object.assign(note, {pitch, fade, loud, rise, x: 1, y: 0, left: loud * Math.min(1, 1 - side), right: loud * Math.min(1, 1 + side)});
+    Object.assign(note, {pitch, fade, loud, rise, top: pitch * 1.5, x: 1, y: 0, left: loud * Math.min(1, 1 - side), right: loud * Math.min(1, 1 + side)});
   }
   play(left, right) {
     const n = left.length;
@@ -41,7 +42,7 @@ class Rings {
       const turn = TAU * note.pitch / this.rate, die = Math.exp(-note.fade / this.rate), c = Math.cos(turn) * die, s = Math.sin(turn) * die;
       let {x, y} = note;
       for (let i = 0; i < n; i++) { const was = x; x = x * c - y * s; y = was * s + y * c; left[i] += y * note.left; right[i] += y * note.right; }
-      note.x = x; note.y = y; note.pitch = Math.min(note.pitch * (1 + note.rise * n / this.rate), 12000);
+      note.x = x; note.y = y; note.pitch = Math.min(note.pitch * (1 + note.rise * n / this.rate), note.top);
       if (x * x + y * y < 1e-7) note.loud = 0;
     }
   }
@@ -50,7 +51,8 @@ export class Voice {
   constructor(rate) {
     this.rate = rate; this.want = {move: 0, rush: 0, fizz: 0, thick: .5, side: 0, glug: 0, plane: 0, jet: 0, at: 0}; this.now = {...this.want};
     this.pink = [new Pink(), new Pink()]; this.wash = [new Filter(rate, 300, .7), new Filter(rate, 300, .7)]; this.body = new Filter(rate, 380, 1.4);
-    this.fizz = [[3100, 3], [5400, 3.5], [8600, 3]].map(([pitch, sharp]) => new Filter(rate, pitch, sharp)); this.rings = new Rings(rate, 72);
+    this.floor = [new Filter(rate, 2600, .6), new Filter(rate, 2600, .6)]; this.roof = [new Filter(rate, 7000, .6), new Filter(rate, 7000, .6)]; this.rings = new Rings(rate, 72);
+    this.froth = 0; this.shimmer = 1; this.calm = 0; this.tiny = new Rings(rate, 48); this.tinyOwed = 0;
     this.hum = new Filter(rate, 700, 1); this.turn = 0; this.beat = 0; this.lap = 0; this.lapTo = 0; this.lapFor = 0; this.owed = 0;
   }
   hear(news) {
@@ -67,14 +69,16 @@ export class Voice {
   }
   play(left, right) {
     const {rate, want, now, rings} = this, n = left.length, time = n / rate;
-    for (const k in want) { const quick = k === 'rush' ? (want[k] > now[k] ? 22 : 5) : k === 'plane' ? 4 : 9; now[k] += (want[k] - now[k]) * Math.min(1, time * quick); }
+    for (const k in want) { const quick = k === 'rush' ? (want[k] > now[k] ? 7 : 3) : k === 'plane' ? 4 : 9; now[k] += (want[k] - now[k]) * Math.min(1, time * quick); }
     const {move, rush, fizz, thick, side, glug, plane, jet, at} = now, runny = 1 - .6 * thick, stir = clamp(move * .8 + rush * .7, 0, 1.4);
+    this.calm += (stir - this.calm) * Math.min(1, time * 2.2);                  // the pitch of the wash follows slowly: a quick sweep sounds like a scratched record
+    this.froth += (fizz - this.froth) * Math.min(1, time * (fizz > this.froth ? 3.5 : 1.1));
 
     // small waves lapping: the wash is never quite steady
     if ((this.lapFor -= time) < 0) { this.lapFor = .18 + chance() * .5; this.lapTo = chance(); }
     this.lap += (this.lapTo - this.lap) * Math.min(1, time * 4);
-    const swell = .55 + .45 * this.lap, deep = 300 + 900 * stir * (1.1 - .35 * thick) * (.7 + .5 * this.lap);
-    this.wash[0].tune(deep, .7); this.wash[1].tune(deep * 1.07, .7); this.body.tune(300 + 520 * rush + 160 * this.lap, 1.5);
+    const swell = .55 + .45 * this.lap, deep = 320 + 520 * this.calm * (1.1 - .35 * thick) * (.85 + .25 * this.lap);
+    this.wash[0].tune(deep, .7); this.wash[1].tune(deep * 1.07, .7); this.body.tune(330 + 190 * this.calm + 60 * this.lap, .9);
     const washLoud = .62 * Math.pow(stir, 1.1) * swell, bodyLoud = .8 * Math.pow(rush, 1.2) * swell;
 
     // bubbles in the slosh: more and bigger the harder it is stirred, and a big one now and then when the boat is under
@@ -85,15 +89,20 @@ export class Voice {
     }
     rings.play(left, right);
 
-    const pops = (25 * Math.min(1, fizz * 8) + 2600 * Math.pow(fizz, 1.25)) / rate, hiss = .035 * Math.pow(fizz, 1.2), [f1, f2, f3] = this.fizz, l = Math.min(1, 1 - side * .5), r = Math.min(1, 1 + side * .5);
+    // the froth: a steady hiss, lower and fuller when there is a lot, and a sprinkle of tiny bubbles all about as loud as each other
+    const {froth} = this; this.shimmer += (.88 + .24 * chance() - this.shimmer) * Math.min(1, time * 6);
+    const hiss = .42 * Math.pow(froth, 1.15) * this.shimmer; for (const f of this.floor) f.tune(3000 - 900 * froth, .6); for (const f of this.roof) f.tune(8200 - 2200 * froth, .6);
+    this.tinyOwed += time * 420 * Math.pow(froth, .8) * Math.min(1, froth * 12);
+    while (this.tinyOwed > 1) { this.tinyOwed -= 1; this.tiny.add(2400 + 4200 * chance(), 260 + 300 * chance(), (.012 + .009 * chance()) * Math.min(1, .35 + froth), 0, noise() * .8); }
+    this.tiny.play(left, right);
+    const l = Math.min(1, 1 - side * .5), r = Math.min(1, 1 + side * .5);
     const spin = (jet > .5 ? 0 : 92 + 5 * at) / rate, drone = plane * .032;
     for (let i = 0; i < n; i++) {
       const a = this.pink[0].next(), b = this.pink[1].next(); this.wash[0].run(a); this.wash[1].run(b); this.body.run(a);
       const mid = this.body.band * bodyLoud;
       let L = this.wash[0].low * washLoud + mid * l, R = this.wash[1].low * washLoud + mid * r;
-      if (fizz > .002) {
-        const w = noise(), pop = chance() < pops ? Math.min(9, .55 * Math.pow(chance() + .004, -.55)) * (w < 0 ? -1 : 1) : 0, x = pop * .55 + w * hiss;
-        f1.run(x); f2.run(x); f3.run(x); const s = f1.band * .8 + f2.band + f3.band * .8; L += s * l; R += s * r;
+      if (froth > .002) for (let k = 0; k < 2; k++) {       // noise with its bottom taken off, then its top softened
+        const x = noise(), f = this.floor[k], g = this.roof[k]; f.run(x); g.run(x - f.low - f.band); if (k) R += g.low * hiss; else L += g.low * hiss;
       }
       if (drone > .0005) {                                 // a small engine, or the rush of a jet
         this.turn = (this.turn + spin) % 1; this.beat = (this.beat + 23 / rate) % 1;

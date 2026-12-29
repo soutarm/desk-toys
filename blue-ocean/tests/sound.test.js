@@ -19,3 +19,10 @@ test('Still water is silent, and moving water is not', () => { assert.ok(level({
 test('A big slosh is much louder than a gentle rock', () => assert.ok(level({move: .8, rush: .6}) > 2.5 * level({move: .25})));
 test('Foam fizzes: it adds a high, fine sound', () => assert.ok(high({move: .3, fizz: .9}) > 4 * high({move: .3, fizz: 0})));
 test('Everything at once stays within range', () => assert.ok(peak({move: 1, rush: 1, fizz: 1, glug: 1, knock: 1, plane: 1, jet: 1}) <= 1));
+test('The fizz is a soft hiss: steady, with no pop standing out', () => {
+  const all = late(record({fizz: .7}, 4)), top = all.map((v, i) => i ? v - all[i - 1] : 0), flat = size(top); assert.ok(top.reduce((sum, v) => sum + (v / flat) ** 4, 0) / top.length < 3.8);       // 3 is perfectly even noise, crackle is far above
+});
+test('The fizz swells and fades instead of starting and stopping', () => {
+  const voice = new Voice(RATE), out = () => { const l = new Float32Array(1280); for (let i = 0; i < 10; i++) voice.play(l.subarray(i * 128, i * 128 + 128), new Float32Array(128)); return size(l); };
+  voice.hear({fizz: 1}); const first = out(); for (let i = 0; i < 80; i++) out(); const full = out(); assert.ok(first < .3 * full); voice.hear({fizz: 0}); out(); out(); assert.ok(out() > .6 * full); for (let i = 0; i < 300; i++) out(); assert.ok(out() < .05 * full);
+});
