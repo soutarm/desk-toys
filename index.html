@@ -3,22 +3,43 @@
 <head>
   <meta charset="utf-8">
   <title>Desk toys</title>
-  <meta name="description" content="A shelf of desk toys to play with in your browser.">
+  <meta name="description" content="A desk full of toys to play with in your browser.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffd257">
-  <link rel="stylesheet" href="css/shelf.css">
+  <meta name="theme-color" content="#7fdcc0">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="images/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/desk.css">
+  <link rel="stylesheet" href="css/toys.css">
 </head>
 <body>
-  <h1>Desk toys</h1>
-  <!-- One list item for each toy: its folder, picture, name and a line about it -->
-  <ul id="shelf">
-    <li>
-      <a href="blue-ocean/">
-        <img src="blue-ocean/images/preview.jpg" width="1200" height="800" alt="A tank of blue liquid with a toy yacht on top and a plastic shark below">
-        <h2>Blue ocean</h2>
-        <p>Tilt your phone to slosh the water. Pick a boat, fish and a plane.</p>
-      </a>
-    </li>
-  </ul>
+  <header>
+    <h1>Desk<br>toys</h1>
+    <p>Pick one up and have a play</p>
+  </header>
+
+  <!-- things that are only there to look at -->
+  <img id="window" src="images/desk/window.svg" width="160" height="164" alt="">
+  <img id="shelf" src="images/desk/shelf.svg" width="150" height="120" alt="">
+  <div id="desk"></div>
+  <img id="mug" src="images/desk/mug.svg" width="76" height="106" alt="">
+  <img id="pencil" src="images/desk/pencil.svg" width="118" height="14" alt="">
+
+  <!-- One list item for each toy: its folder, picture and name -->
+  <main>
+    <ul id="toys">
+      <li>
+        <a href="blue-ocean/">
+          <img src="images/toys/blue-ocean.svg" width="204" height="226" style="--width: 204" alt="">
+          <span class="name">Blue ocean</span>
+        </a>
+      </li>
+      <li>
+        <img src="images/toys/lava-lamp-off.svg" width="118" height="270" style="--width: 118" alt="">
+        <span class="name">Lava lamp<small>Coming soon</small></span>
+      </li>
+    </ul>
+  </main>
 </body>
 </html>

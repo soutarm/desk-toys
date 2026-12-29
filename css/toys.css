@@ -1,0 +1,78 @@
+/* The toys on the desk, each with a name tag */
+main {
+  left: 0;
+  right: 0;
+  bottom: calc(var(--desk) - 44 * var(--u));
+}
+#toys {
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0 0 0 calc((100vw - 390 * var(--u)) / 2 + 14 * var(--u));
+  list-style: none;
+}
+#toys a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+#toys li:nth-child(2) {
+  margin-left: calc(-6 * var(--u));
+}
+#toys img {
+  display: block;
+  width: calc(var(--width) * var(--u));
+  height: auto;
+  margin: 0 auto;
+  transform-origin: bottom;
+  transition: transform 0.2s;
+}
+.name {
+  position: relative;
+  display: block;
+  width: max-content;
+  margin: calc(-24 * var(--u)) auto 0;
+  padding: calc(7 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: #ffd93b;
+  font: 400 calc(21 * var(--u)) / 1.1 "Lilita One", sans-serif;
+  text-align: center;
+  transform: rotate(-3deg);
+}
+#toys li:nth-child(even) .name {
+  background: #fff;
+  transform: rotate(3deg);
+}
+.name small {
+  display: block;
+  font: 800 calc(14 * var(--u)) / 1.25 Nunito, system-ui, sans-serif;
+}
+#toys a:hover img {
+  transform: rotate(-2deg);
+}
+#toys a:active img {
+  transform: scale(0.97);
+}
+#toys a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 6px;
+  border-radius: 16px;
+}
+@media (min-aspect-ratio: 1/1) {
+  main {
+    bottom: calc(var(--desk) - 56 * var(--u));
+  }
+  #toys {
+    justify-content: center;
+    gap: calc(28 * var(--u));
+    padding: 0 0 0 calc(36 * var(--u));
+  }
+  #toys li:nth-child(2) {
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #toys img {
+    transition: none;
+  }
+}

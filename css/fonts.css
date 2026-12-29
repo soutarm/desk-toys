@@ -1,0 +1,12 @@
+/* Both fonts are kept here rather than loaded from elsewhere. Licences: fonts/LICENSE.txt */
+@font-face {
+  font-family: "Lilita One";
+  src: url("../fonts/lilita-one.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url("../fonts/nunito-extra-bold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}

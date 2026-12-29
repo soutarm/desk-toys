@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="226" viewBox="0 0 204 226"><style>@keyframes slosh{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}@keyframes bob{0%,100%{transform:translate(-13px,3px) rotate(-7deg)}50%{transform:translate(13px,-3px) rotate(7deg)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<defs><clipPath id="tank"><rect x="14" y="14" width="176" height="166" rx="18"/></clipPath></defs>
+    <ellipse cx="102" cy="216" rx="98" ry="9" fill="#d98a2c"/>
+    <rect x="4" y="4" width="196" height="186" rx="26" fill="#ffffff"/>
+    <g clip-path="url(#tank)"><rect x="14" y="14" width="176" height="166" fill="#c9eefd"/><circle cx="52" cy="46" r="15" fill="#ffd93b"/><g fill="#fff"><circle cx="128" cy="48" r="10"/><circle cx="142" cy="42" r="13"/><circle cx="157" cy="49" r="9"/><rect x="128" y="46" width="30" height="12" rx="6"/></g>
+      <g style="transform-origin: 102px 100px; animation: bob 5s ease-in-out infinite"><path d="M102 46v44H78c10 -12 20 -26 24 -44zM106 52c10 12 18 24 22 38h-22z" fill="#f0382c"/><path d="M72 94h62l-10 18H84z" fill="#fff"/><path d="M75 99h56l-3 5H78z" fill="#17325c"/></g>
+      <g style="transform-origin: 102px 104px; animation: slosh 5s ease-in-out infinite"><rect x="-60" y="106" width="324" height="170" fill="#1591ff"/><rect x="-60" y="102" width="324" height="9" rx="4.5" fill="#a5e6ff"/></g>
+      <g transform="translate(118 142)" fill="#ff7a14"><path d="M0 0c10 -14 30 -12 38 0c-8 12 -28 14 -38 0z"/><path d="M4 0l-14 -10v20z"/><circle cx="28" cy="-3" r="3" fill="#17325c"/></g>
+      <path d="M36 180c-10 -16 8 -20 -2 -40M50 180c8 -12 -6 -18 2 -30" stroke="#1fc98a" stroke-width="8" stroke-linecap="round" fill="none"/>
+    </g>
+    <path d="M30 26v96" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".65"/>
+    <path d="M22 190h160l10 26H12z" fill="#17325c"/>
+</svg>

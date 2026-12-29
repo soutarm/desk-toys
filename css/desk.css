@@ -1,0 +1,132 @@
+/* The room: wall, desk and the things around the toys.
+   Everything is measured in --u, which grows with the window, so the scene keeps its proportions.
+   On a tall screen the scene is 390 units wide. On a wide one it is 900 by 420. */
+:root {
+  --u: min(100vw / 390, 100svh / 750);
+  --desk: calc(168 * var(--u) + env(safe-area-inset-bottom));
+  --ink: #17325c;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  position: relative;
+  height: 100svh;
+  margin: 0;
+  overflow: hidden;
+  background: #7fdcc0 radial-gradient(circle, #6bcfb1 calc(6 * var(--u)), transparent calc(6.5 * var(--u))) 0 0 /
+    calc(112 * var(--u)) calc(112 * var(--u));
+  color: var(--ink);
+  font: 800 calc(17 * var(--u)) / 1.25 Nunito, system-ui, sans-serif;
+}
+body > * {
+  position: absolute;
+}
+body > img {
+  height: auto;
+}
+h1 {
+  margin: 0;
+  color: #fff;
+  font: 400 calc(82 * var(--u)) / 0.88 "Lilita One", sans-serif;
+  letter-spacing: -0.012em;
+  text-shadow: 0 calc(6 * var(--u)) 0 var(--ink);
+  transform: rotate(-3deg);
+}
+header {
+  left: calc(24 * var(--u));
+  top: calc(46 * var(--u) + env(safe-area-inset-top));
+}
+header p {
+  position: absolute;
+  left: calc(202 * var(--u));
+  top: calc(76 * var(--u));
+  width: calc(146 * var(--u));
+  margin: 0;
+  transform: rotate(3deg);
+}
+#window {
+  right: calc(18 * var(--u));
+  top: calc(196 * var(--u) + env(safe-area-inset-top));
+  width: calc(160 * var(--u));
+}
+#shelf {
+  left: calc(24 * var(--u));
+  top: calc(238 * var(--u) + env(safe-area-inset-top));
+  width: calc(150 * var(--u));
+}
+#desk {
+  inset: auto 0 0;
+  height: var(--desk);
+  border-top: calc(16 * var(--u)) solid #ffd38a;
+  background: linear-gradient(#ffb84d 55%, #e08a2c 0);
+}
+/* the drawer */
+#desk::before,
+#desk::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#desk::before {
+  top: 66%;
+  bottom: 0;
+  width: calc(154 * var(--u));
+  border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
+  background: #c97420;
+}
+#desk::after {
+  top: 75%;
+  width: calc(50 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: #ffd38a;
+}
+#mug {
+  right: calc(1 * var(--u));
+  bottom: calc(var(--desk) - 7 * var(--u));
+  width: calc(72 * var(--u));
+}
+#pencil {
+  left: calc(8 * var(--u));
+  bottom: calc(var(--desk) - 84 * var(--u));
+  width: calc(118 * var(--u));
+  transform: rotate(-6deg);
+}
+
+@media (min-aspect-ratio: 1/1) {
+  :root {
+    --u: min(100vw / 900, 100svh / 420);
+    --desk: calc(100 * var(--u) + env(safe-area-inset-bottom));
+  }
+  header {
+    left: calc(44 * var(--u) + env(safe-area-inset-left));
+    top: calc(28 * var(--u) + env(safe-area-inset-top));
+  }
+  h1 {
+    font-size: calc(72 * var(--u));
+  }
+  header p {
+    left: calc(4 * var(--u));
+    top: calc(138 * var(--u));
+    width: calc(230 * var(--u));
+  }
+  #window {
+    right: calc(50 * var(--u) + env(safe-area-inset-right));
+    top: calc(30 * var(--u) + env(safe-area-inset-top));
+  }
+  #shelf {
+    left: calc(56 * var(--u) + env(safe-area-inset-left));
+    top: calc(208 * var(--u) + env(safe-area-inset-top));
+    width: calc(130 * var(--u));
+  }
+  #mug {
+    right: calc(120 * var(--u));
+    bottom: calc(var(--desk) - 20 * var(--u));
+  }
+  #pencil {
+    left: calc(110 * var(--u));
+    bottom: calc(var(--desk) - 46 * var(--u));
+  }
+}

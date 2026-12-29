@@ -95,6 +95,14 @@ header + h3 {
   gap: 8px;
   transition: opacity 0.3s;
 }
+#home {
+  position: absolute;
+  left: calc(14px + var(--l));
+  top: calc(14px + var(--t));
+  color: inherit;
+  transition: opacity 0.3s;
+}
+#home,
 #corner-buttons button {
   width: 44px;
   height: 44px;
@@ -104,6 +112,7 @@ header + h3 {
   background: var(--panel);
   box-shadow: 0 4px 18px #0a1a4a38;
 }
+.idle #home,
 .idle #corner-buttons,
 .idle #menu-buttons {
   opacity: 0.72;
@@ -193,6 +202,7 @@ output i {
   background: var(--c);
 }
 @media (prefers-reduced-motion: reduce) {
+  #home,
   #menu-buttons,
   #corner-buttons {
     transition: none;
