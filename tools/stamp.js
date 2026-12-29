@@ -15,7 +15,7 @@ const list = (toy, folder) => readdirSync(new URL(`${toy}/${folder}/`, root), {r
 export function stamped(toy) {
   const read = path => readFileSync(new URL(`${toy}/${path}`, root)), files = ['js', 'css', 'shaders'].flatMap(folder => list(toy, folder));
   const hash = createHash('sha256'); for (const file of files) hash.update(file).update(read(file));
-  const v = '?v=' + hash.digest('hex').slice(0, 8), scripts = files.filter(file => file.startsWith('js/') && !/js\/(main|watch)\.js/.test(file));
+  const v = '?v=' + hash.digest('hex').slice(0, 8), scripts = files.filter(file => file.startsWith('js/') && !/js\/(main|watch|sound\/voice)\.js/.test(file));
   const block = [
     '<!-- Written by tools/stamp.js. Do not edit by hand. -->',
     '<script type="importmap">{"imports": {', scripts.map(file => `  "./${file}": "./${file}${v}"`).join(',\n'), '}}</script>',

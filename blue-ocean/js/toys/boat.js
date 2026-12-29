@@ -61,6 +61,7 @@ export function sail(dt, gx, gy) {
         if (deep <= 0) continue;
         o.x += nx_ * deep * .6; o.y += ny_ * deep * .6;
         const vn = (o.vx - o.w * ry) * nx_ + (o.vy + o.w * rx) * ny_, rn = rx * ny_ - ry * nx_;
+        if (vn < -25) o.knock = Math.max(o.knock || 0, -vn);       // for the sound of it
         if (vn < 0) { const j = -1.3 * vn / (1 + rn * rn / INERTIA); o.vx += nx_ * j; o.vy += ny_ * j; o.w += rn * j / INERTIA; }
       }
     }

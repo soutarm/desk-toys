@@ -16,6 +16,8 @@ import {initCamera} from './input/camera.js';
 import {initMenus, openSheet, showSheet} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
 import {initSettings} from './ui/settings.js';
+import {initSound} from './ui/sound.js';
+import {listen} from './sound/listen.js';
 import {initToyPicker} from './ui/toy-picker.js';
 import {initSensorDetails} from './ui/sensor-details.js';
 import {startHint, endHint, moveHint} from './ui/hint.js';
@@ -73,13 +75,13 @@ function frame(now) {
   swim(dt);
   cost += (performance.now() - began - cost) * .05; fluid.tune(cost);
 
-  moveHint();
+  moveHint(); listen(dt);
   draw(now / 1000);
 }
 
 async function start() {
   state.rocking = canRock;
-  initMenus(); initFullscreen(); initSettings(); initSensorDetails();
+  initMenus(); initFullscreen(); initSettings(); initSound(); initSensorDetails();
   initTouch(() => { endHint(); if (openSheet()) showSheet(); });        // touching the water puts any menu away
   initMotion(); initCamera();
   if (!gl) { hideLoader(); return say('This browser cannot draw the liquid because WebGL 2 is off.'); }

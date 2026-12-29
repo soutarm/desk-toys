@@ -45,6 +45,9 @@
   line-height: 1.15;
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
+#pass-through {
+  grid-column: span 2;
+}
 #main-toggles [aria-pressed="true"] {
   background: var(--blue);
   color: var(--on);

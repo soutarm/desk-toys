@@ -24,6 +24,9 @@
 .icon-info {
   --icon: url("../images/icons/info.svg");
 }
+.icon-sound {
+  --icon: url("../images/icons/sound.svg");
+}
 .icon-shrink {
   --icon: url("../images/icons/shrink.svg");
 }

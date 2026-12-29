@@ -33,6 +33,9 @@
 .icon-none {
   --icon: url("../images/icons/none.svg");
 }
+.icon-sound {
+  --icon: url("../images/icons/sound.svg");
+}
 .icon-shrink {
   --icon: url("../images/icons/shrink.svg");
 }

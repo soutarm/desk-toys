@@ -14,6 +14,11 @@ export const blobs = Array.from({length: MAX_BLOBS}, () => ({size: 0, x: 0, y: 0
 const touching = new Uint16Array(MAX_BLOBS * MAX_BLOBS);
 export const meet = (a, b) => { touching[a < b ? a * MAX_BLOBS + b : b * MAX_BLOBS + a]++; };
 
+// What has happened to the blobs since it was last asked for, for the sound: one pulled away, or two joined
+const events = [];
+const note = (kind, {size, x}) => { if (events.length < 8) events.push({kind, size, x}); };
+export const takeEvents = () => events.splice(0);
+
 let wait = 0, lastAt = 9;
 export const setWait = seconds => { wait = seconds; };
 const free = () => { for (let i = 1; i < MAX_BLOBS; i++) if (!blobs[i].size) return i; return 0; };
@@ -48,9 +53,9 @@ export function tendBlobs(dt, px, py, count, heightOf, floorAt, alongOf, hurry) 
   for (let i = 1; i < MAX_BLOBS; i++) {
     const b = blobs[i]; b.aside *= 1 - Math.min(1, dt * 2); if (!b.size) continue;
     b.age += dt;
-    if (b.warming && b.heat > HOT - .06) b.warming = false;
+    if (b.warming && b.heat > HOT - .06) { b.warming = false; note('part', b); }
     const onPool = touching[i] > 3; touching[i] = 0;
-    if (!b.warming && (b.heat < .5 && heightOf(b.x, b.y) < LANDED || b.heat < .38 && onPool)) melt(i, 0, count);      // home again
+    if (!b.warming && (b.heat < .5 && heightOf(b.x, b.y) < LANDED || b.heat < .38 && onPool)) { note('join', b); melt(i, 0, count); }      // home again
     else if (b.size < 5) melt(i, 0, count);                                    // a crumb
   }
   // two blobs that rest against each other, about as warm as each other, become one
@@ -62,7 +67,7 @@ export function tendBlobs(dt, px, py, count, heightOf, floorAt, alongOf, hurry) 
       const way = alongOf(A.x, A.y) < alongOf(B.x, B.y) ? -1 : 1, f = Math.min(1, dt * 4), t = small / (A.size + B.size);
       A.aside += (way * (A.size > B.size ? t : 1 - t) * 2 - A.aside) * f; B.aside += (-way * (B.size > A.size ? t : 1 - t) * 2 - B.aside) * f;
     }
-    if (small && !A.warming && !B.warming && A.size + B.size < USUAL * 1.9 && Math.abs(A.heat - B.heat) < .12 && Math.random() < dt * .5 * Math.min(1, n / (3 + 2 * Math.sqrt(small)))) melt(b, a, count);
+    if (small && !A.warming && !B.warming && A.size + B.size < USUAL * 1.9 && Math.abs(A.heat - B.heat) < .12 && Math.random() < dt * .5 * Math.min(1, n / (3 + 2 * Math.sqrt(small)))) { note('join', B); melt(b, a, count); }
   }
   // time to warm another patch?
   const pool = blobs[0].size;

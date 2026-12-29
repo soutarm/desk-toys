@@ -28,6 +28,6 @@ test('the simulation knows nothing about drawing, sensors or menus', () => {
 });
 test('every script is listed for early loading, and nothing else is', () => {
   const listed = [...read('index.html').matchAll(/modulepreload" href="([^"?]+)/g)].map(m => m[1]).sort();
-  const there = readdirSync(new URL('js/', here), {recursive: true}).filter(file => file.endsWith('.js') && !['main.js', 'watch.js'].includes(file)).map(file => 'js/' + file).sort();
+  const there = readdirSync(new URL('js/', here), {recursive: true}).filter(file => file.endsWith('.js') && !['main.js', 'watch.js', 'sound/voice.js'].includes(file)).map(file => 'js/' + file).sort();
   assert.deepEqual(listed, there);
 });
