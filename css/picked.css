@@ -1,0 +1,108 @@
+/* A toy that has been pressed: it jumps up into the light, the room goes dim behind it, and dots run along under its name until its page arrives */
+#toys a {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+main::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle, #17325ccc, #0c1c38f2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+.leaving main::before {
+  opacity: 1;
+  pointer-events: auto;
+}
+#toys .picked {
+  position: relative;
+  z-index: 2;
+}
+.picked a {
+  position: relative;
+}
+#toys .picked img {
+  animation:
+    pick-up 0.32s cubic-bezier(0.3, 1.7, 0.5, 1) both,
+    float 1.1s 0.32s ease-in-out infinite alternate;
+}
+/* a glow behind it */
+.picked a::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: calc(300 * var(--u));
+  height: calc(300 * var(--u));
+  margin: calc(-150 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c8d9, #ffe98a59 45%, transparent 68%);
+  animation: glow 0.3s both;
+}
+#toys .picked .name {
+  background: #ffd93b;
+}
+/* the dots */
+.picked .name::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 11 * var(--u)); /* its shadows are the dots, 20 lower: one straight behind it would be hidden */
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  margin-left: calc(-5 * var(--u));
+  border-radius: 50%;
+  color: #fff;
+  animation: dots 0.9s infinite;
+}
+@keyframes pick-up {
+  to {
+    transform: translateY(calc(-20 * var(--u))) scale(1.16);
+  }
+}
+@keyframes float {
+  from {
+    transform: translateY(calc(-20 * var(--u))) scale(1.16) rotate(-2.5deg);
+  }
+  to {
+    transform: translateY(calc(-28 * var(--u))) scale(1.16) rotate(2.5deg);
+  }
+}
+@keyframes glow {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes dots {
+  0%,
+  100% {
+    box-shadow:
+      calc(-18 * var(--u)) calc(20 * var(--u)) 0 0 #fff,
+      0 calc(20 * var(--u)) 0 0 #fff5,
+      calc(18 * var(--u)) calc(20 * var(--u)) 0 0 #fff5;
+  }
+  33% {
+    box-shadow:
+      calc(-18 * var(--u)) calc(20 * var(--u)) 0 0 #fff5,
+      0 calc(20 * var(--u)) 0 0 #fff,
+      calc(18 * var(--u)) calc(20 * var(--u)) 0 0 #fff5;
+  }
+  66% {
+    box-shadow:
+      calc(-18 * var(--u)) calc(20 * var(--u)) 0 0 #fff5,
+      0 calc(20 * var(--u)) 0 0 #fff5,
+      calc(18 * var(--u)) calc(20 * var(--u)) 0 0 #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #toys .picked img {
+    animation: none;
+    transform: scale(1.1);
+  }
+}

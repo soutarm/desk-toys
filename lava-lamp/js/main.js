@@ -52,22 +52,22 @@ function frame(now) {
   const dt = clamp((now - last) / 1000, 0, .1); last = now;
   fit(); if (!width) return;
 
-  const {gravity, finger} = state;
+  const {gravity, fingers} = state;
   [gravity.x, gravity.y] = down(dt);
   if (state.tilting) { const hard = feelShake(dt, gravity.x, gravity.y); if (hard) wax.shake(hard); }
-  finger.glow += ((finger.on ? 1 : 0) - finger.glow) * Math.min(1, dt * 6);
+  for (const finger of fingers) finger.glow += ((finger.on ? 1 : 0) - finger.glow) * Math.min(1, dt * 6);
 
-  awake = finger.on || Math.abs(nudge) > .05 ? SETTLES : awake - dt;
+  awake = fingers.some(({on}) => on) || Math.abs(nudge) > .05 ? SETTLES : awake - dt;
   running += ((state.flowing || state.tilting || awake > 0 ? 1 : 0) - running) * Math.min(1, dt * 2);
   owed = Math.min(owed + dt, STEP * MOST_STEPS);
   const began = performance.now();
   for (; owed >= STEP * .98 && performance.now() - began < BUDGET; owed -= STEP) {
     wax.setAmount(settings.amount);
     if (running < .01) continue;
-    if (finger.on) { wax.touch(STEP, finger.x, finger.y, finger.sx, finger.sy); finger.sx *= .8; finger.sy *= .8; }
+    for (const finger of fingers) if (finger.on) { wax.touch(STEP, finger.x, finger.y, finger.sx, finger.sy); finger.sx *= .8; finger.sy *= .8; }
     wax.step(STEP * running, gravity.x, gravity.y, settings.heat);
   }
-  listen(running); draw(now / 1000);
+  listen(); draw(now / 1000);
 }
 
 // Nothing runs while the page is out of sight, and time does not jump when it comes back

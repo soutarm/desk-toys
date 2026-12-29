@@ -40,11 +40,11 @@ class Rings {
     }
   }
 }
-// What rings: hard steel, so everything is high, and nothing below 3000. Each note is a pair very slightly apart, which gives the shimmer of metal.
+// What rings: hard steel, so everything is high, and nothing below 4500. Each note is a pair very slightly apart, which gives the shimmer of metal.
 // pitch, how fast it fades, how loud, and how much of it only a hard knock brings out
-const MODES = [[3480, 70, .07, .2], [5270, 62, .15, .3], [5312, 58, .11, .3], [7690, 80, .14, .6], [7752, 74, .10, .6], [10350, 120, .10, 1], [6480, 26, .018, .5]];
+const MODES = [[4870, 85, .05, .2], [7240, 68, .17, .3], [7296, 64, .13, .3], [10480, 88, .16, .6], [10560, 82, .11, .6], [13600, 130, .10, 1], [8890, 30, .02, .5]];
 export class Voice {
-  constructor(rate) { this.rate = rate; this.rings = new Rings(rate, 64); this.later = []; this.hiss = 0; this.side = 0; this.bite = new Filter(rate, 7800, .8); }
+  constructor(rate) { this.rate = rate; this.rings = new Rings(rate, 64); this.later = []; this.hiss = 0; this.side = 0; this.bite = new Filter(rate, 10000, .8); }
   hear(news) { if (news.knock) this.later.push({...news}); }
   click({knock, side = 0}) {
     const loud = Math.pow(knock, 1.15), off = 1 + noise() * .012;                                 // no two are quite the same

@@ -14,5 +14,5 @@ export const state = {
   tilting: false,                 // moved by the sensors
   flowing: true,                  // the lamp is switched on. Off holds the wax still until it is touched or tilted.
   gravity: {x: 0, y: -1},         // which way is down, in g, x right and y up the screen
-  finger: {on: false, x: 0, y: 0, sx: 0, sy: 0, glow: 0}       // sx, sy: speed. glow: fades the light under it in and out
+  fingers: Array.from({length: 4}, () => ({id: null, on: false, x: 0, y: 0, sx: 0, sy: 0, glow: 0}))       // everyone's fingers on the glass. sx, sy: speed. glow: fades the light under it in and out
 };

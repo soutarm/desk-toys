@@ -7,16 +7,17 @@ export const RADIUS = .165, TRAY = .76;             // TRAY: the inside of the r
 export const balls = [[0, 0], [.33, 0], [.165, .286], [-.42, -.33], [-.3, .42]].map(([x, y]) => ({x, y, vx: 0, vy: 0, turn: LEVEL}));
 const PULL = .62, FAR = 1.1, GRIP = 5.5, SLICE = 1 / 480, HAND = 190, STRONGEST = 26;     // PULL: strength of the magnets. FAR: how far they reach. GRIP: how the tray slows them.
 const touching = new Set();
-let held = -1, fx = 0, fy = 0, calm = 0;             // calm: seconds since anything really moved
+const held = new Map();                             // for each finger, the ball it has and where it is pulling it
+let calm = 0;             // calm: seconds since anything really moved
 
-export function press(x, y) {
-  let best = RADIUS + .11; held = -1;
-  balls.forEach((b, i) => { const d = Math.hypot(x - b.x, y - b.y); if (d < best) { best = d; held = i; } });
-  if (held >= 0) calm = 0;
-  move(x, y); return held >= 0 || Math.hypot(x, y) < TRAY;             // a press inside the tray never turns the block
+export function press(x, y, id = 0) {
+  let best = RADIUS + .11, ball = null; const taken = [...held.values()].map(finger => finger.ball);
+  for (const b of balls) { const d = Math.hypot(x - b.x, y - b.y); if (d < best && !taken.includes(b)) { best = d; ball = b; } }
+  if (ball) { calm = 0; held.set(id, {ball, x: 0, y: 0}); move(x, y, true, 0, id); }
+  return !!ball || Math.hypot(x, y) < TRAY;             // a press inside the tray never turns the block
 }
-export function move(x, y) { const d = Math.max(1, Math.hypot(x, y) / (TRAY - RADIUS)); fx = x / d; fy = y / d; }
-export function release() { held = -1; }
+export function move(x, y, first, dt, id = 0) { const finger = held.get(id); if (!finger) return; const d = Math.max(1, Math.hypot(x, y) / (TRAY - RADIUS)); finger.x = x / d; finger.y = y / d; }
+export function release(id = 0) { held.delete(id); }
 
 function slice(t) {
   for (const b of balls) { b.ax = -b.vx * GRIP; b.ay = -b.vy * GRIP; }
@@ -24,7 +25,7 @@ function slice(t) {
     const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-4; if (d > FAR) continue;
     const gap = Math.max(d - RADIUS * 2, 0), force = PULL / (gap + .19) ** 2 * (1 - d / FAR); a.ax += dx / d * force; a.ay += dy / d * force; b.ax -= dx / d * force; b.ay -= dy / d * force;
   }
-  if (held >= 0) { const b = balls[held], dx = (fx - b.x) * HAND - b.vx * 18, dy = (fy - b.y) * HAND - b.vy * 18, k = Math.min(1, STRONGEST * 3 / (Math.hypot(dx, dy) || 1)); b.ax += dx * k; b.ay += dy * k; }
+  for (const {ball: b, x, y} of held.values()) { const dx = (x - b.x) * HAND - b.vx * 18, dy = (y - b.y) * HAND - b.vy * 18, k = Math.min(1, STRONGEST * 3 / (Math.hypot(dx, dy) || 1)); b.ax += dx * k; b.ay += dy * k; }
   for (const b of balls) { b.vx += b.ax * t; b.vy += b.ay * t; b.x += b.vx * t; b.y += b.vy * t; }
   for (let pass = 0; pass < 4; pass++) {
     for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
@@ -49,6 +50,6 @@ export function step(dt) {
   for (let i = 0; i < n; i++) slice(dt / n);
   let most = 0;
   balls.forEach((b, i) => { const dx = b.x - was[i][0], dy = b.y - was[i][1]; b.turn = rolled(b.turn, dx, dy, RADIUS); most = Math.max(most, Math.hypot(dx, dy)); });
-  calm = held >= 0 || most > .0008 ? 0 : calm + dt;
+  calm = held.size || most > .0008 ? 0 : calm + dt;
   return true;
 }

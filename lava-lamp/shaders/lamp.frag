@@ -8,7 +8,7 @@ uniform float outline[65];                  // how wide the glass is from bottom
 uniform vec3 stand;                         // the foot of the lamp, the back of the desk, half the lamp's width
 uniform vec3 light;                         // the light the lamp throws on the room
 uniform float time, heat;
-uniform vec3 finger;
+uniform vec3 fingers[4];
 uniform vec3 waxDeep, waxMiddle, waxBright, liquidLow, liquidMiddle, liquidHigh;
 
 float wax(vec2 q) { return texture(field, q).r * 2.; }
@@ -83,8 +83,8 @@ vec3 bottleAt(vec2 q, float half_) {
   vec3 lit = bulbLight * exp(-stops * through) * (.70 - .42 * n.y);
   // glowing liquid all round also gets in, but only a little way: the edges are the brightest
   vec3 round = mix(liquidLow, vec3(1.), .7) * exp(-stops * (2. + 30. * body)) * (1. - .75 * body);
-  vec2 away = p - finger.xy;
-  float hand = finger.z * .5 * exp(-dot(away, away) / 90.);
+  float hand = 0.;
+  for (int i = 0; i < 4; i++) { vec2 away = p - fingers[i].xy; hand += fingers[i].z * .5 * exp(-dot(away, away) / 90.); }
   vec3 col = waxDeep * .30 + waxMiddle * (lit * .72 + round * .55 + (warmth - .5) * .22 + hand) + waxBright * (lit * lit * .42 + round * .55 + hand * .5);
   // what is behind shows through where the wax is thin, and the further back a blob is the more liquid is in front of it
   col = mix(liquid * 1.08 + waxMiddle * .18, col, mix(.52, .97, smoothstep(.05, .8, body)));

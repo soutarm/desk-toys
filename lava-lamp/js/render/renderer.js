@@ -67,13 +67,13 @@ function soften(reach) {
 }
 
 function drawLamp(seconds) {
-  const {program, at} = programs.lamp, {finger} = state, {glass, stands, desk, scale} = place;
+  const {program, at} = programs.lamp, {glass, stands, desk, scale} = place;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(program);
   Object.entries({field: field.texture, soft: soft.texture, metal, room}).forEach(([name, texture], i) => { useTexture(i, texture); gl.uniform1i(at[name], i); });
   gl.uniform2f(at.page, canvas.clientWidth, canvas.clientHeight); gl.uniform4f(at.glass, glass.left, glass.top, glass.width, glass.height);
   gl.uniform1fv(at['outline[0]'], outline); gl.uniform3f(at.stand, stands, desk, scale * lamp.wide / 2);
   gl.uniform2f(at.size, W, H); gl.uniform1f(at.time, seconds % 3600); gl.uniform1f(at.heat, settings.heat);
-  gl.uniform3f(at.finger, finger.x, finger.y, finger.glow);
+  gl.uniform3fv(at['fingers[0]'], state.fingers.flatMap(({x, y, glow}) => [x, y, glow]));
   const wax = waxShades(settings.waxHue), light = lightShades(settings.lightHue);
   gl.uniform3fv(at.waxDeep, wax.deep); gl.uniform3fv(at.waxMiddle, wax.middle); gl.uniform3fv(at.waxBright, wax.bright);
   gl.uniform3fv(at.liquidLow, light.low); gl.uniform3fv(at.liquidMiddle, light.middle); gl.uniform3fv(at.liquidHigh, light.high);

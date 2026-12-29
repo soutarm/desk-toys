@@ -20,7 +20,7 @@ export const state = {
   roll: 0,                        // which way is up as the toys feel it, 0 = top of the screen
 
   // sx, sy: speed. onBoat: the press landed on the boat and is dragging it
-  finger: {on: false, x: 0, y: 0, sx: 0, sy: 0, onBoat: false},
+  fingers: [],                    // everyone's fingers on the water: {id, x, y, sx, sy, onBoat}. sx, sy: speed
 
   boat: null, boatKind: 2,        // kinds are positions in the lists in toys/catalogue.js
   fish: [], fishKinds: [3],

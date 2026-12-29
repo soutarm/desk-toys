@@ -1,6 +1,6 @@
 // The sound of the lamp. Runs on the browser's own sound thread, so it stands alone: speaker.js sends it a few numbers every
 // frame, worked out in listen.js.
-//   heat: how hot the bulb runs. candle: this lamp has a flame, not a bulb. flow: how much the wax is moving, 0 to 1.
+//   heat: how hot the bulb runs. candle: this lamp has a flame, not a bulb.
 //   part, join: a blob has just pulled away or melted in, and how big it was, 0 to 1. side: where, -1 to 1. burst: a shake broke the wax.
 const TAU = Math.PI * 2;
 let seed = 2463534242;
@@ -44,8 +44,8 @@ class Rings {
 }
 export class Voice {
   constructor(rate) {
-    this.rate = rate; this.want = {heat: 1, candle: 0, flow: 0, touch: 0}; this.now = {heat: 1, candle: 0, flow: 0, touch: 0};
-    this.pink = new Pink(); this.warm = [new Filter(rate, 420, .7), new Filter(rate, 420, .7)]; this.wax = new Filter(rate, 260, 1.2); this.flame = new Filter(rate, 500, .8); this.snap = new Filter(rate, 2600, 2);
+    this.rate = rate; this.want = {heat: 1, candle: 0}; this.now = {heat: 1, candle: 0};
+    this.pink = new Pink(); this.warm = [new Filter(rate, 300, .7), new Filter(rate, 300, .7)]; this.flame = new Filter(rate, 500, .8); this.snap = new Filter(rate, 2600, 2);
     this.rings = new Rings(rate, 40); this.turns = [0, 0, 0, 0, 0, 0]; this.drift = 0; this.flicker = 0; this.flickerTo = 0; this.flickerFor = 0; this.later = [];
   }
   hear(news) {
@@ -56,7 +56,7 @@ export class Voice {
   }
   // A round, soft note under water. Parting, it slides up. Joining, it slides down.
   bloop(size, side, way) {
-    const pitch = (400 - 190 * size) * (.9 + chance() * .2), loud = .10 + .10 * size;
+    const pitch = (262 - 122 * size) * (.9 + chance() * .2), loud = .10 + .10 * size;
     this.rings.add(pitch * (way > 0 ? .8 : 1.15), 9, loud, way > 0 ? 3.2 : -1.7, side); this.rings.add(pitch * (way > 0 ? 1.62 : 2.2), 20, loud * .22, way > 0 ? 3 : -1.5, side);
   }
   play(left, right) {
@@ -66,16 +66,16 @@ export class Voice {
     this.rings.play(left, right);
     this.drift += time; if ((this.flickerFor -= time) < 0) { this.flickerFor = .05 + chance() * .22; this.flickerTo = chance(); }
     this.flicker += (this.flickerTo - this.flicker) * Math.min(1, time * 14);
-    const {heat, candle, flow, touch} = now, bulb = (1 - candle) * (.6 + .4 * heat), sway = .85 + .15 * Math.sin(this.drift * .7) * Math.sin(this.drift * .23 + 1);
-    // the hum of a lamp plugged into the wall: a hundred beats a second and its overtones, each pair slightly apart so that it breathes
-    const notes = [[100, .030], [100.35, .024], [200, .020], [200.6, .017], [300, .009], [400, .006]], steps = notes.map(([pitch]) => pitch / rate);
+    const {heat, candle} = now, bulb = (1 - candle) * (.6 + .4 * heat), sway = .85 + .15 * Math.sin(this.drift * .7) * Math.sin(this.drift * .23 + 1);
+    // the hum of a lamp plugged into the wall: a low note and its overtones, each pair slightly apart so that it breathes
+    const notes = [[70, .012], [70.25, .010], [140, .009], [140.45, .007], [210, .004], [280, .002]], steps = notes.map(([pitch]) => pitch / rate);
     const loud = notes.map(([, l], i) => l * bulb * sway * (i > 3 ? .6 + .6 * heat : 1));
-    this.flame.tune(260 + 380 * this.flicker, .8); this.wax.tune(190 + 260 * flow + 200 * touch, 1.1);
-    const air = .035 * bulb, burn = candle * (.05 + .10 * this.flicker), move = .16 * Math.pow(flow, 1.2) + .25 * touch, spits = candle * 5 / rate;
+    this.flame.tune(260 + 380 * this.flicker, .8);
+    const air = .010 * bulb, burn = candle * (.05 + .10 * this.flicker), spits = candle * 5 / rate;
     for (let i = 0; i < n; i++) {
       let hum = 0; for (let k = 0; k < 6; k++) { this.turns[k] = (this.turns[k] + steps[k]) % 1; hum += Math.sin(this.turns[k] * TAU) * loud[k]; }
-      const a = this.pink.next(), b = this.pink.next(); this.warm[0].run(a); this.warm[1].run(b); this.wax.run(a);
-      let L = hum + this.warm[0].low * air + this.wax.band * move, R = hum + this.warm[1].low * air + this.wax.band * move;
+      const a = this.pink.next(), b = this.pink.next(); this.warm[0].run(a); this.warm[1].run(b);
+      let L = hum + this.warm[0].low * air, R = hum + this.warm[1].low * air;
       if (candle > .01) { this.flame.run(b); this.snap.run(chance() < spits ? noise() * 5 * chance() : 0); const f = this.flame.low * burn + this.snap.band * .5; L += f; R += f; }
       left[i] = Math.tanh(left[i] + L); right[i] = Math.tanh(right[i] + R);
     }

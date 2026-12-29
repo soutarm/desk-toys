@@ -1,11 +1,13 @@
-// The Tilt light button: reads the phone's motion sensors, after asking for them in whatever way this browser needs. light.js does the rest.
+// Reads the phone's motion sensors, after asking for them in whatever way this browser needs. light.js moves the light with them,
+// when Tilt light is on. shake.js listens for a shake, which clears the sand, whether it is on or not.
 import {isApple, isPhone, wantsStill} from '../device.js';
 import {state} from '../state.js';
 import {store} from '../storage.js';
 import {say} from '../ui/messages.js';
 import {leaned, turned} from './light.js';
+import {feelShake} from './shake.js';
 
-let listening = false, muted = false, tell = false;
+let onShake = () => { }, felt = false, listening = false, muted = false, tell = false;
 const watchers = [];
 export const onTiltChange = f => watchers.push(f);
 const changed = () => { for (const f of watchers) f(state.tilting); };
@@ -18,10 +20,14 @@ function working() {
 function listen() {
   if (listening) return; listening = true;
   addEventListener('deviceorientation', e => { if (muted || e.beta == null || e.gamma == null) return; turned(e.alpha, e.beta, e.gamma, performance.now()); working(); });
-  const pull = a => { if (muted || !a || a.x == null || a.y == null) return; leaned(a.x, a.y, a.z || 0, performance.now()); working(); };
+  const pull = a => {
+    if (!a || a.x == null || a.y == null) return;
+    const time = performance.now(); felt = true; if (feelShake(a.x / 9.81, a.y / 9.81, (a.z || 0) / 9.81, time)) onShake();
+    if (!muted) { leaned(a.x, a.y, a.z || 0, time); working(); }
+  };
   addEventListener('devicemotion', e => pull(e.accelerationIncludingGravity));
   setTimeout(() => {                   // some Chrome builds keep the older events quiet: try the newer sensor
-    if (state.tilting || muted || !window.Accelerometer) return;
+    if (felt || !window.Accelerometer) return;
     try { const a = new Accelerometer({frequency: 60}); a.onreading = () => pull(a); a.onerror = () => { }; a.start(); } catch { }
   }, 1000);
 }
@@ -43,8 +49,9 @@ export async function toggleTilt() {
   }, 2400);
 }
 
-// Browsers that do not need asking start straight away, unless it was turned off last time
-export function initMotion() {
+// Browsers that do not need asking start straight away. The light stays put if it was turned off last time.
+export function initMotion(shaken) {
+  onShake = shaken;
   muted = !store.get('tilt', wantsStill ? 0 : 1);
-  if (!muted && (window.DeviceMotionEvent || window.DeviceOrientationEvent)) listen();
+  if ((window.DeviceMotionEvent || window.DeviceOrientationEvent)) listen();
 }

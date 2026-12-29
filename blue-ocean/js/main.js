@@ -59,12 +59,12 @@ function frame(now) {
   if (settings.quality !== fluid.quality && width && now > settings.qualityChanged + 250) { carryAll(fluid.refine(width, height)); resizeRenderer(); }
   fit(); if (!width) return;
 
-  const [x, y] = down(dt), {gravity, finger} = state, {R} = fluid;
+  const [x, y] = down(dt), {gravity, fingers} = state, {R} = fluid;
   gravity.x = x * GRAVITY; gravity.y = y * GRAVITY;
   settle(dt, x, y);
 
   fluid.setFill(settings.fill, gravity.x * R, gravity.y * R);
-  if (finger.on && !finger.onBoat) { fluid.stir(finger.x, finger.y, finger.sx, finger.sy); finger.sx *= .8; finger.sy *= .8; }
+  for (const finger of fingers) if (!finger.onBoat) { fluid.stir(finger.x, finger.y, finger.sx, finger.sy); finger.sx *= .8; finger.sy *= .8; }
 
   const began = performance.now(), steps = Math.max(1, Math.ceil(dt * 100 * R)), h = dt / steps;
   for (let i = 0; i < steps; i++) { fluid.step(h, gravity.x * R, gravity.y * R); aerate(h, Math.hypot(gravity.x, gravity.y) * R); }

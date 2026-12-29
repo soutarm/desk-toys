@@ -5,9 +5,9 @@ import {settings, state} from './state.js';
 import {store} from './storage.js';
 import {W, H, layFresh, reshape, settle} from './sim/sand.js';
 import {rocks, setCount, layOut, follow} from './sim/rocks.js';
-import {hand, hold} from './sim/hand.js';
+import {hand, hands, hold} from './sim/hand.js';
 import {TOOLS} from './sim/tools.js';
-import {blow, startBreeze, stopBreeze} from './sim/breeze.js';
+import {blow, shakeFlat, startBreeze, stopBreeze} from './sim/breeze.js';
 import {garden, rakeAhead, letGo, smoothFirst, gardenReshaped} from './auto/gardener.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
@@ -27,7 +27,7 @@ import {say} from './ui/messages.js';
 const FINEST = 4, MOST_CELLS = 520000;      // cells to a unit, and in all: a phone has about 350,000
 const LEFT = 2;                             // strokes of the first pattern still to come on opening
 const PUT_AWAY = 1.4;                       // seconds a tool stays in view after it is let go
-let width = 0, height = 0, angle = 0, last = 0, request = 0, idle = 0, ready = false, shown = false;
+let width = 0, height = 0, angle = 0, last = 0, request = 0, ready = false, shown = false;
 
 const cellsFor = (w, h) => Math.min(FINEST, Math.sqrt(MOST_CELLS / (w * h)));
 const scaleFor = short => short <= 390 ? Math.max(short / 100, 3) : 3.9 * Math.sqrt(short / 390);       // a bigger screen shows bigger things and more of them
@@ -70,15 +70,19 @@ function fit() {
   canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
   state.scale = scaleFor(Math.min(w, h));
   if (first) return layGarden(store.getPlaces('places', 5));
-  letGoOfAll(); gardenReshaped(grew); hand.seen = 0;
+  letGoOfAll(); gardenReshaped(grew); for (const each of hands) each.seen = 0;
   const nw = w / state.scale, nh = h / state.scale;
   const moved = reshape(nw, nh, cellsFor(nw, nh), quarter);
   if (grew && state.auto && !state.drawn) rakeAfresh(moved, nw, nh); else follow(moved, quarter);
 }
 
-function putAway(dt) {                       // nobody has the tool: lift it and let it fade
-  idle += dt; hand.lift = Math.min(1, hand.lift + dt * 3);
-  if (idle > PUT_AWAY) hand.seen = Math.max(0, hand.seen - dt * 2);
+function putAway(dt, gardening) {            // tools that nobody has: lift them and let them fade. The gardener has the first one.
+  for (const each of hands) {
+    if (each.busy) { each.idle = 0; continue; }
+    if (gardening && each === hand) continue;
+    each.idle += dt; each.lift = Math.min(1, each.lift + dt * 3);
+    if (each.idle > PUT_AWAY) each.seen = Math.max(0, each.seen - dt * 2);
+  }
 }
 
 function frame(now) {
@@ -87,9 +91,10 @@ function frame(now) {
   const dt = clamp((now - last) / 1000, 0, .05); last = now;
   if (ready || !width) fit();
   if (!ready) return;
-  if (state.busy) { idle = 0; play(dt); }
-  else if (state.auto && (state.quiet -= dt) <= 0) garden(dt, settings.speed, settings.tool);
-  else putAway(dt);
+  if (state.busy) play(dt);
+  const gardening = !state.busy && state.auto && (state.quiet -= dt) <= 0;
+  if (gardening) garden(dt, settings.speed, settings.tool);
+  putAway(dt, gardening);
   if (blow(dt)) state.drawn = false;
   settle(); settle();
   listen(dt); followPhone(dt, state.tilting); draw();
@@ -102,11 +107,15 @@ function watch() {
   if (!document.hidden) { last = performance.now(); request = requestAnimationFrame(frame); }
 }
 
+function shaken() {                          // the sand falls flat, and lies there a moment before auto rakes it again
+  if (!ready) return;
+  endHint(); letGo(); smoothFirst(); shakeFlat(); state.quiet = Math.max(state.quiet, 6);
+}
 function takeOver() {                        // someone has touched the garden: put menus away and take the tool from the gardener
   letGo(); endHint(); if (openSheet()) showSheet();
 }
 function showTool(tool) {                    // the chosen tool waits over the middle of the garden for a moment
-  letGo(); state.quiet = 6; idle = 0;
+  letGo(); state.quiet = 6; hand.idle = 0;
   hold(tool, W / 2, H * .36, TOOLS[tool].lean || Math.PI / 2); hand.lift = 1; hand.seen = 1;
 }
 
@@ -116,7 +125,7 @@ async function start() {
   angle = screenAngle();
   initMenus(); initFullscreen(); initSettings(() => { if (ready) layGarden(); });
   initToolPicker(showTool, () => { letGo(); smoothFirst(); startBreeze(); showSheet(); });
-  initTouch(takeOver, saveRocks); initSound(); initMotion();
+  initTouch(takeOver, saveRocks); initSound(); initMotion(shaken);
   if (!gl) return fail('This browser cannot draw the garden because WebGL 2 is off.');
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', initRenderer);

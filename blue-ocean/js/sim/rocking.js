@@ -27,6 +27,6 @@ export function rock(dt, push) {
 // Held steady? Then let the swell die down instead of ringing on, most of all in a wide tank.
 export function settle(dt, x, y) {
   const moved = Math.hypot(x - restX, y - restY), f = Math.min(1, dt * 5); restX += (x - restX) * f; restY += (y - restY) * f;
-  still = moved < .07 && !state.finger.on ? still + dt : 0;
+  still = moved < .07 && !state.fingers.length ? still + dt : 0;
   state.calm += ((still > .5 ? (W > H ? 1.8 : 1) : 0) - state.calm) * Math.min(1, dt * (still ? 1.5 : 10));
 }

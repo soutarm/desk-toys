@@ -1,4 +1,4 @@
-// The tool in use, whoever is holding it: where it is, which way it faces, and what it does to the sand as it moves
+// The tools in use, one for each person: where each is, which way it faces, and what it does to the sand as it moves
 import {turnBetween} from '../config.js';
 import {settle} from './sand.js';
 import {plough, level} from './carve.js';
@@ -9,16 +9,24 @@ const STEP = .35;                            // units between marks
 const PUSHED = 2.2;                          // radians: the finger is going this far back towards the head, so it is pushing
 const COMB_EVERY = 1;                        // units between combing out what was there
 
-export const hand = {
+const newHand = () => ({
   tool: 0,                                   // position in TOOLS
   x: 0, y: 0,                                // where it meets the sand
   angle: 0,                                  // the way it faces. A rake's teeth lie across this.
   lift: 1,                                   // 0: in the sand. 1: held above it.
   seen: 0,                                   // 0: put away. 1: in plain view.
-  roll: [1, 0, 0, 0, 1, 0, 0, 0, 1]          // how the ball has turned, as a matrix
-};
+  roll: [1, 0, 0, 0, 1, 0, 0, 0, 1],         // how the ball has turned, as a matrix
+  uncombed: 0,                               // how far it has gone since it last combed the sand
+  busy: false,                               // a finger has it
+  idle: 0                                    // seconds since one did
+});
+export const hands = Array.from({length: 4}, newHand);
+
+// Everything below works on this one. It is the first, which the gardener also uses, except inside withHand.
+export let hand = hands[0];
+export function withHand(other, work) { const was = hand; hand = other; try { return work(); } finally { hand = was; } }
+
 let marks = 0, settleEvery = 3;              // marks between letting the sand slip
-let uncombed = 0;
 
 function rollBall(dx, dy, size) {
   const d = Math.hypot(dx, dy); if (!d) return;
@@ -33,8 +41,8 @@ function mark(fromX, fromY, fromAngle) {
   if (tool.board) level(x, y, angle, {...tool.board, step: Math.hypot(x - fromX, y - fromY)});
   else {
     const outer = Math.abs(angle - fromAngle) * tool.width / 2;            // the far end of a turning rake covers more ground
-    if (tool.comb && (uncombed += Math.hypot(x - fromX, y - fromY) + outer) >= COMB_EVERY) {
-      uncombed = 0;
+    if (tool.comb && (hand.uncombed += Math.hypot(x - fromX, y - fromY) + outer) >= COMB_EVERY) {
+      hand.uncombed = 0;
       const way = Math.atan2(y - fromY, x - fromX);
       level(x + Math.cos(way) * 2.2, y + Math.sin(way) * 2.2, angle, {...tool.comb, step: 0, strew: true});
     }

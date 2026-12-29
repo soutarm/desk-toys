@@ -15,8 +15,8 @@ const level = news => size(late(record(news)));
 const high = news => size(late(record(news)).map((v, i, all) => i ? v - all[i - 1] : 0));       // the difference between neighbours is mostly the high part
 const peak = (news, seconds = 1) => record(news, seconds).reduce((most, v) => Math.max(most, Math.abs(v)), 0);
 
-test('The bulb hums quietly and steadily', () => { const l = level({heat: 1, flow: .1}); assert.ok(l > .01 && l < .06, 'level ' + l); });
+test('The bulb hums quietly and steadily', () => { const l = level({heat: 1}); assert.ok(l > .004 && l < .02, 'level ' + l); });
 test('A hotter bulb hums a little louder', () => assert.ok(level({heat: 1.5}) > level({heat: .5})));
 test('A blob joining or leaving can be heard over the hum', () => { assert.ok(peak({part: .7}, .3) > 1.3 * peak({}, .3)); assert.ok(peak({join: .7}, .3) > 1.3 * peak({}, .3)); });
 test('The candle crackles instead of humming', () => assert.ok(high({candle: 1}) > 1.5 * high({candle: 0})));
-test('Everything at once stays within range', () => assert.ok(peak({heat: 1.6, flow: 1, touch: 1, part: 1, join: 1, burst: 1}) <= 1));
+test('Everything at once stays within range', () => assert.ok(peak({heat: 1.6, part: 1, join: 1, burst: 1}) <= 1));

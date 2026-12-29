@@ -87,3 +87,25 @@ test('a slow drag brings neighbours along, and a sharp one breaks away', () => {
   const [a, b] = roll.balls; set(); roll.press(b.x, 0); for (let i = 0; i < 120; i++) { roll.move(-.05 + i * .003, 0); roll.step(1 / 60); } assert.ok(gap(a, b) < .02, 'follows ' + gap(a, b)); roll.release();
   set(); roll.press(b.x, 0); roll.move(.6, .1); let most = 0; for (let i = 0; i < 12; i++) { roll.step(1 / 60); most = Math.max(most, gap(a, b)); } roll.release(); assert.ok(most > .08, 'breaks ' + most);
 });
+
+// Two people. a and b are their fingers.
+const a = 11, b = 22;
+test('two people: a slider each', () => {
+  slide.press(slide.sliders[0].at, .36, a); slide.press(slide.sliders[1].at, -.36, b); slide.move(slide.END, 0, false, .016, a); slide.move(-slide.END, 0, false, .016, b); run(1, slide.step);
+  assert.ok(slide.sliders[0].at > .6 && slide.sliders[1].at < -.6); slide.release(a); slide.move(0, 0, false, .016, b); run(1, slide.step); assert.ok(slide.sliders[0].at > .6 && Math.abs(slide.sliders[1].at) < .08); slide.release(b);
+});
+test('two people: a tug of war over the magnetic balls', () => {
+  roll.balls.forEach((ball, i) => Object.assign(ball, {x: i * .33 - .5, y: 0, vx: 0, vy: 0})); const [first, second] = roll.balls;
+  roll.press(first.x, 0, a); roll.press(first.x + .05, 0, b); roll.release(b); roll.press(second.x, 0, b); roll.move(-.55, .1, false, .016, a); roll.move(.5, .4, false, .016, b); run(1, roll.step);
+  assert.ok(Math.hypot(first.x + .55, first.y - .1) < .15 && Math.hypot(second.x - .5, second.y - .4) < .2); roll.release(a); roll.release(b); run(5, roll.step);
+});
+test('two people: a button is up only when both have let go', () => {
+  takeEvents(); click.press(.42, .4, a); click.press(.42, .4, b); click.release(a); run(.3, click.step); assert.ok(click.buttons[0].at > .9); click.release(b); run(1, click.step); assert.equal(click.buttons[0].at, 0);
+});
+test('two people: both pop bubbles, and one lifting a finger does not stop the other', () => {
+  run(3, pop.step); pop.press(-.56, .56, a); pop.press(.56, -.56, b); pop.release(a); pop.move(0, -.56, false, .016, b); assert.equal(pop.bubbles.filter(bubble => bubble.popped).length, 3); pop.release(b);
+});
+test('two people: one turns the dial while the other presses the ball', () => {
+  const from = turn.dial.at; turn.press(.5, 0, a); turn.press(0, 0, b); run(.3, turn.step); for (let t = 0; t <= turn.NOTCH * 4.2; t += .05) turn.move(.5 * Math.cos(t), .5 * Math.sin(t), false, .016, a);
+  run(.5, turn.step); assert.ok(turn.ball.at > .9); turn.release(b); turn.release(a); run(1, turn.step); assert.ok(Math.abs(turn.dial.at - from - 4 * turn.NOTCH) < 1e-6);
+});

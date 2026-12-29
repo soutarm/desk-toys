@@ -33,6 +33,10 @@ tests/
 
 Notches and stops share one line, `cling` in `sim/ease.js`: near a stop things hold on, and half way to the next they jump across. The balls are different. `sim/roll.js` pulls every pair together, harder the closer they are, so a slow drag brings neighbours along and a sharp one breaks away.
 
+## Several people
+
+Several fingers can play on the same side at once. Every function in `sim/` that deals with a finger is told which one it is. While anyone is playing, the block does not turn.
+
 ## Light
 
 With Tilt light on, `js/input/light.js` keeps the window where it is in the room while the phone moves, so highlights and shadows swing round. It drifts slowly back.

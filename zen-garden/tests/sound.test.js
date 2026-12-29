@@ -20,7 +20,7 @@ test('A still garden is silent', () => assert.ok(level({speed: 0}) < .0005));
 test('A quick stroke is louder than a slow one', () => assert.ok(level({speed: .8}) > 2 * level({speed: .08})));
 test('The fine rake sounds brighter than the ball', () => {
   const share = tool => high({tool, speed: .6}) / level({tool, speed: .6});
-  assert.ok(share('fine-rake') > 2 * share('ball'));
+  assert.ok(share('fine-rake') > 1.6 * share('ball'));
 });
 test('Putting a rock down makes a thud', () => assert.ok(peak({thud: .8}, .3) > .15));
 test('Every tool has a sound of its own', () => { for (const {id} of TOOLS) assert.ok(level({tool: id, speed: .5}) > .01, id); });

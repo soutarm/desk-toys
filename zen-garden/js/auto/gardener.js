@@ -102,7 +102,7 @@ export function garden(dt, pace, tool = using) {
     if (clock > rest) { rest = REST; startBreeze(); doing = 'smooth'; }
   } else if (doing === 'smooth') {
     hand.lift = Math.min(1, hand.lift + dt / RAISE); hand.seen = Math.max(0, hand.seen - dt);
-    if (breeze.at < 0) { using = tool; choose(PATTERNS.map((_, i) => i)); doing = 'next'; }
+    if (breeze.at < 0 && !breeze.shaken) { using = tool; choose(PATTERNS.map((_, i) => i)); doing = 'next'; }
   }
 }
 

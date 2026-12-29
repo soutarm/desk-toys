@@ -5,7 +5,7 @@ import {clamp} from '../config.js';
 import {W, H, K, nx, ny, height, stone, takeChanged} from '../sim/sand.js';
 import {rocks, change} from '../sim/rocks.js';
 import {TOOLS} from '../sim/tools.js';
-import {hand} from '../sim/hand.js';
+import {hands} from '../sim/hand.js';
 import {lightFrom} from '../input/light.js';
 import {canvas, gl, loadShaders, buildPrograms, paintedTexture, heightMap, sendHeights, makeTarget, dropTarget, drawInto} from './webgl.js';
 import {artOf, paintTool} from './tool-art.js';
@@ -56,7 +56,7 @@ function drawSand(box, sun) {               // box: what to draw again, in units
   gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
 }
 
-function drawBall(sun, lift, seen) {
+function drawBall(hand, sun, lift, seen) {
   const {program, at} = programs.ball, {size} = TOOLS[hand.tool], high = lift * HELD;
   gl.useProgram(program); gl.uniform2f(at.size, W, H); gl.uniform3f(at.sun, ...sun); gl.uniform1f(at.dots, dots()); gl.uniform1f(at.seen, seen); gl.uniformMatrix3fv(at.roll, true, hand.roll);
   for (const shadow of [.22 + lift * .2, 0]) {
@@ -64,7 +64,7 @@ function drawBall(sun, lift, seen) {
     gl.uniform4f(at.place, hand.x, hand.y, size * (1 + lift * .06), 0); gl.uniform2f(at.slide, -sun[0] * slide, -sun[1] * slide); gl.uniform1f(at.shadow, shadow); square();
   }
 }
-function drawTool(sun, lift, seen) {
+function drawTool(hand, sun, lift, seen) {
   const {program, at} = programs.tool, {box, climb} = artOf(hand.tool), painted = art[hand.tool] ||= {dots: 0};
   if (painted.dots !== dots()) {
     const {colours, normals} = paintTool(hand.tool, dots());
@@ -103,12 +103,12 @@ export function draw() {
     drawSand({x0: box.x0 / K - room, y0: box.y0 / K - room, x1: (box.x1 + 1) / K + room, y1: (box.y1 + 1) / K + room}, sun);
   }
 
-  const held = rocks.find(rock => rock.held), still = !fresh && !box && !rocksMoved && hand.seen <= 0 && !held;
+  const held = rocks.filter(rock => rock.held), shown = hands.filter(hand => hand.seen > 0), still = !fresh && !box && !rocksMoved && !shown.length && !held.length;
   if (still && resting) return;             // the last frame is still right
   resting = still;
   drawInto(null); gl.useProgram(programs.copy.program); useTexture(0, picture.texture, programs.copy.at.picture); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  if (held) { const far = HELD * .9; drawRock(held, sun, {slide: [-sun[0] * far, -sun[1] * far], shadow: .28}); drawRock(held, sun, {larger: 1.06}); }
-  if (hand.seen > 0) (TOOLS[hand.tool].size ? drawBall : drawTool)(sun, hand.lift, clamp(hand.seen, 0, 1));
+  for (const rock of held) { const far = HELD * .9; drawRock(rock, sun, {slide: [-sun[0] * far, -sun[1] * far], shadow: .28}); drawRock(rock, sun, {larger: 1.06}); }
+  for (const hand of shown) (TOOLS[hand.tool].size ? drawBall : drawTool)(hand, sun, hand.lift, clamp(hand.seen, 0, 1));
   gl.disable(gl.BLEND);
 }

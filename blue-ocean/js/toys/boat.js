@@ -24,10 +24,11 @@ export function chooseBoat(kind) {
 }
 
 export function sail(dt, gx, gy) {
-  const {boat: o, finger, tilting, calm, roll} = state, {hull, knobs, len, low, deck} = SHAPES[state.boatKind], {lift} = BOATS[state.boatKind];
+  const {boat: o, fingers, tilting, calm, roll} = state, {hull, knobs, len, low, deck} = SHAPES[state.boatKind], {lift} = BOATS[state.boatKind];
   const n = 3, h = dt / n;
+  const holding = fingers.filter(finger => finger.onBoat), middle = axis => holding.reduce((sum, finger) => sum + finger[axis], 0) / holding.length;       // two people holding it pull it to the middle
   let c = 1, s = 0;
-  o.help = finger.on && finger.onBoat || tilting && calm < .5 ? 4 : Math.max(0, (o.help || 0) - dt);
+  o.help = holding.length || tilting && calm < .5 ? 4 : Math.max(0, (o.help || 0) - dt);
   for (let it = 0; it < n; it++) {
     c = Math.cos(o.a); s = Math.sin(o.a);
     let fx = gx, fy = gy, tq = 0, sub = 0;
@@ -51,7 +52,7 @@ export function sail(dt, gx, gy) {
       const ax = -gy / m, ay = gx / m, off = ((W / 2 + 1 - o.x) * ax + (H / 2 + 1 - o.y) * ay) * 1.1 * sub;
       fx += ax * off; fy += ay * off;                                                            // drifts back off the glass
     }
-    if (finger.on && finger.onBoat) { fx = (finger.x - o.x) * 160 - o.vx * 20; fy = (finger.y - o.y) * 160 - o.vy * 20; }
+    if (holding.length) { fx = (middle('x') - o.x) * 160 - o.vx * 20; fy = (middle('y') - o.y) * 160 - o.vy * 20; }
     o.vx = clamp(o.vx + fx * h, -300, 300); o.vy = clamp(o.vy + fy * h, -300, 300);
     o.w = clamp((o.w + tq / INERTIA * h) * (1 - 1.2 * h), -9, 9);
     o.x += o.vx * h; o.y += o.vy * h; o.a += o.w * h;

@@ -46,6 +46,14 @@ The sand turns with the phone, as it would in a tray. On a phone the garden is a
 
 For people who ask for less motion, the garden does not rake itself until it is asked to.
 
+## Several people
+
+Each finger gets a tool of its own, up to four, all of the kind chosen in Tools (`hands` in `js/sim/hand.js`). Someone can move a rock while others rake.
+
+## Shaking it
+
+A firm shake makes the sand fall flat. `js/input/shake.js` tells a shake from a tilt or a bump.
+
 ## Light
 
 Light from, in Settings, says where the light is. With Tilt light on, `js/input/light.js` keeps it there in the room while the phone moves, so ridges and shadows swing round, and it drifts slowly back. All the sand has to be lit again each time, so a slower phone gets fewer pixels until the light stops.

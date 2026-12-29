@@ -1,4 +1,4 @@
-// The fish. Each one wanders, keeps under the surface, gives the others room, and darts away from a finger.
+// The fish. Each one wanders, keeps under the surface, gives the others room, and darts away from fingers.
 import {clamp} from '../config.js';
 import {state} from '../state.js';
 import {W, H, wet, flowX, flowY} from '../sim/fluid.js';
@@ -30,7 +30,7 @@ export function countFish(n) {
 }
 
 export function swim(dt) {
-  const {fish, finger, gravity, roll} = state;
+  const {fish, fingers, gravity, roll} = state;
   const ux = -Math.sin(roll), uy = Math.cos(roll), rx = uy, ry = -ux;   // up and right as the fish feel them
   for (const f of fish) {
     const here = wet(f.x, f.y), L = f.len, lazy = FISH[f.kind].slow || 1;
@@ -40,7 +40,7 @@ export function swim(dt) {
     const near = L * 1.2 + 2;
     if (wet(f.x + ux * near, f.y + uy * near) < .6) up = -1.6; else if (wet(f.x + ux * near * 1.8, f.y + uy * near * 1.8) < .6) up = Math.min(up, -.4);
     else if (wet(f.x - ux * L * .8, f.y - uy * L * .8) < .3) up = .7;
-    if (finger.on) {
+    for (const finger of fingers) {
       const dx = f.x - finger.x, dy = f.y - finger.y;
       if (dx * dx + dy * dy < 260) { f.dart = 1; f.dir = dx * rx + dy * ry < 0 ? -1 : 1; }
     }
