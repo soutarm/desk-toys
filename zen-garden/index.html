@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Zen Garden</title>
+  <meta name="description" content="A sand garden desk toy. Rake the sand with your finger, move the rocks, or watch the garden rake itself.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="css/loader.css">
+  <script type="module" src="js/main.js" onerror="document.body.classList.add('failed')"></script>
+  <!-- everything is asked for at once, so nothing waits in a long chain -->
+  <link rel="modulepreload" href="js/auto/gardener.js">
+  <link rel="modulepreload" href="js/auto/paths.js">
+  <link rel="modulepreload" href="js/auto/patterns.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/device.js">
+  <link rel="modulepreload" href="js/input/touch.js">
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/render/renderer.js">
+  <link rel="modulepreload" href="js/render/sands.js">
+  <link rel="modulepreload" href="js/render/tool-art.js">
+  <link rel="modulepreload" href="js/render/webgl.js">
+  <link rel="modulepreload" href="js/sim/breeze.js">
+  <link rel="modulepreload" href="js/sim/carve.js">
+  <link rel="modulepreload" href="js/sim/hand.js">
+  <link rel="modulepreload" href="js/sim/rocks.js">
+  <link rel="modulepreload" href="js/sim/sand.js">
+  <link rel="modulepreload" href="js/sim/tools.js">
+  <link rel="modulepreload" href="js/state.js">
+  <link rel="modulepreload" href="js/storage.js">
+  <link rel="modulepreload" href="js/ui/choices.js">
+  <link rel="modulepreload" href="js/ui/fullscreen.js">
+  <link rel="modulepreload" href="js/ui/hint.js">
+  <link rel="modulepreload" href="js/ui/loader.js">
+  <link rel="modulepreload" href="js/ui/menus.js">
+  <link rel="modulepreload" href="js/ui/messages.js">
+  <link rel="modulepreload" href="js/ui/settings.js">
+  <link rel="modulepreload" href="js/ui/sliders.js">
+  <link rel="modulepreload" href="js/ui/tool-picker.js">
+  <link rel="preload" href="shaders/ball.frag" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/copy.frag" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/fullscreen.vert" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/noise.glsl" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/rock.frag" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/rock.vert" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/sand.frag" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/tool.frag" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/tool.vert" as="fetch" crossorigin>
+</head>
+<body class="loading">
+  <!-- Shown until the first frame has been drawn -->
+  <a id="home" href="../" aria-label="All desk toys" title="All desk toys"><i></i></a>
+  <div id="loader">
+    <div id="patch"><i></i></div>
+    <p class="busy-text" role="status">Raking the sand</p>
+    <p class="late">Still loading. Slow connections can take a little longer.</p>
+    <p class="failed-text">Some of the garden did not load. Check your connection, then reload the page.</p>
+    <noscript><p>The garden needs JavaScript, which is switched off.</p></noscript>
+  </div>
+
+  <!-- The rest of the styles come after the loader, so that it does not wait for them -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/icons.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/menus.css">
+  <link rel="stylesheet" href="css/messages.css">
+
+  <canvas id="garden" role="img" aria-label="A garden of raked sand with a few rocks, seen from above"></canvas>
+
+  <!-- First visit: shows that the sand can be touched -->
+  <div id="hint" hidden>
+    <img id="hint-hand" src="images/icons/hand.svg" alt="">
+    <p id="hint-text" role="status"></p>
+  </div>
+
+  <div id="controls">
+    <div id="corner-buttons">
+      <button id="fullscreen" aria-label="Enter full screen" title="Full screen" hidden><span class="icon icon-expand"></span></button>
+    </div>
+
+    <p id="message" role="status" hidden></p>
+
+    <section id="tools" class="sheet" aria-label="Tools" hidden>
+      <header>Tools<button class="close" aria-label="Close"><span class="icon icon-close"></span></button></header>
+      <div id="tool-tiles" class="tiles" role="radiogroup" aria-label="Tool"></div>
+      <div class="actions">
+        <button id="smooth">Smooth the sand</button>
+      </div>
+    </section>
+
+    <section id="settings" class="sheet" aria-label="Settings" hidden>
+      <header>Settings<button class="close" aria-label="Close"><span class="icon icon-close"></span></button></header>
+      <div id="main-toggles">
+        <button id="auto" aria-pressed="false"><span class="icon icon-auto"></span>Auto</button>
+      </div>
+      <label for="speed">Auto speed<input id="speed" type="range" min="25" max="300" step="25" value="100"><output for="speed"></output></label>
+      <label for="rocks">Rocks<input id="rocks" type="range" min="0" max="7" value="3"><output for="rocks"></output></label>
+      <label for="light">Light from<input id="light" type="range" min="0" max="345" step="15" value="315"><output for="light"><i id="light-dial"></i></output></label>
+      <h3>Sand<span id="sand-name"></span></h3>
+      <div id="sands" class="swatches" role="radiogroup" aria-label="Sand"></div>
+      <div class="actions">
+        <button id="reset">Reset</button>
+      </div>
+    </section>
+
+    <div id="menu-buttons">
+      <button id="tools-button" aria-label="Tools" title="Tools" aria-expanded="false" aria-controls="tools"><span class="icon icon-rake"></span></button>
+      <button id="settings-button" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings"><span class="icon icon-cog"></span></button>
+    </div>
+  </div>
+</body>
+</html>
