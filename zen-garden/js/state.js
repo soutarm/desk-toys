@@ -11,6 +11,7 @@ export const settings = {
 
 export const state = {
   auto: true,                     // the garden rakes itself when nobody is touching it
+  drawn: false,                   // someone has drawn in this sand by hand, so it is not to be raked afresh without asking
   busy: false,                    // a finger is on the sand or a rock
   quiet: 0,                       // seconds until auto carries on
   scale: 4                        // CSS pixels to a unit

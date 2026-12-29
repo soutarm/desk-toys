@@ -37,7 +37,7 @@ The finished sand is kept as a picture, and only the part round the tool is draw
 
 ## Turning the phone
 
-The sand turns with the phone, as it would in a tray. Where the new shape shows more than before, the edge is a mirror of the sand beside it. The part of a pattern still to be drawn is dropped, apart from rings round the rocks.
+The sand turns with the phone, as it would in a tray. On a phone the garden is always the size of the whole screen, with the browser's bars covering part of it, so going full screen only shows more of it. In a window that is made bigger, the new part is smooth, and auto begins a new pattern.
 
 ## Loading
 

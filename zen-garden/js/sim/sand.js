@@ -48,19 +48,19 @@ export function layFresh(w, h, k) {
 }
 
 // The garden has a new shape. The sand keeps its place about the middle, turned with the phone, and what was
-// off the edge is a mirror of what is beside it. Returns where a point has gone to.
+// beyond the old edge is smooth. Returns where a point has gone to.
 // quarter: turns the picture makes on the screen, clockwise.
 export function reshape(w, h, k, quarter) {
   const old = height, on = nx, om = ny, ow = W, oh = H, ok = K, c = [1, 0, -1, 0][quarter], s = [0, 1, 0, -1][quarter];
   allocate(w, h, k);
-  const fold = (i, n) => { i %= 2 * n; if (i < 0) i += 2 * n; return i < n ? i : 2 * n - 1 - i; };
+  const sandAt = (x, y, i) => x < 0 || y < 0 || x >= on || y >= om ? bed[i] : old[x + y * on];
   // where cells meet the old ones exactly they are copied as they are, so turning the phone back and forth never blurs the sand
   const exact = ok === K, [mx, my] = [(nx - 1) / 2, (ny - 1) / 2];
   for (let j = 0, i = 0; j < ny; j++) for (let x = 0; x < nx; x++, i++) {
     const px = (x - mx) * ok / K, py = (j - my) * ok / K, u = px * c + py * s + (on - 1) / 2, v = -px * s + py * c + (om - 1) / 2;
-    if (exact) { height[i] = old[fold(Math.floor(u + .5), on) + fold(Math.floor(v + .5), om) * on]; continue; }
-    const iu = Math.floor(u), iv = Math.floor(v), fu = u - iu, fv = v - iv, x0 = fold(iu, on), x1 = fold(iu + 1, on), y0 = fold(iv, om) * on, y1 = fold(iv + 1, om) * on;
-    height[i] = (old[x0 + y0] * (1 - fu) + old[x1 + y0] * fu) * (1 - fv) + (old[x0 + y1] * (1 - fu) + old[x1 + y1] * fu) * fv;
+    if (exact) { height[i] = sandAt(Math.floor(u + .5), Math.floor(v + .5), i); continue; }
+    const iu = Math.floor(u), iv = Math.floor(v), fu = u - iu, fv = v - iv;
+    height[i] = (sandAt(iu, iv, i) * (1 - fu) + sandAt(iu + 1, iv, i) * fu) * (1 - fv) + (sandAt(iu, iv + 1, i) * (1 - fu) + sandAt(iu + 1, iv + 1, i) * fu) * fv;
   }
   touched(0, 0, nx - 1, ny - 1);
   return (x, y) => { x -= ow / 2; y -= oh / 2; return [x * c - y * s + W / 2, x * s + y * c + H / 2]; };

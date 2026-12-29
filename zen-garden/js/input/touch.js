@@ -46,7 +46,7 @@ function follow([x, y]) {                        // a smooth curve through the m
   const {last: [ax, ay]} = stroke, far = Math.hypot(x - ax, y - ay), {turn} = TOOLS[settings.tool];
   if (!stroke.begun) {                           // a rake waits to learn which way it is going before it goes down, with its handle towards the person
     if (far < (turn ? 1.2 : .3)) return;
-    stroke.begun = true;
+    stroke.begun = state.drawn = true;
     const a = Math.atan2(y - ay, x - ax), push = Math.sin(a) < -.5;       // going up the screen it is pushed, any other way it is pulled
     if (turn) take(ax, ay, push ? a + Math.PI : a);
     stroke.at = [ax, ay];

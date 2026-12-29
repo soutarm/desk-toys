@@ -117,3 +117,16 @@ test('the handle can be taken hold of, and the head cannot', () => {
   hold(0, 50, 100, 0); hand.seen = 1;
   assert.equal(onShaft(70, 101), 20); assert.equal(onShaft(50, 100), 0); assert.equal(onShaft(70, 112), 0); hand.seen = 0; assert.equal(onShaft(70, 101), 0);
 });
+test('a bigger window shows smooth sand at the edges, never a copy of what is there', () => {
+  fresh(); for (let y = 10; y < 210; y += 20) { hold(0, -4, y, 0); drag(104, y); } still();
+  const before = at(50, 100); sand.reshape(140, 256, 4, 0);
+  assert.ok(Math.abs(at(70, 120) - before) < .01, 'what was there stays in the middle');
+  for (const [x, y] of [[70, 5], [70, 15], [70, 250], [5, 120], [135, 120]]) assert.ok(Math.abs(at(x, y)) < .25, `${x}, ${y}: ${at(x, y)}`);
+});
+test('two rocks can lie side by side, but never overlap wherever one is dropped', () => {
+  for (let i = 0; i < 150; i++) {
+    fresh(2); const [a, b] = rocks.rocks; rocks.pickUp(a); rocks.carry(a, b.x + (i % 7) - 3, b.y + (i % 5) - 2); rocks.putDown(a);
+    const gap = Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r;
+    assert.ok(gap > 0 && gap < 6, `gap ${gap}`); assert.ok(a.x > 0 && a.x < sand.W && a.y > 0 && a.y < sand.H);
+  }
+});

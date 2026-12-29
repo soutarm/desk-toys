@@ -39,20 +39,37 @@ async function layGarden(places) {
   ready = true;
 }
 
+// A bigger window: the same rocks in new sand, raked all the way to the edges
+async function rakeAfresh(moved, w, h) {
+  ready = false; layFresh(w, h, cellsFor(w, h)); follow(moved, 0); draw();
+  await rakeAhead(LEFT, settings.tool); ready = true;
+}
+
+// On a phone the garden is always as big as the whole screen, and the browser's own bars cover part of it.
+// Going full screen then shows sand that was there all along, and the bars can come and go without disturbing it.
+function roomFor(w, h) {
+  const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height), [sw, sh] = w > h ? [long, short] : [short, long];
+  if (!isPhone || w < sw * .75 || h < sh * .6) return [w, h];            // a computer, or sharing the screen with another app
+  return [Math.max(w, sw), Math.max(h, sh)];
+}
+
 // Keeps up with the window: its size, its shape, and which way round the phone is
 function fit() {
-  const w = canvas.clientWidth, h = canvas.clientHeight, a = screenAngle();
+  const [w, h] = roomFor(innerWidth, innerHeight), a = screenAngle();
   if (!w || !h || (w === width && h === height && a === angle)) return;
   const first = !width, flipped = isPhone && a === angle && w > h !== width > height;
   const quarter = first ? 0 : flipped ? 3 : Math.round((angle - a + 360) / 90) % 4;       // the sand stays where it is in the phone
+  const grew = !quarter && (w > width || h > height) || quarter && (w > height || h > width);
   width = w; height = h; angle = a;
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
   const sharp = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
   state.scale = scaleFor(Math.min(w, h));
   if (first) return layGarden(store.getPlaces('places', 5));
-  letGoOfAll(); gardenReshaped(); hand.seen = 0;
+  letGoOfAll(); gardenReshaped(grew); hand.seen = 0;
   const nw = w / state.scale, nh = h / state.scale;
-  follow(reshape(nw, nh, cellsFor(nw, nh), quarter), quarter);
+  const moved = reshape(nw, nh, cellsFor(nw, nh), quarter);
+  if (grew && state.auto && !state.drawn) rakeAfresh(moved, nw, nh); else follow(moved, quarter);
 }
 
 function putAway(dt) {                       // nobody has the tool: lift it and let it fade
@@ -69,7 +86,8 @@ function frame(now) {
   if (state.busy) { idle = 0; play(dt); }
   else if (state.auto && (state.quiet -= dt) <= 0) garden(dt, settings.speed, settings.tool);
   else putAway(dt);
-  blow(dt); settle(); settle();
+  if (blow(dt)) state.drawn = false;
+  settle(); settle();
   draw();
   if (!shown) { shown = true; endLoading(); startHint(); }
 }

@@ -54,7 +54,11 @@ export function letGo() {
   if (path) { const left = doing === 'draw' ? path.slice(at) : path; if (left.length > 5) paths.unshift(left); }
   path = null; if (doing !== 'smooth') doing = 'next';
 }
-export const gardenReshaped = () => { letGo(); paths = []; plan = plan.filter(stroke => stroke.ring); };       // only the rings still fit
+// Only the rings still fit. grew: there is bare sand to fill, so a new pattern is begun instead.
+export function gardenReshaped(grew = false) {
+  letGo(); paths = []; plan = grew ? [] : plan.filter(stroke => stroke.ring);
+  if (grew) using = -1;
+}
 export const smoothFirst = () => { plan = []; paths = []; path = null; doing = 'smooth'; };          // whatever was drawn is being swept away
 
 export function garden(dt, pace, tool = using) {

@@ -47,10 +47,15 @@ export function keepOff(x, y, room, except) {
 }
 export const onRock = (x, y, room = 0) => rocks.find(rock => !rock.held && Math.hypot(x - rock.x, y - rock.y) < rim(rock, Math.atan2(y - rock.y, x - rock.x)) + room);
 
-function tidy(rock) {                                      // inside the garden and off the other rocks
-  const inside = () => { rock.x = clamp(rock.x, rock.r * EDGE, W - rock.r * EDGE); rock.y = clamp(rock.y, rock.r * EDGE, H - rock.r * EDGE); };
-  inside();
-  for (let i = 0; i < 6; i++) { [rock.x, rock.y] = keepOff(rock.x, rock.y, rock.r * 1.2 + 1, rock); inside(); }
+function tidy(rock) {                                      // inside the garden and off the other rocks, moved as little as it can be
+  const low = rock.r * EDGE, fitX = x => clamp(x, low, W - low), fitY = y => clamp(y, low, H - low), others = rocks.filter(other => other !== rock && !other.held);
+  const free = (x, y) => others.every(other => Math.hypot(x - other.x, y - other.y) >= (rock.r + other.r) * 1.15 + 1);
+  const x = fitX(rock.x), y = fitY(rock.y), start = Math.random() * 6.28;
+  rock.x = x; rock.y = y;
+  for (let away = 0; away < W + H; away += 1.5) for (let i = 0; i < (away ? 24 : 1); i++) {      // looks further and further out until there is room
+    const a = start + i * Math.PI / 12, nx = x + Math.cos(a) * away, ny = y + Math.sin(a) * away;
+    if (nx === fitX(nx) && ny === fitY(ny) && free(nx, ny)) { rock.x = nx; rock.y = ny; return; }
+  }
 }
 
 export function pickUp(rock) { rock.held = true; leaveDent(rock); mark(); }
