@@ -1,4 +1,4 @@
-# Desk toys
+# Desk Toys
 
 Toys to play with in a browser. `index.html` is the desk they sit on.
 
