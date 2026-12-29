@@ -1,0 +1,58 @@
+// Starts everything and runs the loop: move the block and what is on it, then draw
+import {clamp} from './config.js';
+import {settings, state} from './state.js';
+import {lookAt} from './frame.js';
+import {block, frontSide, nextSide, step} from './sim/block.js';
+import {takeEvents} from './sim/events.js';
+import {canvas, gl} from './render/webgl.js';
+import {loadAssets, initRenderer, draw} from './render/renderer.js';
+import {initTouch} from './input/touch.js';
+import {buzz} from './input/buzz.js';
+import {$, initMenus, openSheet, showSheet} from './ui/menus.js';
+import {initFullscreen} from './ui/fullscreen.js';
+import {initSettings} from './ui/settings.js';
+import {initSound} from './ui/sound.js';
+import {listen} from './sound/listen.js';
+import {startHint, endHint} from './ui/hint.js';
+import {say} from './ui/messages.js';
+import {hideLoader} from './ui/loader.js';
+
+let last = 0, drawn = '', request = 0, name = '';
+
+function fit() {
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
+  const sharp = Math.min(devicePixelRatio || 1, 2), wide = Math.round(w * sharp), high = Math.round(h * sharp);
+  if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; drawn = ''; }
+  state.view = lookAt(w, h); return true;
+}
+function frame(now) {
+  request = requestAnimationFrame(frame);
+  if (gl.isContextLost()) return;
+  const dt = clamp((now - last) / 1000, .001, .05); last = now;
+  if (!fit()) return;
+  const busy = step(dt), events = takeEvents(); if (events.length) buzz(events); listen(events);
+  const side = (block.dragging ? frontSide() : nextSide()).name;
+  if (side !== name) { if (name) endHint(); $('side').textContent = name = side; }
+  // nothing is drawn while nothing moves, which saves the battery
+  const looks = [settings.look, settings.hue].join(); if (!busy && looks === drawn) return;
+  draw(state.view); drawn = busy ? '' : looks;
+}
+
+// Nothing runs while the page is out of sight, and time does not jump when it comes back
+function watch() {
+  cancelAnimationFrame(request); request = 0;
+  if (!document.hidden) { last = performance.now(); request = requestAnimationFrame(frame); }
+}
+
+async function start() {
+  initMenus(); initFullscreen(); initSettings(); initSound();
+  initTouch(() => { if (openSheet()) showSheet(); });                  // touching the block puts any menu away
+  if (!gl) { hideLoader(); return say('This browser cannot draw the block because WebGL 2 is off.', 60000); }
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', () => { initRenderer(); drawn = ''; });
+  try { await loadAssets(); }
+  catch { hideLoader(); return say('Some of the block did not load. Check your connection, then reload the page.', 60000); }
+  initRenderer(); last = performance.now(); frame(last); hideLoader(); startHint();
+  document.addEventListener('visibilitychange', watch); watch();
+}
+start();

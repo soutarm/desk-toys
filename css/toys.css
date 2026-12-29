@@ -1,5 +1,5 @@
 /* The toys on the desk, each with a name tag */
-/* On a tall screen the third and fourth toys sit in front of the first two */
+/* On a tall screen the last two toys sit in front of the others */
 main {
   left: 0;
   right: 0;
@@ -20,7 +20,7 @@ main {
   text-decoration: none;
 }
 #toys li:nth-child(2) {
-  margin-left: calc(-6 * var(--u));
+  margin-left: calc(-4 * var(--u));
 }
 #toys img {
   display: block;
@@ -46,14 +46,21 @@ main {
   background: #fff;
   transform: rotate(3deg);
 }
-#toys li:nth-child(3) {
+#toys li:nth-child(4) {
   margin-left: calc(-5 * var(--u));
 }
 #toys li:nth-child(3) .name {
   background: #ffb3d0;
 }
-#toys li:nth-child(4) {
+#toys li:nth-child(5) {
   margin-left: calc(8 * var(--u));
+}
+#toys li:nth-child(-n + 3) .name {
+  padding-inline: calc(9 * var(--u));
+  font-size: calc(18 * var(--u)); /* three across */
+}
+#toys li:nth-child(4) .name {
+  background: #9fe0ff;
 }
 #toys a:hover img {
   transform: rotate(-2deg);

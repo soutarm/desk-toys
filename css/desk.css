@@ -97,8 +97,9 @@ header p {
 }
 
 @media (max-aspect-ratio: 1/1) {
+  #mug,
   #pencil {
-    display: none; /* no room for it in front */
+    display: none; /* the toys need the room */
   }
 }
 @media (min-aspect-ratio: 1/1) {
@@ -130,12 +131,12 @@ header p {
   }
   #mug {
     right: auto;
-    left: calc((100vw - 1000 * var(--u)) / 2 + 92 * var(--u));
+    left: calc((100vw - 1000 * var(--u)) / 2 + 66 * var(--u));
     bottom: calc(var(--desk) - 20 * var(--u));
   }
   #pencil {
     right: auto;
-    left: calc((100vw - 1000 * var(--u)) / 2 + 112 * var(--u));
+    left: calc((100vw - 1000 * var(--u)) / 2 + 34 * var(--u));
     bottom: calc(var(--desk) - 46 * var(--u));
   }
 }

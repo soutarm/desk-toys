@@ -1,0 +1,40 @@
+# Fidget Block
+
+A chunky block with something to fidget with on each side. Swipe beside whatever is on the front, or anywhere off the block, to turn it. With a mouse, use the round arrows. The arrow keys work too.
+
+| Side | What is there |
+| --- | --- |
+| Click | A rocker, a button that springs back and one that stays down |
+| Pop | Nine bubbles. Pop them all and they come back in a wave |
+| Spin | A spinner to flick or tap |
+| Turn | A dial with magnetic notches |
+| Roll | Five magnetic balls that snap together and pull apart |
+| Slide | Two sliders that cling to each stop and jump to the next |
+
+```
+index.html          the page and its menus
+css/                loader, base, icons, controls, menus, messages
+js/
+  main.js           starts everything and runs the loop
+  frame.js          where the block is seen from
+  looks.js          the colours
+  state.js  config.js  device.js  storage.js  watch.js
+  sim/              block.js turns it, and there is one file for each side
+  render/           parts.js says what is on each side, meshes.js makes the shapes, renderer.js draws them
+  sound/            the clicks and snaps
+  input/            touch, and the buzz
+  ui/               menus, settings, messages, hint
+shaders/
+images/icons/
+tests/
+```
+
+## How the magnets work
+
+Notches and stops share one line, `cling` in `sim/ease.js`: near a stop things hold on, and half way to the next they jump across. The balls are different. `sim/roll.js` pulls every pair together, harder the closer they are, so a slow drag brings neighbours along and a sharp one breaks away.
+
+## Changing a side
+
+Each file in `sim/` has the same four functions: `press` (true if something was there), `move`, `release` and `step`. Places on a side run from -1 to 1. Give it a drawing in `render/parts.js` and list it in `SIDES` in `sim/block.js`.
+
+The buzz needs a phone and browser that let a page vibrate. iPhones do not.

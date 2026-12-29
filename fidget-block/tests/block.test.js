@@ -1,0 +1,65 @@
+// The sides, and turning the block
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as B from '../js/sim/block.js';
+import * as click from '../js/sim/click.js';
+import * as pop from '../js/sim/pop.js';
+import * as spin from '../js/sim/spin.js';
+import * as turn from '../js/sim/turn.js';
+import * as roll from '../js/sim/roll.js';
+import * as slide from '../js/sim/slide.js';
+import {takeEvents} from '../js/sim/events.js';
+
+const run = (seconds, step = B.step) => { let busy; for (let t = 0; t < seconds; t += 1 / 60) busy = step(1 / 60); return busy; };
+const kinds = () => takeEvents().map(e => e.kind);
+
+test('every side can be reached, and four turns come back to the start', () => {
+  const seen = []; for (let i = 0; i < 4; i++) { B.rollOver('y', -1); run(2); seen.push(B.frontSide().name); }
+  assert.deepEqual(seen, ['Roll', 'Spin', 'Slide', 'Click']);
+  B.rollOver('x', 1); run(2); assert.equal(B.frontSide().name, 'Pop'); B.rollOver('x', -1); B.rollOver('x', -1); run(2); assert.equal(B.frontSide().name, 'Turn'); B.rollOver('x', 1); run(2); assert.equal(B.frontSide().name, 'Click');
+});
+test('hurried turns in mixed directions still land square', () => {
+  for (const [way, n] of [['y', 1], ['x', 1], ['x', 1], ['y', -1], ['x', -1], ['y', 1], ['y', 1]]) { B.rollOver(way, n); run(.05); }
+  run(3); for (const v of B.facing()) assert.ok(Math.abs(v - Math.round(v)) < 1e-6); assert.equal(B.frontSide(), B.nextSide());
+});
+test('a small drag springs back and a flick carries over', () => {
+  const was = B.frontSide(); B.grab('y'); B.drag(.4); B.drop(0); run(2); assert.equal(B.frontSide(), was);
+  B.grab('y'); B.drag(.4); B.drop(5); run(2); assert.notEqual(B.frontSide(), was);
+});
+test('the block goes still when left alone', () => { assert.equal(run(90), false); });
+test('the rocker flips, one button springs back and the other stays', () => {
+  takeEvents(); assert.ok(click.press(-.4, .2)); click.release(); run(1, click.step); assert.equal(click.rocker.at, 1);
+  assert.ok(click.press(.42, .4)); run(.3, click.step); assert.ok(click.buttons[0].at > .9); click.release(); run(1, click.step); assert.equal(click.buttons[0].at, 0);
+  click.press(.42, -.4); click.release(); run(1, click.step); assert.ok(click.buttons[1].at > .5); click.press(.42, -.4); click.release(); run(1, click.step); assert.equal(click.buttons[1].at, 0);
+  assert.equal(click.press(0, .9), false); click.release();
+});
+test('one slide pops a row, and popping them all brings them back', () => {
+  takeEvents(); pop.press(-.56, .56); for (let x = -.56; x <= .56; x += .04) pop.move(x, .56); pop.release();
+  assert.equal(pop.bubbles.filter(b => b.popped).length, 3);
+  for (const y of [0, -.56]) { pop.press(-.56, y); for (let x = -.56; x <= .56; x += .04) pop.move(x, y); pop.release(); }
+  assert.equal(kinds().filter(k => k === 'pop').length, 9); run(2, pop.step); assert.ok(pop.bubbles.every(b => !b.popped));
+});
+test('a flicked spinner keeps going for a while, then stops', () => {
+  spin.press(.6, 0); for (let a = 0; a < 2; a += .4) { spin.move(.6 * Math.cos(a), .6 * Math.sin(a)); spin.step(1 / 60); } spin.release();
+  assert.ok(spin.spinner.speed > 10); run(5, spin.step); assert.ok(spin.spinner.speed > 4); assert.equal(run(60, spin.step), false);
+});
+test('the dial clicks past each notch and rests in one', () => {
+  takeEvents(); turn.press(.5, 0); for (let a = 0; a <= turn.NOTCH * 3.3; a += .02) { turn.move(.5 * Math.cos(a), .5 * Math.sin(a)); turn.step(1 / 60); } turn.release(); run(1, turn.step);
+  assert.equal(kinds().length, 3); assert.ok(Math.abs(turn.dial.at - 3 * turn.NOTCH) < 1e-6);
+});
+test('a slider clings to a stop, then jumps to the next', () => {
+  takeEvents(); slide.press(-slide.GAP, .36); slide.move(-slide.GAP + slide.GAP * .3); run(.5, slide.step); assert.ok(slide.sliders[0].at + slide.GAP < slide.GAP * .2, 'clings');
+  slide.move(-slide.GAP + slide.GAP * .7); run(.5, slide.step); assert.ok(slide.sliders[0].at + slide.GAP > slide.GAP * .8, 'jumps'); slide.release(); run(1, slide.step);
+  assert.deepEqual(kinds(), ['snap']); assert.ok(Math.abs(slide.sliders[0].at) < 1e-6);
+});
+const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) - 2 * roll.RADIUS;
+test('magnetic balls snap together, stay in the tray and settle', () => {
+  const [a, b] = roll.balls; roll.press(0, 0); roll.release(); roll.balls.forEach((ball, i) => Object.assign(ball, {x: i < 2 ? i * .5 - .25 : -.7 + i * .36, y: i < 2 ? .4 : -.4, vx: 0, vy: 0})); takeEvents();
+  run(3, roll.step); assert.ok(gap(a, b) < .01, 'gap ' + gap(a, b)); assert.ok(kinds().includes('steel')); assert.equal(run(6, roll.step), false);
+  for (const ball of roll.balls) assert.ok(Math.hypot(ball.x, ball.y) <= roll.TRAY - roll.RADIUS + 1e-6);
+});
+test('a slow drag brings neighbours along, and a sharp one breaks away', () => {
+  const set = () => { roll.balls.forEach((ball, i) => Object.assign(ball, i < 2 ? {x: -.4 + i * .35, y: 0, vx: 0, vy: 0} : {x: .1 + (i - 3) * .36, y: -.6, vx: 0, vy: 0})); };
+  const [a, b] = roll.balls; set(); roll.press(b.x, 0); for (let i = 0; i < 120; i++) { roll.move(-.05 + i * .003, 0); roll.step(1 / 60); } assert.ok(gap(a, b) < .02, 'follows ' + gap(a, b)); roll.release();
+  set(); roll.press(b.x, 0); roll.move(.6, .1); let most = 0; for (let i = 0; i < 12; i++) { roll.step(1 / 60); most = Math.max(most, gap(a, b)); } roll.release(); assert.ok(most > .08, 'breaks ' + most);
+});

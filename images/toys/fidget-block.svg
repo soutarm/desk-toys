@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="122" viewBox="0 0 110 122"><style>@keyframes spin{to{transform:rotate(360deg)}}.spin{transform-origin:47px 74px;animation:spin 6s cubic-bezier(.1,.6,.3,1) infinite}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<ellipse cx="56" cy="115" rx="52" ry="7" fill="#d98a2c"/>
+<path d="M8 36L26 6q2-3 6-3h62q6 0 8 5l4 14v66q0 4-3 7L88 112z" fill="#17325c"/>
+<path d="M10 36L27 8q2-3 6-3h58q5 0 7 4L86 36z" fill="#4a6ba3"/><ellipse cx="34" cy="14" rx="9" ry="5" fill="#ffc93b"/><ellipse cx="58" cy="14" rx="9" ry="5" fill="#f2467c"/><ellipse cx="28" cy="25" rx="9" ry="5" fill="#f2467c"/><ellipse cx="54" cy="25" rx="9" ry="5" fill="#ffc93b"/><ellipse cx="82" cy="14" rx="9" ry="5" fill="#ffc93b"/><ellipse cx="80" cy="25" rx="9" ry="5" fill="#f2467c"/>
+<rect x="5" y="32" width="84" height="84" rx="14" fill="#2f5597"/>
+<circle cx="97" cy="52" r="5" fill="#ffc93b"/><circle cx="96" cy="78" r="5" fill="#f2467c"/>
+<g class="spin"><path d="M47 74V52M47 74l19 11M47 74l-19 11" stroke="#ffc93b" stroke-width="12"/><g fill="#ffc93b"><circle cx="47" cy="50" r="12"/><circle cx="68" cy="86" r="12"/><circle cx="26" cy="86" r="12"/></g><g fill="#f2467c"><circle cx="47" cy="50" r="5"/><circle cx="68" cy="86" r="5"/><circle cx="26" cy="86" r="5"/></g></g><circle cx="47" cy="74" r="9" fill="#fff"/>
+<path d="M14 58V46q0-6 6-6h10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+</svg>
