@@ -70,7 +70,7 @@ function frame(now) {
 // Nothing runs while the page is out of sight, and time does not jump when it comes back
 function watch() {
   cancelAnimationFrame(request); request = 0;
-  if (document.hidden) leave(); else { comeBack(); last = performance.now(); request = requestAnimationFrame(frame); }
+  if (!document.hidden) { last = performance.now(); request = requestAnimationFrame(frame); }
 }
 
 async function start() {
@@ -78,6 +78,7 @@ async function start() {
   initTouch(() => { endHint(); if (openSheet()) showSheet(); });        // touching the cradle puts any menu away
   if (!gl) { hideLoader(); return say('This browser cannot draw the cradle because WebGL 2 is off.', 60000); }
   initMotion(); addEventListener('pagehide', leave); addEventListener('pageshow', comeBack);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else comeBack(); });       // from the start, as the first level can take a while
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', async () => { cancelAnimationFrame(request); initRenderer(); await firstLevel(); level = -1; watch(); });
   try { await loadAssets(); }

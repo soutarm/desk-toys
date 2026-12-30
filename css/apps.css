@@ -104,6 +104,9 @@
     height: max(34 * var(--u), 32px);
     font-size: max(1em, 14px);
   }
+  #apps button::after {
+    inset: -4px 0 0; /* the names of the toys are close */
+  }
   #apps img {
     width: max(22 * var(--u), 16px);
   }

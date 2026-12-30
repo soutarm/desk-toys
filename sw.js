@@ -6,7 +6,7 @@ const VERSIONS = {
   "blue-ocean": "71cc6402",
   "fidget-block": "8c5fa413",
   "lava-lamp": "8557aab9",
-  "newtons-cradle": "fb5943da",
+  "newtons-cradle": "4cec2bb1",
   "zen-garden": "6563933f"
 };
 const FILES = {
@@ -99,8 +99,8 @@ const FILES = {
   "blue-ocean/shaders/toy.frag": "796aebbb",
   "blue-ocean/shaders/toy.vert": "0c5e91a2",
   "blue-ocean/shaders/water.frag": "607cdea3",
-  "css/apps.css": "f992b742",
-  "css/desk.css": "799d72ca",
+  "css/apps.css": "523e6961",
+  "css/desk.css": "e16aa873",
   "css/fonts.css": "36ac5a7e",
   "css/picked.css": "a5c3b082",
   "css/toys.css": "a8137642",
@@ -187,7 +187,7 @@ const FILES = {
   "images/toys/lava-lamp.svg": "828b6778",
   "images/toys/newtons-cradle.svg": "ed382a03",
   "images/toys/zen-garden.svg": "381e4a9e",
-  "index.html": "9d1af462",
+  "index.html": "a8db8052",
   "js/apps.js": "0c2e5be6",
   "js/picked.js": "d8241024",
   "lava-lamp/css/base.css": "b13a041a",
@@ -260,7 +260,7 @@ const FILES = {
   "newtons-cradle/images/icons/shrink.svg": "f5ce83f2",
   "newtons-cradle/images/icons/sound.svg": "b74088a3",
   "newtons-cradle/images/icons/tilt.svg": "f28e1de3",
-  "newtons-cradle/index.html": "e8c49b85",
+  "newtons-cradle/index.html": "603f4221",
   "newtons-cradle/js/config.js": "eb596719",
   "newtons-cradle/js/device.js": "36f5e9c0",
   "newtons-cradle/js/finishes.js": "7263f540",
@@ -269,7 +269,7 @@ const FILES = {
   "newtons-cradle/js/input/motion.js": "11f37531",
   "newtons-cradle/js/input/touch.js": "c1508298",
   "newtons-cradle/js/level.js": "f02f4d65",
-  "newtons-cradle/js/main.js": "3e1a2639",
+  "newtons-cradle/js/main.js": "186cddf3",
   "newtons-cradle/js/render/quality.js": "092923ea",
   "newtons-cradle/js/render/renderer.js": "172265ca",
   "newtons-cradle/js/render/webgl.js": "209a3092",
@@ -385,7 +385,10 @@ self.addEventListener('install', e => e.waitUntil((async () => {
 })()));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const cache = await caches.open(NAME), next = await caches.open(NEXT);
-  for (const {url} of await next.keys()) await cache.put(url, await next.match(url));
+  for (const {url} of await next.keys()) {        // some may be left from an update that was given up on
+    const print = FILES[url.slice(PAGES.href.length)], fresh = await next.match(url);
+    if (label(fresh) === print || label(await cache.match(url)) !== print) await cache.put(url, fresh);
+  }
   await caches.delete(NEXT);
   for (const {url} of await cache.keys()) if (!paths.has(url)) await cache.delete(url);
   await self.clients.claim();
@@ -397,7 +400,7 @@ async function mend() {
   for (const path in FILES) try {
     if (label(await kept(address(path))) === FILES[path]) continue;
     const {right, copy} = await collect(path); if (right) await (await caches.open(NAME)).put(address(path), copy);
-  } catch (e) { mended = false; return; }        // no connection after all
+  } catch (e) { if (e instanceof TypeError) { mended = false; return; } }       // no connection after all. Anything else is only about this file.
 }
 
 self.addEventListener('fetch', e => {
@@ -422,5 +425,7 @@ async function page(request, path, e) {
 async function file(request, url, path) {
   const saved = await kept(path), name = path.slice(PAGES.href.length), print = FILES[name], wanted = ['', '?v=' + print, '?v=' + VERSIONS[name.split('/')[0]]];
   if (label(saved) === print && wanted.includes(url.search)) return saved;       // exactly the one that was asked for
-  try { return await fetch(request); } catch (e) { if (saved && wanted.includes(url.search)) return saved; throw e; }       // never an old file for a new page
+  try { return await fetch(request); } catch (e) {                                    // never an old file for a new page, except watch.js, which then opens the saved page instead
+    if (saved && (wanted.includes(url.search) || name.endsWith('/js/watch.js'))) return saved; throw e;
+  }
 }

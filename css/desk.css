@@ -105,8 +105,8 @@ header p {
 @media (min-aspect-ratio: 1/1) {
   :root {
     --u: min(100vw / 1000, 100svh / 420);
-    --desk: calc(100 * var(--u) + env(safe-area-inset-bottom));
-    --front: calc(38 * var(--u) + env(safe-area-inset-bottom));
+    --front: calc(max(38 * var(--u), 36px) + env(safe-area-inset-bottom)); /* room for the drawers on a small phone */
+    --desk: calc(var(--front) + 62 * var(--u));
   }
   header {
     left: calc(44 * var(--u) + env(safe-area-inset-left));
