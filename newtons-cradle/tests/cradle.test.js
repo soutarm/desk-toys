@@ -1,7 +1,7 @@
 // The physics: what goes in on one side comes out on the other
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {balls, setCount, hold, letGo, step, movement, takeKnocks, isStill, habits} from '../js/sim/cradle.js';
+import {balls, setCount, hold, held, letGo, lift, step, movement, takeKnocks, isStill, habits} from '../js/sim/cradle.js';
 
 const DT = 1 / 60, run = (seconds, keep = false, lean = 0, look = () => { }) => { for (let t = 0; t < seconds; t += DT) { step(DT, lean, 1, keep); look(); } };
 // Pulls some balls out on the left, or the right if the number is negative, and lets them go
@@ -27,3 +27,7 @@ for (const many of [1, 2]) test(`auto keeps ${many} swinging cleanly for ten min
 test('auto starts a still cradle by itself', () => { setCount(5); run(6, true); assert.ok(movement() > .5 * (1 - Math.cos(habits.swing))); });
 test('it ticks twice for each swing there and back', () => { swing(5, 1); let ticks = 0; run(6, true, 0, () => { ticks += takeKnocks().filter(k => k.hard > .3).length; }); assert.ok(ticks >= 7 && ticks <= 9, 'ticks ' + ticks); });
 test('tilting makes them all hang over together', () => { setCount(5); run(200, false, .3); for (const {angle} of balls) assert.ok(Math.abs(angle - .3) < .02, 'angle ' + angle); });
+test('taking a ball while the unseen hand is lifting another leaves none hanging', () => {
+  setCount(5); lift(); run(.8, true); assert.ok(balls[0].pull < 0); hold(4, .4); run(.3, true); letGo(4);
+  assert.ok(!held()); run(.6, true); assert.ok(balls[0].angle > -.05, 'still up at ' + balls[0].angle);
+});

@@ -31,7 +31,7 @@ export function movement(lean = 0) {                  // height and speed togeth
 export const isStill = lean => !hand && balls.every(ball => ball.pull === null) && movement(lean) < 1e-7;
 
 // Holding a ball, and letting it go. The balls beyond it are pushed along.
-export function hold(i, angle) { hand = null; balls[i].pull = clamp(angle, -FURTHEST, FURTHEST); }
+export function hold(i, angle) { if (hand) { balls[lifted()].pull = null; hand = null; } balls[i].pull = clamp(angle, -FURTHEST, FURTHEST); }
 export function letGo(i) { if (balls[i]) balls[i].pull = null; aim = 0; still = 0; }
 export const held = () => balls.some(ball => ball.pull !== null);
 
@@ -41,10 +41,11 @@ export function lift(ready) {
   hand = {left, many, time: 0};
   if (ready) { hand.time = 1.6; for (let k = 0; k < many; k++) balls[left ? k : balls.length - 1 - k].angle = habits.swing * (left ? -1 : 1); }
 }
+const lifted = () => hand.left ? hand.many - 1 : balls.length - hand.many;       // the ball the unseen hand has hold of
 function moveHand(dt) {
   hand.time += dt;
   const t = clamp(hand.time / 1.6, 0, 1), out = habits.swing * t * t * (3 - 2 * t) * (hand.left ? -1 : 1);
-  const i = hand.left ? hand.many - 1 : balls.length - hand.many;
+  const i = lifted();
   if (hand.time > 2.1) { hand = null; letGo(i); } else balls[i].pull = out;
 }
 

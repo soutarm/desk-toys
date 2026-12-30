@@ -12,7 +12,7 @@ export const hintShowing = () => showing;
 
 function suggestTilt() {
   if (openSheet()) return void setTimeout(suggestTilt, 3000);
-  if (isPhone && !state.tilting) say('Move the water by tilting your phone.', 9000, ['Turn on tilt', toggleTilt]);
+  if (isPhone && !state.tilting && store.get('tilt', 1)) say('Move the water by tilting your phone.', 9000, ['Turn on tilt', toggleTilt]);
 }
 export function endHint() {
   if (!showing) return;

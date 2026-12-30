@@ -23,7 +23,7 @@ const STEP = 1 / 60, MOST_STEPS = 3, BUDGET = 10;        // milliseconds a frame
 const WARM_UP = 60;                         // steps
 const SETTLES = 5;                          // seconds the wax keeps moving after a touch while it is paused
 let width = 0, height = 0, angle = 0, size = 0, lamp = -1;
-let last = 0, owed = 0, nudge = 0, running = 1, awake = 0, request = 0;
+let last = 0, owed = 0, nudge = 0, running = 1, awake = 0, request = 0, drawn = '', same = 0;
 
 // Keeps up with the window, and with the lamp and blob size chosen. The lamp always stands upright on the screen.
 function fit() {
@@ -67,12 +67,16 @@ function frame(now) {
     for (const finger of fingers) if (finger.on) { wax.touch(STEP, finger.x, finger.y, finger.sx, finger.sy); finger.sx *= .8; finger.sy *= .8; }
     wax.step(STEP * running, gravity.x, gravity.y, settings.heat);
   }
-  listen(); draw(now / 1000);
+  listen();
+  // a paused lamp is not drawn again once everything has come to rest, which saves the battery
+  const looks = [canvas.width, canvas.height, wax.count, JSON.stringify(settings)].join(); same = looks === drawn ? same + dt : 0; drawn = looks;
+  if (running < .01 && same > 1 && fingers.every(({glow}) => glow < .01)) return;
+  draw(now / 1000);
 }
 
 // Nothing runs while the page is out of sight, and time does not jump when it comes back
 function watch() {
-  cancelAnimationFrame(request); request = 0;
+  cancelAnimationFrame(request); request = 0; drawn = '';
   if (!document.hidden) { last = performance.now(); request = requestAnimationFrame(frame); }
 }
 
@@ -83,7 +87,7 @@ async function start() {
   if (!gl) { hideLoader(); return say('This browser cannot draw the lamp because WebGL 2 is off.', 60000); }
   initMotion();
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
-  canvas.addEventListener('webglcontextrestored', initRenderer);
+  canvas.addEventListener('webglcontextrestored', () => { initRenderer(); drawn = ''; });
   try { await loadAssets(); }
   catch { hideLoader(); return say('Some of the lamp did not load. Check your connection, then reload the page.', 60000); }
   initRenderer(); last = performance.now(); frame(last); hideLoader(); startHint();

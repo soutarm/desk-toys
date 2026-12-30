@@ -40,7 +40,7 @@ export function deskStamped() {                 // the desk itself: a version fo
 // Everything a browser needs, without tests, notes and tools. The Android app carries the same files.
 export function siteFiles() {
   const base = fileURLToPath(root), inside = folder => readdirSync(new URL(folder + '/', root), {recursive: true, withFileTypes: true}).filter(f => f.isFile()).map(f => relative(base, join(f.parentPath, f.name)).replaceAll('\\', '/'));
-  return ['index.html', 'manifest.webmanifest', ...['css', 'fonts', 'images', 'js', ...toys()].flatMap(inside)].filter(path => !/\/tests\/|\.md$|\/\./.test(path)).sort();
+  return ['index.html', 'manifest.webmanifest', ...['css', 'fonts', 'images', 'js', ...toys()].flatMap(inside)].filter(path => !/\/(tests|tools)\/|\.md$|\/\./.test(path)).sort();
 }
 export function workerStamped(pages) {          // pages: what stamping has made of the pages, which may not be saved yet
   const print = path => short(pages[path] ?? readFileSync(new URL(path, root)));

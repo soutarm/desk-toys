@@ -2,7 +2,7 @@
 import {clamp} from '../config.js';
 import {isApple, isPhone, isEmbedded, canRock} from '../device.js';
 import {state} from '../state.js';
-import {session} from '../storage.js';
+import {session, store} from '../storage.js';
 import {restartRocking} from '../sim/rocking.js';
 import {say} from '../ui/messages.js';
 import {allowed, permissionsReady, mustAsk, askHost, notInApp} from './permissions.js';
@@ -45,7 +45,8 @@ function working() {
   say('Sensors are on. Tilt, turn or shake.', 3000);
   stayAwake();
 }
-async function stayAwake() { try { await navigator.wakeLock.request('screen'); } catch { } }
+let awake = null;                                    // keeps the screen on while tilt is on
+async function stayAwake() { try { const lock = await navigator.wakeLock.request('screen'); if (awake || !state.tilting) lock.release(); else { awake = lock; lock.onrelease = () => { awake = null; }; } } catch { } }
 
 function listen() {
   if (listening) return; listening = true;
@@ -65,10 +66,10 @@ function listen() {
 // The Tilt button
 export async function toggleTilt() {
   if (state.tilting) {
-    muted = true; state.tilting = false; state.rocking = canRock; restartRocking(); changed();
-    return say('Tilt is off.', 2000);
+    muted = true; state.tilting = false; state.rocking = canRock; restartRocking(); store.set('tilt', 0); changed();
+    awake?.release(); return say('Tilt is off.', 2000);
   }
-  muted = false;
+  muted = false; store.set('tilt', 1);
   const Motion = window.DeviceMotionEvent, Orientation = window.DeviceOrientationEvent;
   if (allowed.motion === 'unavailable') return say(notInApp('motion sensors'));
   if (!Motion) { readings.asked = 'no motion support'; return say('This browser has no motion sensors. Drag to stir the liquid.'); }
@@ -98,12 +99,12 @@ export async function toggleTilt() {
   }, 2400);
 }
 
-// Browsers that do not need asking start straight away
+// Browsers that do not need asking start straight away, unless tilt was turned off last time
 export async function initMotion() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state.tilting) stayAwake(); });
-  await permissionsReady;
+  await permissionsReady; if (!state.tilting) muted = !store.get('tilt', 1);
   const Motion = window.DeviceMotionEvent;
-  if (Motion && (allowed.motion ? allowed.motion === 'granted' : !isEmbedded)) listen();
+  if (Motion && !muted && (allowed.motion ? allowed.motion === 'granted' : !isEmbedded)) listen();
   if (Motion && Motion.requestPermission && !state.tilting && session.get('tilt') && allowed.motion === 'granted') say('One more step.', 20000, ['Turn on tilt', toggleTilt]);
   session.set('tilt', false);
 }

@@ -3,11 +3,11 @@
 // The list is written by tools/stamp.js. It changes when any file does, which tells the browser to fetch what is new.
 // files
 const VERSIONS = {
-  "blue-ocean": "d0560930",
-  "fidget-block": "efa6ad9f",
-  "lava-lamp": "4c6addce",
-  "newtons-cradle": "a169da32",
-  "zen-garden": "682f426a"
+  "blue-ocean": "71cc6402",
+  "fidget-block": "8c5fa413",
+  "lava-lamp": "8557aab9",
+  "newtons-cradle": "fb5943da",
+  "zen-garden": "6563933f"
 };
 const FILES = {
   "blue-ocean/css/base.css": "3455e26c",
@@ -51,11 +51,11 @@ const FILES = {
   "blue-ocean/images/planes/propeller.png": "a52c8ae3",
   "blue-ocean/images/planes/red-plane.png": "81cd802c",
   "blue-ocean/images/planes/seaplane.png": "44e4aa58",
-  "blue-ocean/index.html": "2e81df69",
+  "blue-ocean/index.html": "4ff0a077",
   "blue-ocean/js/config.js": "cc0e2622",
   "blue-ocean/js/device.js": "2912d380",
   "blue-ocean/js/input/camera.js": "e01867c6",
-  "blue-ocean/js/input/motion.js": "fd31b241",
+  "blue-ocean/js/input/motion.js": "69674386",
   "blue-ocean/js/input/permissions.js": "e897636b",
   "blue-ocean/js/input/touch.js": "4e80cec9",
   "blue-ocean/js/main.js": "c44e3b84",
@@ -79,15 +79,15 @@ const FILES = {
   "blue-ocean/js/toys/fish.js": "89d62881",
   "blue-ocean/js/toys/plane.js": "9cc57b3e",
   "blue-ocean/js/ui/fullscreen.js": "befa92f6",
-  "blue-ocean/js/ui/hint.js": "cd9af452",
+  "blue-ocean/js/ui/hint.js": "017b9dde",
   "blue-ocean/js/ui/loader.js": "42397fd7",
-  "blue-ocean/js/ui/menus.js": "5d3c2451",
+  "blue-ocean/js/ui/menus.js": "2b372c64",
   "blue-ocean/js/ui/messages.js": "66aab32c",
   "blue-ocean/js/ui/sensor-details.js": "50a5e574",
   "blue-ocean/js/ui/settings.js": "5632961a",
   "blue-ocean/js/ui/sliders.js": "8f3da11f",
   "blue-ocean/js/ui/sound.js": "3ec7c646",
-  "blue-ocean/js/ui/toy-picker.js": "840f7a64",
+  "blue-ocean/js/ui/toy-picker.js": "49e4f373",
   "blue-ocean/js/watch.js": "7fcfa991",
   "blue-ocean/shaders/blur.frag": "41a197b6",
   "blue-ocean/shaders/bubble.frag": "571be25b",
@@ -99,14 +99,7 @@ const FILES = {
   "blue-ocean/shaders/toy.frag": "796aebbb",
   "blue-ocean/shaders/toy.vert": "0c5e91a2",
   "blue-ocean/shaders/water.frag": "607cdea3",
-  "blue-ocean/tools/draw-toys/boats.js": "cc6694b1",
-  "blue-ocean/tools/draw-toys/draw.css": "371e89e7",
-  "blue-ocean/tools/draw-toys/draw.js": "c296f79f",
-  "blue-ocean/tools/draw-toys/fish.js": "ab80f96b",
-  "blue-ocean/tools/draw-toys/index.html": "0dd0b816",
-  "blue-ocean/tools/draw-toys/planes.js": "0ecac8eb",
-  "blue-ocean/tools/draw-toys/plastic.js": "5399d28e",
-  "css/apps.css": "d1067eaa",
+  "css/apps.css": "f992b742",
   "css/desk.css": "799d72ca",
   "css/fonts.css": "36ac5a7e",
   "css/picked.css": "a5c3b082",
@@ -127,7 +120,7 @@ const FILES = {
   "fidget-block/images/icons/shrink.svg": "f5ce83f2",
   "fidget-block/images/icons/sound.svg": "b74088a3",
   "fidget-block/images/icons/tilt.svg": "f28e1de3",
-  "fidget-block/index.html": "b464fc6d",
+  "fidget-block/index.html": "bd1e6a5f",
   "fidget-block/js/config.js": "eb596719",
   "fidget-block/js/device.js": "0670d5e1",
   "fidget-block/js/frame.js": "81e8a2fb",
@@ -135,7 +128,7 @@ const FILES = {
   "fidget-block/js/input/feel.js": "562e1dea",
   "fidget-block/js/input/light.js": "d6dc1d7b",
   "fidget-block/js/input/motion.js": "da9af575",
-  "fidget-block/js/input/touch.js": "39fecc2c",
+  "fidget-block/js/input/touch.js": "5e063c0d",
   "fidget-block/js/looks.js": "6294b23a",
   "fidget-block/js/main.js": "856305d1",
   "fidget-block/js/render/meshes.js": "810a144d",
@@ -162,7 +155,7 @@ const FILES = {
   "fidget-block/js/ui/hint.js": "eb8da6bc",
   "fidget-block/js/ui/loader.js": "42397fd7",
   "fidget-block/js/ui/look-picker.js": "bc45f690",
-  "fidget-block/js/ui/menus.js": "06d11527",
+  "fidget-block/js/ui/menus.js": "db4fdf4d",
   "fidget-block/js/ui/messages.js": "1c5990a7",
   "fidget-block/js/ui/settings.js": "687ba8c6",
   "fidget-block/js/ui/sliders.js": "8f3da11f",
@@ -194,7 +187,7 @@ const FILES = {
   "images/toys/lava-lamp.svg": "828b6778",
   "images/toys/newtons-cradle.svg": "ed382a03",
   "images/toys/zen-garden.svg": "381e4a9e",
-  "index.html": "c73a0247",
+  "index.html": "9d1af462",
   "js/apps.js": "0c2e5be6",
   "js/picked.js": "d8241024",
   "lava-lamp/css/base.css": "b13a041a",
@@ -212,15 +205,15 @@ const FILES = {
   "lava-lamp/images/icons/shrink.svg": "f5ce83f2",
   "lava-lamp/images/icons/sound.svg": "b74088a3",
   "lava-lamp/images/icons/tilt.svg": "f28e1de3",
-  "lava-lamp/index.html": "23a4130b",
+  "lava-lamp/index.html": "a24851f0",
   "lava-lamp/js/config.js": "6599c7e5",
   "lava-lamp/js/device.js": "6dbfa71f",
-  "lava-lamp/js/input/motion.js": "389fe89f",
+  "lava-lamp/js/input/motion.js": "63085992",
   "lava-lamp/js/input/shake.js": "fe8858f5",
   "lava-lamp/js/input/touch.js": "1ed3d4d4",
   "lava-lamp/js/lamps.js": "c8ae1555",
   "lava-lamp/js/layout.js": "82499dc5",
-  "lava-lamp/js/main.js": "afb1e1d2",
+  "lava-lamp/js/main.js": "8598e50b",
   "lava-lamp/js/render/colours.js": "feed2499",
   "lava-lamp/js/render/metal.js": "ed6727a1",
   "lava-lamp/js/render/renderer.js": "fbeac7b0",
@@ -236,9 +229,9 @@ const FILES = {
   "lava-lamp/js/storage.js": "0f4ba6ed",
   "lava-lamp/js/ui/fullscreen.js": "befa92f6",
   "lava-lamp/js/ui/hint.js": "a19f3a00",
-  "lava-lamp/js/ui/lamp-picker.js": "57044329",
+  "lava-lamp/js/ui/lamp-picker.js": "77f960b6",
   "lava-lamp/js/ui/loader.js": "42397fd7",
-  "lava-lamp/js/ui/menus.js": "2e37ff06",
+  "lava-lamp/js/ui/menus.js": "e6dc7f14",
   "lava-lamp/js/ui/messages.js": "9caf6be5",
   "lava-lamp/js/ui/sensor-details.js": "8f08ac6f",
   "lava-lamp/js/ui/settings.js": "c8186399",
@@ -267,21 +260,21 @@ const FILES = {
   "newtons-cradle/images/icons/shrink.svg": "f5ce83f2",
   "newtons-cradle/images/icons/sound.svg": "b74088a3",
   "newtons-cradle/images/icons/tilt.svg": "f28e1de3",
-  "newtons-cradle/index.html": "9af497b9",
+  "newtons-cradle/index.html": "e8c49b85",
   "newtons-cradle/js/config.js": "eb596719",
   "newtons-cradle/js/device.js": "36f5e9c0",
   "newtons-cradle/js/finishes.js": "7263f540",
   "newtons-cradle/js/frame.js": "5030b9ba",
   "newtons-cradle/js/input/light.js": "d6dc1d7b",
-  "newtons-cradle/js/input/motion.js": "a741aff0",
+  "newtons-cradle/js/input/motion.js": "11f37531",
   "newtons-cradle/js/input/touch.js": "c1508298",
-  "newtons-cradle/js/level.js": "c38eeb7b",
-  "newtons-cradle/js/main.js": "269a8827",
+  "newtons-cradle/js/level.js": "f02f4d65",
+  "newtons-cradle/js/main.js": "3e1a2639",
   "newtons-cradle/js/render/quality.js": "092923ea",
   "newtons-cradle/js/render/renderer.js": "172265ca",
   "newtons-cradle/js/render/webgl.js": "209a3092",
   "newtons-cradle/js/render/window.js": "a307add2",
-  "newtons-cradle/js/sim/cradle.js": "66b7a5da",
+  "newtons-cradle/js/sim/cradle.js": "d04ea682",
   "newtons-cradle/js/sound/listen.js": "7c791c69",
   "newtons-cradle/js/sound/speaker.js": "1468516b",
   "newtons-cradle/js/sound/voice.js": "ee7c1e12",
@@ -291,7 +284,7 @@ const FILES = {
   "newtons-cradle/js/ui/fullscreen.js": "befa92f6",
   "newtons-cradle/js/ui/hint.js": "bb11af6f",
   "newtons-cradle/js/ui/loader.js": "42397fd7",
-  "newtons-cradle/js/ui/menus.js": "2e37ff06",
+  "newtons-cradle/js/ui/menus.js": "e6dc7f14",
   "newtons-cradle/js/ui/messages.js": "1c5990a7",
   "newtons-cradle/js/ui/sensor-details.js": "8f08ac6f",
   "newtons-cradle/js/ui/settings.js": "5197fc83",
@@ -316,7 +309,7 @@ const FILES = {
   "zen-garden/images/icons/shrink.svg": "f5ce83f2",
   "zen-garden/images/icons/sound.svg": "b74088a3",
   "zen-garden/images/icons/tilt.svg": "f28e1de3",
-  "zen-garden/index.html": "6f8c2f8e",
+  "zen-garden/index.html": "846459e9",
   "zen-garden/js/auto/gardener.js": "16f43d59",
   "zen-garden/js/auto/paths.js": "6647110a",
   "zen-garden/js/auto/patterns.js": "d91a987a",
@@ -346,7 +339,7 @@ const FILES = {
   "zen-garden/js/ui/fullscreen.js": "befa92f6",
   "zen-garden/js/ui/hint.js": "bd226826",
   "zen-garden/js/ui/loader.js": "7e5ea379",
-  "zen-garden/js/ui/menus.js": "182a126b",
+  "zen-garden/js/ui/menus.js": "2dde4580",
   "zen-garden/js/ui/messages.js": "015619c8",
   "zen-garden/js/ui/settings.js": "648d3879",
   "zen-garden/js/ui/sliders.js": "8f3da11f",
@@ -370,14 +363,23 @@ const PAGES = new URL('./', self.location);
 const address = path => new URL(path, PAGES).href;
 const paths = new Set(Object.keys(FILES).map(address));
 
-// Each file is kept with its fingerprint, so only the ones that changed are fetched again. They wait to one side until all of them
-// are here, so a connection that drops half way never leaves a mix of old and new.
+// Each file is kept with the fingerprint of what arrived, so only the ones that changed are fetched again. They wait to one side until all of
+// them are here, so a connection that drops half way never leaves a mix of old and new.
+const printOf = async bytes => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)).slice(0, 4)].map(b => b.toString(16).padStart(2, '0')).join('');
+const label = saved => saved?.headers.get('x-print');
+async function collect(path) {                   // the version in the address gets past any copy held on the way here
+  const reply = await fetch(address(path) + '?v=' + FILES[path], {cache: 'no-cache'}); if (!reply.ok) throw Error(path);
+  const bytes = await reply.arrayBuffer(), print = await printOf(bytes), headers = new Headers(reply.headers);
+  headers.set('x-print', print); headers.delete('content-encoding'); headers.delete('content-length');
+  return {right: print === FILES[path], copy: new Response(bytes, {status: 200, headers})};
+}
 self.addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(NAME), next = await caches.open(NEXT);
   await Promise.all(Object.entries(FILES).map(async ([path, print]) => {
-    for (const place of [cache, next]) if ((await place.match(address(path)))?.headers.get('x-print') === print) return;
-    const reply = await fetch(address(path), {cache: 'no-cache'}); if (!reply.ok) throw Error(path);
-    await keep(next, address(path), reply, print);
+    for (const place of [cache, next]) { const saved = await place.match(address(path)); if (label(saved) === print && await printOf(await saved.arrayBuffer()) === print) return; }
+    const {right, copy} = await collect(path);
+    if (!right && self.registration.active) throw Error('Not the version expected: ' + path);       // the set already here is better than a mix. It tries again later.
+    await next.put(address(path), copy);
   }));
   await self.skipWaiting();
 })()));
@@ -388,28 +390,37 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const {url} of await cache.keys()) if (!paths.has(url)) await cache.delete(url);
   await self.clients.claim();
 })()));
-async function keep(cache, url, reply, print) {
-  const headers = new Headers(reply.headers); headers.set('x-print', print); headers.delete('content-encoding'); headers.delete('content-length');
-  await cache.put(url, new Response(await reply.blob(), {status: 200, headers}));
+// Once each time this starts, with a connection: fetches again whatever is missing or is not the version it should be
+let mended = false;
+async function mend() {
+  if (mended) return; mended = true;
+  for (const path in FILES) try {
+    if (label(await kept(address(path))) === FILES[path]) continue;
+    const {right, copy} = await collect(path); if (right) await (await caches.open(NAME)).put(address(path), copy);
+  } catch (e) { mended = false; return; }        // no connection after all
 }
 
 self.addEventListener('fetch', e => {
   const {request} = e, url = new URL(request.url); if (request.method !== 'GET' || url.origin !== PAGES.origin) return;
   const path = url.origin + url.pathname.replace(/\/$/, '/index.html');
-  if (request.mode === 'navigate') return e.respondWith(page(request, path));
+  if (request.mode === 'navigate') return e.respondWith(page(request, path, e));
   if (paths.has(path)) e.respondWith(file(request, url, path));
 });
-const kept = path => caches.open(NAME).then(cache => cache.match(path));
-async function page(request, path) {
+async function kept(path) {                       // looks to one side too, in case the browser stopped this while it was moving files across
+  const saved = await caches.match(path, {cacheName: NAME}), print = FILES[path.slice(PAGES.href.length)]; if (label(saved) === print) return saved;
+  const next = await caches.match(path, {cacheName: NEXT}); return next && label(next) === print ? next : saved;
+}
+async function page(request, path, e) {
   const saved = await kept(path), late = new Promise(done => saved && setTimeout(() => done(null), WAIT));
   try {
     const reply = await Promise.race([fetch(request.url, {cache: 'no-cache'}), late]);
+    if (reply?.ok) e.waitUntil(mend());
     if (reply?.redirected) return Response.redirect(reply.url);
     return reply && (reply.ok || !saved) ? reply : saved;
   } catch (e) { return saved || Response.redirect(address('./')); }
 }
 async function file(request, url, path) {
   const saved = await kept(path), name = path.slice(PAGES.href.length), print = FILES[name], wanted = ['', '?v=' + print, '?v=' + VERSIONS[name.split('/')[0]]];
-  if (saved?.headers.get('x-print') === print && wanted.includes(url.search)) return saved;       // exactly the one that was asked for
-  try { return await fetch(request); } catch (e) { if (saved) return saved; throw e; }
+  if (label(saved) === print && wanted.includes(url.search)) return saved;       // exactly the one that was asked for
+  try { return await fetch(request); } catch (e) { if (saved && wanted.includes(url.search)) return saved; throw e; }       // never an old file for a new page
 }

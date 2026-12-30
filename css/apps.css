@@ -44,9 +44,12 @@
 #apps button:active {
   transform: translateY(2px);
 }
-#apps button:focus-visible,
-#note button:focus-visible {
+#apps button:focus-visible {
   outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+#note button:focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: -5px;
 }
 #apps img {
@@ -97,6 +100,11 @@
 }
 @media (min-aspect-ratio: 1/1) {
   #apps {
-    height: calc(34 * var(--u));
+    width: max(374 * var(--u), 330px); /* big enough to read and press on a small phone held sideways */
+    height: max(34 * var(--u), 32px);
+    font-size: max(1em, 14px);
+  }
+  #apps img {
+    width: max(22 * var(--u), 16px);
   }
 }

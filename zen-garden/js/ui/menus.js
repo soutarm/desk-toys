@@ -26,7 +26,10 @@ export function wake() {                                    // the buttons fade 
 }
 
 export function initMenus() {
-  for (const name in SHEETS) $(SHEETS[name]).onclick = () => showSheet($(name).hidden ? name : undefined);
+  for (const name in SHEETS) $(SHEETS[name]).onclick = () => {
+    if (!$(name).hidden) return showSheet();
+    showSheet(name); $(name).querySelector('.close').focus({preventScroll: true});       // the keyboard carries on inside the sheet
+  };
   for (const button of document.querySelectorAll('.close')) button.onclick = close;
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); if (e.key === 'Tab') wake(); });
   wake();

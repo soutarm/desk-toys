@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
         // Android can close the page to free memory. Start again instead of closing the app.
         @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-            if (view == web) { web.destroy(); open(); }
+            if (view == web) { open(); view.destroy(); }          // the new page takes the old one's place first
             return true;
         }
     }
@@ -201,7 +201,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {                // from a toy to the desk, and from the desk out of the app
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        boolean atDesk = HOME.equals(web.getUrl());         // the home button is a link, so the toys played with are still behind the desk
+        if (!atDesk && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
     @Override

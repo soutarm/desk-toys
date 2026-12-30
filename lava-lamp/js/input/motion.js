@@ -43,7 +43,8 @@ function working() {
   say('Sensors are on. Tilt, turn or shake.', 3000);
   stayAwake();
 }
-async function stayAwake() { try { await navigator.wakeLock.request('screen'); } catch { } }
+let awake = null;                                    // keeps the screen on while tilt is on
+async function stayAwake() { try { const lock = await navigator.wakeLock.request('screen'); if (awake || !state.tilting) lock.release(); else { awake = lock; lock.onrelease = () => { awake = null; }; } } catch { } }
 
 function listen() {
   if (listening) return; listening = true;
@@ -64,7 +65,7 @@ function listen() {
 export async function toggleTilt() {
   if (state.tilting) {
     muted = true; state.tilting = false; store.set('tilt', 0); changed();
-    return say('Tilt is off.', 2000);
+    awake?.release(); return say('Tilt is off.', 2000);
   }
   muted = false; store.set('tilt', 1);
   const Motion = window.DeviceMotionEvent, Orientation = window.DeviceOrientationEvent;

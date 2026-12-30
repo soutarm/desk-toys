@@ -16,11 +16,15 @@ function addTiles(id, toys, none, onPick, role) {
     const button = Object.assign(document.createElement('button'), {title: name, onclick() { onPick(i < toys.length ? i : -1); wake(); }});
     button.setAttribute('aria-label', name); if (role) button.setAttribute('role', role);
     button.append(image ? Object.assign(document.createElement('img'), {crossOrigin: 'anonymous', loading: 'lazy', src: image, alt: ''}) : Object.assign(document.createElement('span'), {className: 'icon icon-none'}));
+    if (role) button.onkeydown = e => {              // one of a set: the arrow keys move along it
+      const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (!step) return;
+      e.preventDefault(); e.stopPropagation(); const next = tiles.at((i + step) % tiles.length); next.focus(); next.click();
+    };
     return button;
   });
   $(id).replaceChildren(...tiles);
 }
-const check = (id, chosen) => [...$(id).children].forEach((tile, i) => tile.setAttribute('aria-checked', i === chosen));
+const check = (id, chosen) => [...$(id).children].forEach((tile, i) => { tile.setAttribute('aria-checked', i === chosen); tile.tabIndex = i === chosen ? 0 : -1; });
 
 function setBoat(kind) {
   chooseBoat(kind);

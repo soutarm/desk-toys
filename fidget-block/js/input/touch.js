@@ -38,6 +38,7 @@ export function initTouch(onPress) {
   const WAYS = {left: ['y', 1], right: ['y', -1], up: ['x', 1], down: ['x', -1]};
   for (const button of document.querySelectorAll('#arrows button')) button.onclick = () => { onPress(); if (!playing.size) rollOver(...WAYS[button.dataset.way]); };
   addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;               // the browser's own shortcuts
     const way = WAYS[{ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down'}[e.key]]; if (!way || turner || playing.size || e.target.tagName === 'INPUT' || e.target.role === 'radio') return;
     e.preventDefault(); onPress(); rollOver(...way);
   });

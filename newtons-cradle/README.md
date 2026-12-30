@@ -14,6 +14,7 @@ js/
   state.js          everything that changes and is used in more than one place
   frame.js          the size of the cradle, and where it is seen from
   finishes.js       the metals
+  level.js          how much work goes into the picture
   config.js  device.js  storage.js  watch.js
   sim/cradle.js     the swinging and the knocks
   render/           drawing, with WebGL 2

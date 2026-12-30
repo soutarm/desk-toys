@@ -21,7 +21,7 @@ function paintTile(canvas, lamp) {
 
 export function showLamps() {
   $('lamp-name').textContent = LAMPS[settings.lamp].name;
-  [...$('lamp-tiles').children].forEach((tile, i) => { tile.setAttribute('aria-checked', i === settings.lamp); paintTile(tile.firstChild, LAMPS[i]); });
+  [...$('lamp-tiles').children].forEach((tile, i) => { tile.setAttribute('aria-checked', i === settings.lamp); tile.tabIndex = i === settings.lamp ? 0 : -1; paintTile(tile.firstChild, LAMPS[i]); });
 }
 export function chooseLamp(i) { settings.lamp = i; store.set('lamp', i); showLamps(); }
 
@@ -30,6 +30,10 @@ export function initLampPicker() {
   $('lamp-tiles').replaceChildren(...LAMPS.map(({name}, i) => {
     const tile = Object.assign(document.createElement('button'), {title: name, onclick() { chooseLamp(i); wake(); }});
     tile.setAttribute('role', 'radio'); tile.setAttribute('aria-label', name); tile.append(document.createElement('canvas'));
+    tile.onkeydown = e => {                          // the arrow keys move along the row
+      const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (!step) return;
+      e.preventDefault(); e.stopPropagation(); const next = [...$('lamp-tiles').children].at((i + step) % LAMPS.length); next.focus(); next.click();
+    };
     return tile;
   }));
 }
