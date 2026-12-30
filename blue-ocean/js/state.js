@@ -25,7 +25,8 @@ export const state = {
 
   boat: null, boatKind: 2,        // kinds are positions in the lists in toys/catalogue.js
   fish: [], fishKinds: [3],
-  plane: {wanted: true, kind: 0, flying: false, wait: 3, trip: 0, x: 0, y: 0, time: 0, size: 10, text: ''},
+  // sway, push: how far a knock has moved it, and how fast
+  plane: {wanted: true, kind: 0, flying: false, wait: 3, trip: 0, x: 0, y: 0, time: 0, size: 10, text: '', sway: 0, push: 0},
 
   backdrop: 0,                    // which of the scenes in render/backdrop.js
   camera: {video: null, live: false, mirrored: false, crop: 1}

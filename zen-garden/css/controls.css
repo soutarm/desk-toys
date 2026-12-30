@@ -48,9 +48,6 @@
   background: var(--accent);
   color: var(--on);
 }
-#tilt {
-  grid-column: 1 / -1;
-}
 #corner-buttons {
   position: absolute;
   right: calc(14px + var(--r));

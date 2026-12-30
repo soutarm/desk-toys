@@ -8,6 +8,7 @@ import {rock, settle} from './sim/rocking.js';
 import {sail} from './toys/boat.js';
 import {swim} from './toys/fish.js';
 import {fly} from './toys/plane.js';
+import {bump} from './toys/bumps.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, resizeRenderer, loadTheRest, draw} from './render/renderer.js';
 import {initTouch, arrowPush} from './input/touch.js';
@@ -17,6 +18,8 @@ import {initMenus, openSheet, showSheet} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
 import {initSettings} from './ui/settings.js';
 import {initSound} from './ui/sound.js';
+import {initBuzz} from './ui/buzz.js';
+import {feel} from './input/feel.js';
 import {listen} from './sound/listen.js';
 import {initToyPicker} from './ui/toy-picker.js';
 import {initSensorDetails} from './ui/sensor-details.js';
@@ -72,16 +75,16 @@ function frame(now) {
   if (Math.hypot(x, y) > .15) state.roll += unwind(Math.atan2(x, -y) - state.roll) * Math.min(1, dt * 4);
   if (state.boat) sail(dt, gravity.x, gravity.y);
   if (canRock) fly(dt);
-  swim(dt);
+  swim(dt); const hits = bump(dt);
   cost += (performance.now() - began - cost) * .05; fluid.tune(cost);
 
-  moveHint(); listen(dt);
+  moveHint(); feel(dt, hits); listen(dt, hits);
   draw(now / 1000);
 }
 
 async function start() {
   state.rocking = canRock;
-  initMenus(); initFullscreen(); initSettings(); initSound(); initSensorDetails();
+  initMenus(); initFullscreen(); initSettings(); initSound(); initBuzz(); initSensorDetails();
   initTouch(() => { endHint(); if (openSheet()) showSheet(); });        // touching the water puts any menu away
   initMotion(); initCamera();
   if (!gl) { hideLoader(); return say('This browser cannot draw the liquid because WebGL 2 is off.'); }

@@ -6,6 +6,7 @@ import {store} from '../storage.js';
 import {say} from '../ui/messages.js';
 import {leaned, turned} from './light.js';
 import {feelShake} from './shake.js';
+import {buzzing} from './buzz.js';                   // the motor could be taken for a shake
 
 let onShake = () => { }, felt = false, listening = false, muted = false, tell = false;
 const watchers = [];
@@ -22,7 +23,7 @@ function listen() {
   addEventListener('deviceorientation', e => { if (muted || e.beta == null || e.gamma == null) return; turned(e.alpha, e.beta, e.gamma, performance.now()); working(); });
   const pull = a => {
     if (!a || a.x == null || a.y == null) return;
-    const time = performance.now(); felt = true; if (feelShake(a.x / 9.81, a.y / 9.81, (a.z || 0) / 9.81, time)) onShake();
+    const time = performance.now(); felt = true; if (!buzzing() && feelShake(a.x / 9.81, a.y / 9.81, (a.z || 0) / 9.81, time)) onShake();
     if (!muted) { leaned(a.x, a.y, a.z || 0, time); working(); }
   };
   addEventListener('devicemotion', e => pull(e.accelerationIncludingGravity));

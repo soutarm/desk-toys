@@ -41,6 +41,10 @@ Add it to the end of the list in `js/lamps.js`: the outline of the glass, the ba
 
 `shaders/lamp.frag` walks from each point of wax towards the bulb and adds up the wax in the way. Light that has come through more wax has lost more of its other colours, so thin parts glow and thick parts go deep. Thin edges let the liquid show through, and each blob sits at its own depth, with more or less liquid in front of it.
 
+## Buzz
+
+`js/input/feel.js` gives a soft pulse, on phones that allow it, when a blob being played with splits or joins another.
+
 ## Sound
 
 `js/sound/` makes the sound from what the lamp is doing. The bulb hums, a little louder when it runs hot, and the Candle lamp makes no sound of its own. Each blob makes a soft, round sound as it leaves the pool or melts into another. Nothing is recorded.

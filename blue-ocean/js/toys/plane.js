@@ -31,9 +31,10 @@ export function fly(dt) {
   if (!plane.flying) {
     if ((plane.wait -= dt) > 0) return;
     plane.size = Math.min(W, H) * .125; plane.text = greeting(plane.trip++);
-    plane.x = -plane.size; plane.flying = true;
+    plane.x = -plane.size; plane.flying = true; plane.sway = plane.push = 0;
   }
+  plane.sway += plane.push * dt; plane.push -= (plane.sway * 55 + plane.push * 4) * dt;       // steadies itself after a knock
   plane.time += dt; plane.x += Math.min(W, H) * .15 * dt;
-  plane.y = 1 + H * clamp(settings.fill + .24, .77, .9) + Math.sin(plane.time * 1.1) * plane.size * .16;
+  plane.y = 1 + H * clamp(settings.fill + .24, .77, .9) + Math.sin(plane.time * 1.1) * plane.size * .16 + plane.sway;
   if (plane.x - plane.size * (1.5 + LONGEST_BANNER) > W + 1) { plane.flying = false; plane.wait = 75 + Math.random() * 45; }
 }

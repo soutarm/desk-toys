@@ -53,7 +53,7 @@ export function drawToys({program, at}) {
   };
 
   if (plane.flying) {
-    const z = plane.size, nose = Math.cos(plane.time * 1.1) * .07, {image, propeller} = PLANES[plane.kind];
+    const z = plane.size, nose = Math.cos(plane.time * 1.1) * .07 + plane.push / plane.size * .05, {image, propeller} = PLANES[plane.kind];
     if (painted !== plane.text) { const b = paintBanner(plane.text); cloth = pictureTexture(b.canvas, cloth); clothFrom = b.from; painted = plane.text; }
     const half = (1 - clothFrom) * BANNER_SHAPE * CLOTH * z;
     put(cloth, plane.x - z * .9 - half, plane.y + z * .1, 0, [half, z * CLOTH], {beat: plane.time * 5, part: [clothFrom, 0, 1 - clothFrom, 1], flap: 1});

@@ -33,6 +33,7 @@ export const isStill = lean => !hand && balls.every(ball => ball.pull === null) 
 // Holding a ball, and letting it go. The balls beyond it are pushed along.
 export function hold(i, angle) { if (hand) { balls[lifted()].pull = null; hand = null; } balls[i].pull = clamp(angle, -FURTHEST, FURTHEST); }
 export function letGo(i) { if (balls[i]) balls[i].pull = null; aim = 0; still = 0; }
+export const holding = () => !hand && held();                  // a person has a ball, not the unseen hand
 export const held = () => balls.some(ball => ball.pull !== null);
 
 // The unseen hand that starts a still cradle: one ball the first time, sometimes two after that. ready: the ball is already up.

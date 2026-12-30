@@ -58,6 +58,10 @@ A firm shake makes the sand fall flat. `js/input/shake.js` tells a shake from a 
 
 Light from, in Settings, says where the light is. With Tilt light on, `js/input/light.js` keeps it there in the room while the phone moves, so ridges and shadows swing round, and it drifts slowly back. All the sand has to be lit again each time, so a slower phone gets fewer pixels until the light stops.
 
+## Buzz
+
+`js/input/feel.js` lets the grain of the sand and the weight of the rocks be felt, on phones that allow it.
+
 ## Sound
 
 `js/sound/` makes the sound from what the tool is doing. Sand is a soft, even hiss with fine grains sprinkled on top, made like the froth in Blue Ocean, and each tool has its own pitch in `voice.js`. Rocks land with a thud, and the breeze can be heard as it smooths the sand. Nothing is recorded.

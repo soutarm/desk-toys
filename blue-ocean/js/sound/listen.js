@@ -10,9 +10,10 @@ const SKIP = 5;                   // looks at one bit of liquid in five
 let wasX = 0, wasY = 0;
 export const heard = {};          // the last news sent, for the tests
 
-export function listen(dt) {
+export function listen(dt, hits = []) {
   const {boat, plane} = state, knock = boat?.knock || 0; if (boat) boat.knock = 0;
   if (!listening() || !count) return;
+  for (const {kind, hard, size, x} of hits) tell({[kind === 'plane' ? 'clank' : 'nudge']: hard, size, from: clamp(x / W * 2 - 1, -.8, .8)});
   let speed = 0, x = 0, y = 0, air = 0, busy = 0, side = 0;
   for (let k = 0; k < count; k += SKIP) {
     const u = vx[k], v = vy[k], s2 = u * u + v * v;

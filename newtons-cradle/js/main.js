@@ -4,7 +4,7 @@ import {screenAngle} from './device.js';
 import {settings, state} from './state.js';
 import {lookAt} from './frame.js';
 import {comeBack, consider, firstLevel, leave, nowAt, survived} from './level.js';
-import {habits, setCount, step, lift, isStill, held} from './sim/cradle.js';
+import {habits, setCount, step, lift, isStill, held, takeKnocks} from './sim/cradle.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
 import {LEVELS} from './render/quality.js';
@@ -15,6 +15,8 @@ import {initMenus, openSheet, showSheet} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
 import {initSettings} from './ui/settings.js';
 import {initSound} from './ui/sound.js';
+import {initBuzz} from './ui/buzz.js';
+import {feel} from './input/feel.js';
 import {listen} from './sound/listen.js';
 import {initSensorDetails} from './ui/sensor-details.js';
 import {startHint, endHint} from './ui/hint.js';
@@ -58,7 +60,8 @@ function frame(now) {
   if (gl.isContextLost()) return;
   const dt = clamp((now - last) / 1000, 0, .1); last = now;
   if (!fit()) return;
-  follow(dt, state.tilting); step(dt, leaning(dt), settings.pace, state.auto); listen();
+  follow(dt, state.tilting); step(dt, leaning(dt), settings.pace, state.auto);
+  const knocks = takeKnocks(); feel(dt, knocks, lean, state.auto); listen(knocks);
   if (alive && ++alive === 12) survived();        // still answering, well after the first picture at this level
   consider(capped ? SLOW : usual, settled);
   // nothing is drawn while nothing moves, which saves the battery
@@ -74,7 +77,7 @@ function watch() {
 }
 
 async function start() {
-  initMenus(); initFullscreen(); initSettings(); initSound(); initSensorDetails();
+  initMenus(); initFullscreen(); initSettings(); initSound(); initBuzz(); initSensorDetails();
   initTouch(() => { endHint(); if (openSheet()) showSheet(); });        // touching the cradle puts any menu away
   if (!gl) { hideLoader(); return say('This browser cannot draw the cradle because WebGL 2 is off.', 60000); }
   initMotion(); addEventListener('pagehide', leave); addEventListener('pageshow', comeBack);

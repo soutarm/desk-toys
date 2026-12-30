@@ -8,7 +8,7 @@ import {BOATS} from './catalogue.js';
 const INERTIA = 24 * BOAT_SCALE * BOAT_SCALE;
 
 // Catalogue sizes, brought down to the size boats appear, with the points where each hull feels the liquid
-const SHAPES = BOATS.map(({len, low, deck, knobs}) => {
+export const SHAPES = BOATS.map(({len, low, deck, knobs}) => {
   const s = BOAT_SCALE, hull = [];
   for (const x of [-1, -.5, 0, .5, 1]) for (const y of [.15, .55, .92]) hull.push([x * len * s, (low + (deck - low) * y) * s]);
   return {len: len * s, low: low * s, deck: deck * s, hull, knobs: knobs.map(([x, y]) => [x * s, y * s])};

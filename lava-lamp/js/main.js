@@ -13,7 +13,10 @@ import {initMenus, openSheet, showSheet} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
 import {initSettings} from './ui/settings.js';
 import {initSound} from './ui/sound.js';
+import {initBuzz} from './ui/buzz.js';
+import {feel} from './input/feel.js';
 import {listen} from './sound/listen.js';
+import {takeEvents} from './sim/blobs.js';
 import {initSensorDetails} from './ui/sensor-details.js';
 import {startHint, endHint} from './ui/hint.js';
 import {say} from './ui/messages.js';
@@ -67,7 +70,7 @@ function frame(now) {
     for (const finger of fingers) if (finger.on) { wax.touch(STEP, finger.x, finger.y, finger.sx, finger.sy); finger.sx *= .8; finger.sy *= .8; }
     wax.step(STEP * running, gravity.x, gravity.y, settings.heat);
   }
-  listen();
+  const events = takeEvents(); feel(dt, events); listen(events);
   // a paused lamp is not drawn again once everything has come to rest, which saves the battery
   const looks = [canvas.width, canvas.height, wax.count, JSON.stringify(settings)].join(); same = looks === drawn ? same + dt : 0; drawn = looks;
   if (running < .01 && same > 1 && fingers.every(({glow}) => glow < .01)) return;
@@ -82,7 +85,7 @@ function watch() {
 
 async function start() {
   state.flowing = !wantsStill; running = state.flowing ? 1 : 0; angle = screenAngle();
-  initMenus(); initFullscreen(); initSettings(); initSound(); initSensorDetails();
+  initMenus(); initFullscreen(); initSettings(); initSound(); initBuzz(); initSensorDetails();
   initTouch(() => { endHint(); if (openSheet()) showSheet(); });        // touching the lamp puts any menu away
   if (!gl) { hideLoader(); return say('This browser cannot draw the lamp because WebGL 2 is off.', 60000); }
   initMotion();

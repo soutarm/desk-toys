@@ -6,6 +6,7 @@
 // and what makes it soft is that it is even: no pop stands out, and nothing starts, stops or changes pitch suddenly.
 //   move: how fast the liquid runs. rush: how hard it is being thrown about. fizz: how much froth there is. Each 0 to 1.
 //   thick: 0 watery to 1 syrupy. side: which side is busiest, -1 to 1. glug: the boat is under. knock: it hit the glass.
+//   nudge: the boat bumped a fish, of a size. clank: it bumped the plane. from: where, -1 to 1.
 //   plane: 0 none, or how loud. jet: it is the jet. at: where it is, -1 to 1.
 const TAU = Math.PI * 2;
 let seed = 2463534242;
@@ -56,6 +57,16 @@ export class Voice {
     this.hum = new Filter(rate, 700, 1); this.turn = 0; this.beat = 0; this.lap = 0; this.lapTo = 0; this.lapFor = 0; this.owed = 0;
   }
   hear(news) {
+    const {nudge, clank, size = 1, from = 0} = news;
+    if (nudge) {                                           // round and soft, lower for a bigger fish, with a few bubbles knocked loose
+      const pitch = 330 * Math.pow(size, -.45) * (.94 + chance() * .12), loud = .07 + .28 * nudge; this.rings.add(pitch, 20, loud, -1.6, from); this.rings.add(pitch * 2.1, 42, loud * .35, -1.2, from);
+      for (let i = 0; i < 4; i++) this.bubble(2 + 3 * chance(), .03 + .03 * nudge, from);
+      return;
+    }
+    if (clank) {                                           // thin tin
+      const tone = .95 + chance() * .1; for (const [pitch, fade, loud] of [[190, 34, .34], [830, 26, .26], [1370, 34, .2], [2290, 48, .15], [3710, 80, .08]]) this.rings.add(pitch * tone, fade, loud * (.25 + .45 * clank), 0, from);
+      return;
+    }
     Object.assign(this.want, news);
     if (news.knock) {                                      // plastic on glass
       const hard = clamp(news.knock, .1, 1), tone = .92 + chance() * .16;

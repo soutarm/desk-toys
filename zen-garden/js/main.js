@@ -18,6 +18,8 @@ import {initMenus, openSheet, showSheet} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
 import {initSettings, saveRocks} from './ui/settings.js';
 import {initSound} from './ui/sound.js';
+import {initBuzz} from './ui/buzz.js';
+import {feel} from './input/feel.js';
 import {listen} from './sound/listen.js';
 import {initToolPicker} from './ui/tool-picker.js';
 import {endLoading} from './ui/loader.js';
@@ -97,7 +99,7 @@ function frame(now) {
   putAway(dt, gardening);
   if (blow(dt)) state.drawn = false;
   settle(); settle();
-  listen(dt); followPhone(dt, state.tilting); draw();
+  feel(dt); listen(dt); followPhone(dt, state.tilting); draw();
   if (!shown) { shown = true; endLoading(); startHint(); }
 }
 
@@ -125,7 +127,7 @@ async function start() {
   angle = screenAngle();
   initMenus(); initFullscreen(); initSettings(() => { if (ready) layGarden(); });
   initToolPicker(showTool, () => { letGo(); smoothFirst(); startBreeze(); showSheet(); });
-  initTouch(takeOver, saveRocks); initSound(); initMotion(shaken);
+  initTouch(takeOver, saveRocks); initSound(); initBuzz(); initMotion(shaken);
   if (!gl) return fail('This browser cannot draw the garden because WebGL 2 is off.');
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', initRenderer);

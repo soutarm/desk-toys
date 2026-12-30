@@ -12,6 +12,9 @@
 .icon-auto {
   --icon: url("../images/icons/auto.svg");
 }
+.icon-buzz {
+  --icon: url("../images/icons/buzz.svg");
+}
 .icon-close {
   --icon: url("../images/icons/close.svg");
 }

@@ -37,3 +37,7 @@ Each ball is an angle and a speed. When two meet they swap speeds, which runs al
 Add it to the end of the list in `js/finishes.js`. Settings picks it up from there.
 
 For people who ask for less motion, the balls hang still until they are touched.
+
+## Buzz
+
+`js/input/feel.js` gives a tick for each knock, on phones that allow it. On auto it fades out once nobody is touching.
