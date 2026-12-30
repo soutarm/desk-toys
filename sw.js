@@ -7,7 +7,7 @@ const VERSIONS = {
   "fidget-block": "c15bda83",
   "lava-lamp": "3d2c9121",
   "newtons-cradle": "c9e060fe",
-  "zen-garden": "8f6bebf9"
+  "zen-garden": "a82e4af8"
 };
 const FILES = {
   "blue-ocean/css/base.css": "3455e26c",
@@ -331,14 +331,14 @@ const FILES = {
   "zen-garden/images/icons/shrink.svg": "f5ce83f2",
   "zen-garden/images/icons/sound.svg": "b74088a3",
   "zen-garden/images/icons/tilt.svg": "f28e1de3",
-  "zen-garden/index.html": "51f66e38",
+  "zen-garden/index.html": "b457bc16",
   "zen-garden/js/auto/gardener.js": "16f43d59",
   "zen-garden/js/auto/paths.js": "6647110a",
   "zen-garden/js/auto/patterns.js": "d91a987a",
   "zen-garden/js/config.js": "c375bcd4",
   "zen-garden/js/device.js": "c078e245",
   "zen-garden/js/input/buzz.js": "046d2bf5",
-  "zen-garden/js/input/feel.js": "d172cab6",
+  "zen-garden/js/input/feel.js": "05fe760b",
   "zen-garden/js/input/light.js": "d6dc1d7b",
   "zen-garden/js/input/motion.js": "86e52fc3",
   "zen-garden/js/input/shake.js": "468ee251",

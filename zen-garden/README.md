@@ -60,7 +60,7 @@ Light from, in Settings, says where the light is. With Tilt light on, `js/input/
 
 ## Buzz
 
-`js/input/feel.js` lets the grain of the sand and the weight of the rocks be felt, on phones that allow it.
+`js/input/feel.js` gives a short buzz, on phones that allow it, when a tool or a rock is lifted or set down. The Android app adds the grain of the sand under a moving tool, which a browser cannot make faint enough.
 
 ## Sound
 
