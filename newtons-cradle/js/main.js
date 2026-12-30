@@ -3,6 +3,7 @@ import {clamp} from './config.js';
 import {screenAngle} from './device.js';
 import {settings, state} from './state.js';
 import {lookAt} from './frame.js';
+import {consider, firstLevel, nowAt, survived} from './level.js';
 import {habits, setCount, step, lift, isStill, held} from './sim/cradle.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
@@ -21,19 +22,20 @@ import {say} from './ui/messages.js';
 import {hideLoader} from './ui/loader.js';
 
 const MOST_LEAN = .7, SLOW = 1 / 38, COARSEST = .5;       // a phone that draws slower than this gets fewer pixels, down to half
-let last = 0, count = 0, lean = 0, drawn = '', request = 0, sharp = 1, usual = 1 / 60, wait = 1, quality = -1;
+let last = 0, count = 0, lean = 0, drawn = '', request = 0, sharp = 1, usual = 1 / 60, settled = 0, level = -1, frames = 0, alive = 0;
 
 function fit() {
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
   if (count !== settings.count) setCount(count = settings.count);
-  if (quality !== settings.quality) { quality = settings.quality; sharp = 1; usual = 1 / 60; wait = 1.5; }       // a new level gets a fresh start
-  const scale = Math.min(devicePixelRatio || 1, 2, Math.sqrt(LEVELS[quality].most / (w * h))) * sharp, wide = Math.round(w * scale), high = Math.round(h * scale);
+  if (level !== nowAt()) { level = nowAt(); sharp = 1; usual = 1 / 60; settled = frames = alive = 0; drawn = ''; }       // a new level gets a fresh start
+  const scale = Math.min(devicePixelRatio || 1, 2, Math.sqrt(LEVELS[level].most / (w * h))) * sharp, wide = Math.round(w * scale), high = Math.round(h * scale);
   if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; drawn = ''; }
   state.view = lookAt(w, h, count, state.turn); habits.swing = state.view.swing; return true;
 }
-function keepUp(dt) {                       // watches how long frames take, once things have settled
-  usual += (dt - usual) * .04; wait -= dt;
-  if (wait < 0 && usual > SLOW && sharp > COARSEST) { sharp = Math.max(COARSEST, sharp * .8); usual = 1 / 60; wait = 1.5; }
+function keepUp(dt) {                       // watches how long frames take, and changes the level or the number of pixels to suit
+  if (++frames < 6) return;                   // the first few are always slow
+  usual += (dt - usual) * .06; settled += dt;
+  if (settled > 1.5 && usual > SLOW && sharp > COARSEST) { sharp = Math.max(COARSEST, sharp * .8); usual = 1 / 60; settled = 0; }
 }
 function leaning(dt) {                      // the angle that is straight down on the screen
   let to = 0;
@@ -51,10 +53,12 @@ function frame(now) {
   const dt = clamp((now - last) / 1000, 0, .1); last = now;
   if (!fit()) return;
   follow(dt, state.tilting); step(dt, leaning(dt), settings.pace, state.auto); listen();
+  if (alive && ++alive === 12) survived();        // still answering, well after the first picture at this level
+  consider(usual, settled);
   // nothing is drawn while nothing moves, which saves the battery
-  const looks = [state.turn, settings.finish, settings.hue, settings.quality, settings.count, lean.toFixed(4), ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join();
+  const looks = [state.turn, settings.finish, settings.hue, level, settings.quality, settings.count, lean.toFixed(4), ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join();
   if (looks === drawn && isStill(lean) && !held()) return;
-  draw(state.view); drawn = looks; keepUp(dt);
+  draw(state.view, level); drawn = looks; alive ||= 1; keepUp(dt);
 }
 
 // Nothing runs while the page is out of sight, and time does not jump when it comes back
@@ -69,10 +73,10 @@ async function start() {
   if (!gl) { hideLoader(); return say('This browser cannot draw the cradle because WebGL 2 is off.', 60000); }
   initMotion();
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
-  canvas.addEventListener('webglcontextrestored', () => { initRenderer(); drawn = ''; });
+  canvas.addEventListener('webglcontextrestored', async () => { cancelAnimationFrame(request); initRenderer(); await firstLevel(); drawn = ''; watch(); });
   try { await loadAssets(); }
   catch { hideLoader(); return say('Some of the cradle did not load. Check your connection, then reload the page.', 60000); }
-  initRenderer(); fit(); if (state.auto) lift(true);       // the first ball is already up, about to drop
+  initRenderer(); await firstLevel(); fit(); if (state.auto) lift(true);       // the first ball is already up, about to drop
   last = performance.now(); frame(last); hideLoader(); startHint();
   document.addEventListener('visibilitychange', watch); watch();
 }
