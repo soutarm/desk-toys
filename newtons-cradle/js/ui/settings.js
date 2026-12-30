@@ -3,7 +3,7 @@ import {wantsStill} from '../device.js';
 import {settings, state} from '../state.js';
 import {store} from '../storage.js';
 import {toggleTilt, onTiltChange} from '../input/motion.js';
-import {$, press, wake, openSheet, showSheet} from './menus.js';
+import {$, press, wake} from './menus.js';
 import {LEVELS} from '../render/quality.js';
 import {nowAt, onLevel} from '../level.js';
 import {showSlider} from './sliders.js';
@@ -41,6 +41,5 @@ export function initSettings() {
   $('tilt').onclick = toggleTilt;
   onTiltChange(on => {
     press($('tilt'), on);
-    if (on && openSheet() === 'settings') showSheet();           // out of the way, time to play
   });
 }

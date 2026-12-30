@@ -14,7 +14,7 @@ js/
   render/           drawing, with WebGL 2. The backdrops are painted by code, to fit the screen, one file each in `scenes/`.
   sound/            what it sounds like
   input/            tilt, camera, touch and permissions
-  ui/               menus, settings, toy picker, messages, hint
+  ui/               menus, settings and its tabs, toy picker, messages, hint
 shaders/            one file per effect
 images/             boats, fish, planes, icons
 tools/draw-toys/    redraws the toy pictures. The toy does not load it.

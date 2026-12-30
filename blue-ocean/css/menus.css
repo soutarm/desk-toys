@@ -38,26 +38,54 @@
     max-height: calc(100% - 150px - var(--t) - var(--b));
   }
 }
-#settings-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 6px;
+/* Settings: a tab for each kind of thing. The tabs stay in reach while the rest scrolls. */
+#settings header {
+  gap: 4px;
+  margin: 0 -10px 4px -8px;
+  padding: 4px 0;
 }
-#settings-actions button {
-  flex: 1 1 auto;
-  min-height: 44px;
-  padding: 0 14px;
+#tabs {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#tabs button {
+  display: grid;
+  place-items: center;
+  gap: 1px;
+  min-height: 50px;
+  padding: 4px 0;
   border-radius: 14px;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  line-height: 1.2;
 }
-#sensors-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+#tabs [aria-selected="true"] {
+  background: color-mix(in srgb, var(--blue) 16%, transparent);
+  color: var(--blue);
+}
+/* All of them take up the room of the tallest, so the tabs do not jump about */
+#panels {
+  display: grid;
+}
+.panel {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+.panel[hidden] {
+  display: block !important; /* base.css takes hidden things out completely */
+  visibility: hidden;
+}
+@media (max-height: 420px) {
+  .panel[hidden] {
+    display: none !important; /* no room to spare */
+  }
+}
+#lens .toggles {
+  grid-template-columns: 1.4fr 1fr;
+}
+#settings-actions {
+  margin-top: 6px;
 }
 dl {
   display: grid;

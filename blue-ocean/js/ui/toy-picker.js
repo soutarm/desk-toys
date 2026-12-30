@@ -77,13 +77,13 @@ export function initToyPicker() {
   addTiles('backdrop-tiles', BACKDROPS.map(({name}, i) => ({name, picture: paintBackdrop(i, 180, 150)})), '', kind => { setBackdrop(kind); if (state.camera.live) toggleCamera(); }, 'radio');       // the camera would be in front of it
   $('fish-count').max = MAX_FISH;
   $('fish-count').oninput = () => { setFishCount(+$('fish-count').value); wake(); };
-  $('plane-section').hidden = !canRock;         // no plane for people who ask for less motion
 
   // what was in the tank last time
   const saved = (key, list, fallback) => clamp(store.get(key, fallback) | 0, 0, list.length - 1);
   setBoat(store.get('boat', 1) ? saved('style', BOATS, state.boatKind) : -1);
   setPlane(store.get('plane', 1) ? saved('craft', PLANES, 0) : -1); state.plane.wait = 3;
   setBackdrop(saved('backdrop', BACKDROPS, 0));
+  if (!canRock) { for (const tile of $('plane-tiles').children) tile.disabled = true; $('plane-name').textContent = 'Off for less motion'; }       // the device asks for less motion
   const mix = store.get('mix', 8), kinds = FISH.map((_, i) => i).filter(i => mix & 1 << i);
   setFishKinds(kinds.length ? kinds : state.fishKinds);
   setFishCount(store.get('swim', 1) ? clamp(store.get('shoal', 1), 1, MAX_FISH) : 0);

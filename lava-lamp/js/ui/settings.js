@@ -2,7 +2,7 @@
 import {settings, state} from '../state.js';
 import {store} from '../storage.js';
 import {toggleTilt, onTiltChange} from '../input/motion.js';
-import {$, press, wake, openSheet, showSheet} from './menus.js';
+import {$, press, wake} from './menus.js';
 import {showSlider} from './sliders.js';
 import {initLampPicker, showLamps, chooseLamp} from './lamp-picker.js';
 
@@ -27,7 +27,7 @@ function apply() {
 const save = () => { for (const id in SAVED_AS) store.set(SAVED_AS[id], $(id).value); };
 
 function showFlowing() {
-  $('flowing').hidden = state.tilting;
+  $('flowing').disabled = state.tilting;
   $('flowing').textContent = state.flowing ? 'Pause wax' : 'Start wax';
 }
 
@@ -46,6 +46,5 @@ export function initSettings() {
   $('tilt').onclick = toggleTilt;
   onTiltChange(on => {
     press($('tilt'), on); showFlowing();
-    if (on && openSheet() === 'settings') showSheet();           // out of the way, time to play
   });
 }

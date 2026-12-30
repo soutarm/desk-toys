@@ -1,10 +1,11 @@
-// The Settings sheet: tilt, pass through, and the sliders
+// The Settings sheet, one tab for each kind of thing: motion, liquid, camera and sound. sound.js looks after the last.
 import {settings, state} from '../state.js';
 import {store} from '../storage.js';
 import {toggleTilt, onTiltChange} from '../input/motion.js';
 import {toggleCamera, nextLens, setZoom, onCameraChange} from '../input/camera.js';
-import {$, press, wake, openSheet, showSheet} from './menus.js';
+import {$, press, wake} from './menus.js';
 import {showSlider} from './sliders.js';
+import {initTabs, openTab} from './tabs.js';
 
 const ORIGINAL_HUE = 212;
 const HUES = ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Mint', 'Cyan', 'Blue', 'Indigo', 'Purple', 'Magenta', 'Pink'];
@@ -27,9 +28,10 @@ function apply() {
   hue.setAttribute('aria-valuetext', HUES[Math.round(value.hue / 30) % 12]);
 }
 
+// Everything stays in its place. What makes no difference at the moment is greyed out.
 function showRocking() {
-  $('rocking').hidden = state.tilting;
-  $('rocking').textContent = state.rocking ? 'Stop rocking' : 'Rock by itself'; press($('rocking'), state.rocking);
+  $('rocking').disabled = state.tilting; for (const id of ['rocking-speed', 'rocking-depth']) $(id).disabled = !state.rocking;
+  press($('rocking'), state.rocking);
 }
 
 export function initSettings() {
@@ -38,15 +40,15 @@ export function initSettings() {
     $(id).oninput = () => { apply(); wake(); };
   }
   apply();
-  $('reset').onclick = () => { for (const id in SAVED_AS) $(id).value = $(id).defaultValue; apply(); wake(); };
+  initTabs();
+  $('reset').onclick = () => { for (const slider of $(openTab()).querySelectorAll('input')) { slider.value = slider.defaultValue; slider.oninput(); } };       // only the tab that is open
 
-  $('rocking').onclick = () => { state.rocking = !state.rocking; showRocking(); };
+  $('rocking').onclick = () => { state.rocking = !state.rocking; showRocking(); wake(); };
   showRocking();
 
   $('tilt').onclick = toggleTilt;
   onTiltChange(on => {
     press($('tilt'), on); showRocking();
-    if (on && openSheet() === 'settings') showSheet();           // out of the way, time to play
   });
 
   const zoom = $('zoom');
@@ -56,6 +58,6 @@ export function initSettings() {
   $('switch-lens').onclick = () => { nextLens(); wake(); };
   onCameraChange(({live, zoom: reading, lenses}) => {
     press($('pass-through'), live); zoom.disabled = !live; showSlider('zoom', live ? reading : 'Off');
-    $('switch-lens').hidden = lenses < 2;
+    $('switch-lens').disabled = lenses < 2;
   });
 }

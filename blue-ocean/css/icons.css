@@ -15,6 +15,12 @@
 .icon-camera {
   --icon: url("../images/icons/camera.svg");
 }
+.icon-drop {
+  --icon: url("../images/icons/drop.svg");
+}
+.icon-rocking {
+  --icon: url("../images/icons/rocking.svg");
+}
 .icon-close {
   --icon: url("../images/icons/close.svg");
 }

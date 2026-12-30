@@ -32,6 +32,20 @@
     max-width: min(440px, calc(100% - 136px - 2 * max(var(--l), var(--r)))); /* clear of the corner buttons */
   }
 }
+/* With a menu open, a message keeps off it: at the top between the corner buttons, or beside the menu on a phone held sideways */
+body:has(.sheet:not([hidden])) #message {
+  top: calc(10px + var(--t)) !important;
+  max-width: min(440px, calc(100% - 136px - 2 * max(var(--l), var(--r))));
+  transform: translateX(-50%);
+}
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  body:has(.sheet:not([hidden])) #message {
+    top: calc(72px + var(--t)) !important;
+    left: calc(14px + var(--l));
+    max-width: calc(100% - 466px - var(--l) - var(--r)); /* the menu, and the room around it */
+    transform: none;
+  }
+}
 /* sound is on, but the browser is waiting for a touch */
 #wake-sound {
   position: absolute;

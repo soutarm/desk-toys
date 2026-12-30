@@ -81,10 +81,12 @@ label {
   min-height: 44px;
   font-size: 15px;
 }
-label:has(:disabled) {
+label:has(:disabled),
+.sheet button:disabled {
   opacity: 0.45;
 }
-label :disabled {
+label :disabled,
+.sheet button:disabled {
   cursor: default;
 }
 output {
