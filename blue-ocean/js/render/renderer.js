@@ -11,7 +11,7 @@ import {toyImages, initToys, anyToys, drawToys} from './toys.js';
 
 const DETAIL = 4;                 // texels per cell in the sharp field
 const particleData = new Float32Array(MAX_PARTICLES * 4), bubbleData = new Float32Array(MAX_BUBBLES * 4);
-let programs, precise, particleBuffer, bubbleBuffer, backdropTexture, videoTexture, videoTime = -1;
+let programs, precise, particleBuffer, bubbleBuffer, backdropTexture, videoTexture, videoTime = -1, painted = -1;       // painted: which backdrop is in the texture
 let field, soft, softSpare, deep, deepSpare, toyLayer;
 
 // What the first picture needs, then the other toys while someone is already playing, one at a time so nothing stutters
@@ -35,7 +35,7 @@ export function resizeRenderer() {
   soft = makeTarget(gW * 2, gH * 2, precise); softSpare = makeTarget(gW * 2, gH * 2, precise);
   deep = makeTarget(gW, gH, precise); deepSpare = makeTarget(gW, gH, precise);
   toyLayer = makeTarget(canvas.width, canvas.height, false);
-  fillTexture(backdropTexture, paintBackdrop(canvas.width, canvas.height));
+  painted = -1;
 }
 
 const useTexture = (unit, texture) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture); };
@@ -105,6 +105,7 @@ function drawBubbles(gx, gy) {
 
 export function draw(seconds) {
   const {x, y} = state.gravity, toys = anyToys();
+  if (painted !== state.backdrop) { painted = state.backdrop; gl.activeTexture(gl.TEXTURE0); fillTexture(backdropTexture, paintBackdrop(painted, canvas.width, canvas.height)); }
   drawParticles();
   if (toys) { drawInto(toyLayer); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); drawToys(programs.toy); }
   blur(field, softSpare, soft, .9); blur(soft, deepSpare, deep, 5 * R);

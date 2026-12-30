@@ -11,7 +11,7 @@ js/
   config.js  device.js  storage.js
   sim/              the liquid, bubbles and rocking
   toys/             the list of toys, and how boats, fish and the plane move
-  render/           drawing, with WebGL 2. The backdrop is painted by code, to fit the screen.
+  render/           drawing, with WebGL 2. The backdrops are painted by code, to fit the screen, one file each in `scenes/`.
   sound/            what it sounds like
   input/            tilt, camera, touch and permissions
   ui/               menus, settings, toy picker, messages, hint
@@ -29,6 +29,10 @@ The simulation knows nothing about drawing or menus. Menus and sensors write to 
 2. Add a line at the end of the matching list in `js/toys/catalogue.js`.
 
 To draw one in the same plastic style, add it to `tools/draw-toys/`, open that page, and select the picture to download it.
+
+## Adding a background
+
+Write a file in `js/render/scenes/` that paints it, and add it at the end of the list in `js/render/backdrop.js`. Keep it paler than the liquid where the liquid usually is, and remember that the liquid is the sea.
 
 ## Sound
 

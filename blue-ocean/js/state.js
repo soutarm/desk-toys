@@ -27,5 +27,6 @@ export const state = {
   fish: [], fishKinds: [3],
   plane: {wanted: true, kind: 0, flying: false, wait: 3, trip: 0, x: 0, y: 0, time: 0, size: 10, text: ''},
 
+  backdrop: 0,                    // which of the scenes in render/backdrop.js
   camera: {video: null, live: false, mirrored: false, crop: 1}
 };

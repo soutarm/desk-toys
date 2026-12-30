@@ -15,7 +15,7 @@ test('every file named in the page and styles exists', () => {
 });
 test('every element the code looks up is in the page', () => {
   const ids = new Set([...read('index.html').matchAll(/ id="([^"]+)"/g)].map(m => m[1]));
-  for (const folder of ['ui', 'input', 'render']) for (const file of readdirSync(new URL(`js/${folder}/`, here)))
+  for (const folder of ['ui', 'input', 'render']) for (const file of readdirSync(new URL(`js/${folder}/`, here), {recursive: true}).filter(name => name.endsWith('.js')))
     for (const [, id] of read(`js/${folder}/${file}`).matchAll(/(?:\$|getElementById)\('([^']+)'\)/g)) assert.ok(ids.has(id), `${file}: ${id}`);
 });
 test('every script is listed for early loading, and nothing else is', () => {
