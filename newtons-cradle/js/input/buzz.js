@@ -4,6 +4,7 @@ const app = window.DeskToysApp, SETTLES = 60;         // milliseconds until the 
 let on = true, until = 0, now = 0, force = 0;
 
 export const canBuzz = !!app?.feel || typeof navigator.vibrate === 'function' && matchMedia('(pointer:coarse)').matches;
+export const hasStrength = !!app?.feel;                // otherwise every buzz is at full strength, and only a very short one feels light
 export const setBuzz = wanted => { on = wanted; };
 export const buzzing = () => performance.now() < until + SETTLES;
 // long: milliseconds. strong: 0 to 1. A weak one never cuts a stronger one short.
