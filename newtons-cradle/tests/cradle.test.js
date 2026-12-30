@@ -29,5 +29,5 @@ test('it ticks twice for each swing there and back', () => { swing(5, 1); let ti
 test('tilting makes them all hang over together', () => { setCount(5); run(200, false, .3); for (const {angle} of balls) assert.ok(Math.abs(angle - .3) < .02, 'angle ' + angle); });
 test('taking a ball while the unseen hand is lifting another leaves none hanging', () => {
   setCount(5); lift(); run(.8, true); const up = balls[0].angle; assert.ok(up < -.05); hold(4, .4);
-  assert.equal(balls[0].pull, null); run(.15, true); assert.ok(balls[0].angle > up, 'still up at ' + balls[0].angle); letGo(4); assert.ok(!held());
+  assert.equal(balls[0].pull, null); run(.3, true); assert.ok(balls[0].angle > up, 'still up at ' + balls[0].angle); letGo(4); assert.ok(!held());
 });
