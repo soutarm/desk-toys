@@ -1,7 +1,8 @@
 // The sound of the garden. Runs on the browser's own sound thread, so it stands alone: speaker.js sends it a few numbers every
 // frame, worked out in listen.js.
 //
-// Sand is a crowd of grains knocking together, so a stroke is made of thousands of tiny ticks through a filter, not a steady hiss.
+// Sand running past a tool is so many grains that they blur into a soft hiss, made the same way as the froth in Blue Ocean. What makes it
+// soft is that it is even: no grain stands out, and nothing starts, stops or changes pitch suddenly.
 //   speed: how fast the tool moves through the sand, 0 to 1. tool: which one, as below. side: where it is, -1 to 1.
 //   wind: the breeze that smooths the sand, 0 to 1. down: a tool was set down. thud, scrape: a rock was put down or lifted, and its size, 0 to 1.
 const TAU = Math.PI * 2;
@@ -44,16 +45,16 @@ class Rings {
     }
   }
 }
-// pitch and spread of the grains, how many, how loud, and how much low rumble goes with them
+// floor, roof: the hiss lies between these pitches. grains: how many fine ones are heard on top, loud: how loud, low: how much soft rumble goes with it
 const TOOLS = {
-  'wide-rake': {pitch: 2300, sharp: .9, grains: 1, loud: 1, low: .25}, 'fine-rake': {pitch: 3600, sharp: 1, grains: 1.3, loud: .8, low: .1}, stick: {pitch: 1700, sharp: 1.5, grains: .45, loud: .75, low: .3},
-  board: {pitch: 1150, sharp: .6, grains: 1.7, loud: .8, low: .45}, ball: {pitch: 750, sharp: .8, grains: .6, loud: .9, low: 1}
+  'wide-rake': {floor: 2500, roof: 6800, grains: 1, loud: 1, low: .25}, 'fine-rake': {floor: 3300, roof: 8600, grains: 1.3, loud: .95, low: .1}, stick: {floor: 2100, roof: 5600, grains: .5, loud: .8, low: .3},
+  board: {floor: 1500, roof: 5000, grains: .8, loud: .8, low: .45}, ball: {floor: 1100, roof: 3600, grains: .4, loud: .85, low: 1}
 };
 export class Voice {
   constructor(rate) {
     this.rate = rate; this.want = {speed: 0, side: 0, wind: 0}; this.now = {speed: 0, side: 0, wind: 0}; this.tool = TOOLS['wide-rake'];
-    this.pink = new Pink(); this.grit = [new Filter(rate, 2300, 1), new Filter(rate, 2300, 1)]; this.top = [new Filter(rate, 9200, .7), new Filter(rate, 9200, .7)]; this.low = new Filter(rate, 260, .9);
-    this.air = [new Filter(rate, 500, 1.6), new Filter(rate, 560, 1.6)]; this.rings = new Rings(rate, 24); this.clump = 1; this.clumpTo = 1; this.clumpFor = 0; this.gust = 0; this.patch = 0;
+    this.pink = new Pink(); this.floor = [new Filter(rate, 2500, .6), new Filter(rate, 2500, .6)]; this.roof = [new Filter(rate, 6800, .6), new Filter(rate, 6800, .6)]; this.low = new Filter(rate, 260, .9);
+    this.air = [new Filter(rate, 500, 1.6), new Filter(rate, 560, 1.6)]; this.rings = new Rings(rate, 24); this.shape = {...this.tool}; this.stroke = 0; this.shimmer = 1; this.owed = 0; this.tiny = new Rings(rate, 48); this.gust = 0; this.patch = 0;
   }
   hear(news) {
     for (const k in this.want) if (k in news) this.want[k] = news[k];
@@ -68,26 +69,26 @@ export class Voice {
   play(left, right) {
     const {rate, want, now, tool} = this, n = left.length, time = n / rate;
     for (const k in want) now[k] += (want[k] - now[k]) * Math.min(1, time * (k === 'wind' ? 1.5 : 16));
-    this.patch *= Math.exp(-time * 13); this.gust += time;
-    // sand is uneven, so the rasp comes and goes a little
-    if ((this.clumpFor -= time) < 0) { this.clumpFor = .02 + chance() * .09; this.clumpTo = .55 + .75 * chance(); }
-    this.clump += (this.clumpTo - this.clump) * Math.min(1, time * 40);
+    this.patch *= Math.exp(-time * 7); this.gust += time;
+    for (const k in this.shape) this.shape[k] += (tool[k] - this.shape[k]) * Math.min(1, time * 8);       // one tool melts into the next
+    const speed = Math.max(now.speed, this.patch); this.stroke += (speed - this.stroke) * Math.min(1, time * (speed > this.stroke ? 9 : 4.5));
+    this.shimmer += (.9 + .2 * chance() - this.shimmer) * Math.min(1, time * 6);
     this.rings.play(left, right);
-    const speed = Math.max(now.speed, this.patch), {side, wind} = now, quick = Math.pow(speed, .6), loud = quick * this.clump * tool.loud * 1.1, l = Math.min(1, 1 - side * .6), r = Math.min(1, 1 + side * .6);
-    const pitch = tool.pitch * (1.12 + .78 * quick); for (const f of this.grit) f.tune(pitch, tool.sharp); this.low.tune(290 + 290 * quick, .9);
-    const often = Math.min(.5, (500 + 9000 * speed) * tool.grains / rate), blow = wind * .10 * (.7 + .3 * Math.sin(this.gust * 1.7)); this.air[0].tune(430 + 170 * Math.sin(this.gust * .9), 1.6); this.air[1].tune(480 + 170 * Math.sin(this.gust * .9 + .5), 1.6);
-    const even = 1 / Math.sqrt(often * 40 + .6);           // more grains, each one quieter
+    const {stroke, shape} = this, {side, wind} = now, hiss = .5 * Math.pow(stroke, .75) * shape.loud * this.shimmer, l = Math.min(1, 1 - side * .5), r = Math.min(1, 1 + side * .5);
+    // a brisk stroke is a little brighter
+    for (const f of this.floor) f.tune(shape.floor * (.88 + .24 * stroke), .6); for (const f of this.roof) f.tune(shape.roof * (.85 + .3 * stroke), .6); this.low.tune(290 + 200 * stroke, .9);
+    this.owed += time * 420 * shape.grains * Math.pow(stroke, .8) * Math.min(1, stroke * 12);
+    while (this.owed > 1) { this.owed -= 1; this.tiny.add(shape.floor * (1 + 1.5 * chance()), 420 + 400 * chance(), (.009 + .007 * chance()) * Math.min(1, .35 + stroke), 0, clamp(side * .5 + noise() * .6, -1, 1)); }
+    this.tiny.play(left, right);
+    const blow = wind * .10 * (.7 + .3 * Math.sin(this.gust * 1.7)); this.air[0].tune(430 + 170 * Math.sin(this.gust * .9), 1.6); this.air[1].tune(480 + 170 * Math.sin(this.gust * .9 + .5), 1.6);
     for (let i = 0; i < n; i++) {
-      const a = this.pink.next(), grain = () => chance() < often ? noise() * Math.min(5, .5 * Math.pow(chance() + .01, -.5)) * even * 2.4 : 0;
-      let L = 0, R = 0;
-      if (loud > .001) {
-        const both = grain(), x = both + grain() * .6, y = both + grain() * .6;
-        this.grit[0].run(x); this.grit[1].run(y); this.top[0].run(x); this.top[1].run(y); this.low.run(a);
-        const under = this.low.low * tool.low * .4;
-        L = (this.grit[0].band + this.top[0].band * .32 + under) * loud * l; R = (this.grit[1].band + this.top[1].band * .32 + under) * loud * r;
+      const a = this.pink.next(); let L = 0, R = 0;
+      if (stroke > .002) {                                 // noise with its bottom taken off, then its top softened
+        const x = noise(), y = noise(), [f, g] = this.floor, [u, v] = this.roof; f.run(x); g.run(y); u.run(x - f.low - f.band); v.run(y - g.low - g.band); this.low.run(a);
+        const under = this.low.low * shape.low * .5; L = (u.low + under) * hiss * l; R = (v.low + under) * hiss * r;
       }
-      if (blow > .0005) { const b = this.pink.next(); this.air[0].run(a); this.air[1].run(b); L += this.air[0].band * blow * 2; R += this.air[1].band * blow * 2; }
-      left[i] = Math.tanh(left[i] + L * .55); right[i] = Math.tanh(right[i] + R * .55);
+      if (blow > .0005) { const b = this.pink.next(); this.air[0].run(a); this.air[1].run(b); L += this.air[0].band * blow * 1.1; R += this.air[1].band * blow * 1.1; }
+      left[i] = Math.tanh(left[i] + L); right[i] = Math.tanh(right[i] + R);
     }
   }
 }

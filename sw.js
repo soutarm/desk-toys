@@ -7,7 +7,7 @@ const VERSIONS = {
   "fidget-block": "0ba95e6a",
   "lava-lamp": "054bf56f",
   "newtons-cradle": "f2f438c1",
-  "zen-garden": "8019d7a0"
+  "zen-garden": "926e6948"
 };
 const FILES = {
   "blue-ocean/css/base.css": "3455e26c",
@@ -317,7 +317,7 @@ const FILES = {
   "zen-garden/images/icons/shrink.svg": "f5ce83f2",
   "zen-garden/images/icons/sound.svg": "b74088a3",
   "zen-garden/images/icons/tilt.svg": "f28e1de3",
-  "zen-garden/index.html": "960c35d7",
+  "zen-garden/index.html": "cc71e76d",
   "zen-garden/js/auto/gardener.js": "16f43d59",
   "zen-garden/js/auto/paths.js": "6647110a",
   "zen-garden/js/auto/patterns.js": "d91a987a",
@@ -340,7 +340,7 @@ const FILES = {
   "zen-garden/js/sim/tools.js": "47934e88",
   "zen-garden/js/sound/listen.js": "ea846fa6",
   "zen-garden/js/sound/speaker.js": "1468516b",
-  "zen-garden/js/sound/voice.js": "ca5e7e5f",
+  "zen-garden/js/sound/voice.js": "7a3468b0",
   "zen-garden/js/state.js": "0fb9a5ab",
   "zen-garden/js/storage.js": "4b692591",
   "zen-garden/js/ui/choices.js": "899e6817",

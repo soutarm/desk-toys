@@ -60,4 +60,4 @@ Light from, in Settings, says where the light is. With Tilt light on, `js/input/
 
 ## Sound
 
-`js/sound/` makes the sound from what the tool is doing. Sand is thousands of tiny ticks, as grains knock together, and each tool has its own pitch in `voice.js`. Rocks land with a thud, and the breeze can be heard as it smooths the sand. Nothing is recorded.
+`js/sound/` makes the sound from what the tool is doing. Sand is a soft, even hiss with fine grains sprinkled on top, made like the froth in Blue Ocean, and each tool has its own pitch in `voice.js`. Rocks land with a thud, and the breeze can be heard as it smooths the sand. Nothing is recorded.
