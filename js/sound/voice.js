@@ -59,9 +59,40 @@ class Brush {                                   // a puff of soft hiss, for sand
   }
 }
 
+class Throat {                                  // one animal calling
+  constructor(rate) { this.rate = rate; this.call = null; this.time = 0; this.at = 0; this.loud = 0; this.air = new Filter(rate, 800, 2); this.parts = Array.from({length: 18}, () => 0); }
+  sing(call) { this.call = call; this.time = 0; }
+  // Each point of the song is [seconds, pitch, loudness], and it glides from one to the next
+  now() {
+    const {song} = this.call, k = song.findIndex(([when]) => when > this.time); if (k < 1) return [song.at(-1)[1], 0];
+    const [a, low, soft] = song[k - 1], [b, high, strong] = song[k], t = (this.time - a) / (b - a), ease = t * t * (3 - 2 * t); return [low + (high - low) * ease, soft + (strong - soft) * ease];
+  }
+  play(left, right) {
+    if (!this.call) return;
+    const n = left.length, {size, mouth, breath, shake, rasp, song} = this.call, [base, loud] = this.now(), pitch = base * (1 + shake * Math.sin(TAU * 5.5 * this.time) + rasp * .012 * noise());
+    // How much of each overtone the mouth lets through: mouth is a list of [pitch, width, strength]
+    const share = this.parts.map((_, k) => { const f = pitch * (k + 1); return f > this.rate * .4 ? 0 : mouth.reduce((sum, [centre, wide, strength]) => sum + strength / (1 + ((f - centre) / wide) ** 2), 0) / (1 + k * .25); });
+    const steps = share.map((to, k) => (to - this.parts[k]) / n), turn = TAU * pitch / this.rate, quick = 1 / (.005 * this.rate); this.air.tune(pitch * 2, 2);
+    for (let i = 0; i < n; i++) {
+      this.at += turn; this.loud += (loud - this.loud) * quick; let v = 0;
+      for (let k = 0; k < share.length; k++) { this.parts[k] += steps[k]; if (this.parts[k] > .002) v += Math.sin(this.at * (k + 1)) * this.parts[k]; }
+      this.air.run(noise()); v = (v * (1 - rasp * .5 * (1 + Math.sin(this.at * .5)) * .5) + this.air.band * breath) * this.loud * size; left[i] += v; right[i] += v;
+    }
+    this.at %= TAU * 2; this.time += n / this.rate; if (this.time > song.at(-1)[0] + .05) this.call = null;
+  }
+}
+// Cock-a-doodle-doo
+const ROOSTER = {size: .14, breath: .25, shake: 0, rasp: .55, mouth: [[1500, 650, 1], [2900, 700, .55], [700, 400, .35]], song: [
+  [0, 430, 0], [.04, 560, .8], [.13, 640, .7], [.17, 600, 0], [.2, 640, 0], [.23, 720, .75], [.31, 740, .6], [.35, 720, .1],
+  [.39, 800, .9], [.52, 880, .9], [.57, 760, .25], [.62, 820, .7], [.7, 800, .2], [.76, 860, 1], [.95, 960, 1], [1.25, 930, .95], [1.55, 760, .6], [1.78, 560, 0]]};
+// Hoo. Hu-hu, hoooo
+const OWL = {size: .18, breath: .5, shake: .006, rasp: 0, mouth: [[440, 260, 1], [900, 200, .14]], song: [
+  [0, 400, 0], [.09, 440, .9], [.3, 436, .8], [.46, 400, 0], [.86, 410, 0], [.91, 430, .6], [.98, 420, .05], [1.03, 425, .05], [1.09, 440, .7], [1.17, 425, .1],
+  [1.24, 430, .15], [1.36, 462, 1], [1.75, 450, .85], [2.15, 392, 0]]};
+
 // One to a bar: what the bass plays, and the soft notes held under everything
 const CHORDS = [[53, [57, 60, 64]], [52, [55, 60, 64]], [50, [57, 60, 65]], [57, [55, 60, 64]], [53, [57, 60, 64]], [52, [55, 60, 64]], [55, [55, 60, 62]], [48, [55, 60, 64]]];
-const SCALE = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84];
+const SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];       // the tune, kept mostly above the notes that the name and the buttons play
 const RHYTHMS = [[0, 3, 6, 10], [0, 4, 6, 12], [2, 4, 8, 11], [0, 6, 8, 14], [0, 2, 4, 10], [0, 6, 12]], ENDS = [[0, 8], [0, 4], [0]];       // in sixteenths of a bar
 // Who plays in each group of eight bars. After the last it goes back to the second.
 const PLAYERS = [{tune: .8}, {tune: 1, lamp: 1}, {tune: 1, lamp: 1, cradle: 1, sand: .7}, {tune: 1, lamp: 1, cradle: 1, sand: 1, fidget: 1}, {tune: .55, sand: .5, wave: 1, cradle: .6}, {tune: 1, lamp: 1, cradle: 1, sand: 1, fidget: 1, pair: 1, wave: .7}];
@@ -69,8 +100,7 @@ const PLAYERS = [{tune: .8}, {tune: 1, lamp: 1}, {tune: 1, lamp: 1, cradle: 1, s
 const thump = (voice, pitch, loud) => { voice.dry.add(pitch, 34, loud, 0, -.25, 50); voice.dry.add(pitch * 2.7, 70, loud * .35); voice.sand.puff(loud * .12, 200, 45); };
 const ROOM = {
   letter: (voice, note) => voice.thumb(72 + note, .26, note / 12 - .5),
-  night: voice => [76, 72, 67, 64].forEach((note, i) => voice.at(i * .2, () => voice.thumb(note, .22 - i * .02, .3 - i * .2))),
-  day: voice => [64, 67, 72, 76, 79].forEach((note, i) => voice.at(i * .11, () => voice.thumb(note, .2, i * .2 - .4))),
+  night: voice => voice.throat.sing(OWL), day: voice => voice.throat.sing(ROOSTER),
   lift: voice => voice.sand.puff(.05, 120, 30), slide: voice => voice.dry.add(430, 60, .07),
   book: voice => thump(voice, 185, .34), pot: voice => { thump(voice, 150, .3); voice.dry.add(1240, 40, .09); },
   flower: (voice, note) => { voice.sand.puff(.06, 60, 14); voice.at(.05, () => voice.thumb([72, 76, 79][note - 1] || 72, .2)); }, leaves: voice => voice.sand.puff(.13, 50, 9),
@@ -81,7 +111,7 @@ const STEP = 60 / 74 / 4;                       // seconds in a sixteenth
 
 export class Voice {
   constructor(rate) {
-    this.rate = rate; this.rings = new Rings(rate, 120); this.dry = new Rings(rate, 40); this.room = new Room(rate); this.sand = new Brush(rate, 3600, 9000); this.wave = new Brush(rate, 500, 2600);
+    this.rate = rate; this.rings = new Rings(rate, 120); this.dry = new Rings(rate, 40); this.room = new Room(rate); this.throat = new Throat(rate); this.sand = new Brush(rate, 3600, 9000); this.wave = new Brush(rate, 500, 2600);
     this.music = 0; this.level = 0; this.step = 0; this.wait = 0; this.group = 0; this.later = []; this.clock = 0; this.pads = [[], []]; this.pad = 0;
   }
   hear({music, play, note = 0}) {
@@ -108,7 +138,7 @@ export class Voice {
     if (s === 0) { this.pad ^= 1; this.pads[this.pad] = chord.map(note => ({turn: TAU * pitchOf(note) / this.rate, at: chance() * TAU, other: chance() * TAU, slow: .1 + .15 * chance()})); }
     for (const note of this.tune[bar]) if (note.step === s && chance() < .96) {
       let key = SCALE[note.at]; if (s === 0) key = SCALE.filter(k => chord.some(c => (c - k) % 12 === 0)).sort((p, q) => Math.abs(p - key) - Math.abs(q - key))[0] || key;       // starts each bar on a note of the chord
-      const side = (note.at / SCALE.length - .5) * .7, loud = .2 * note.loud * who.tune; this.at(loose(), () => this.thumb(key, loud, side));
+      const side = (note.at / SCALE.length - .5) * .7, loud = .18 * note.loud * who.tune; this.at(loose(), () => this.thumb(key, loud, side));
       if (who.pair && s % 8 === 0) this.at(loose() + .02, () => this.thumb(SCALE[Math.max(0, note.at - 2)], loud * .6, -side));
     }
     if (who.lamp && (s === 0 || s === 10 && bar % 2 || s === 6 && bar === 3)) this.at(0, () => this.bloop(s === 10 ? bass + 7 : bass, .3 * who.lamp, -.1));
@@ -135,7 +165,7 @@ export class Voice {
     this.level += (this.music - this.level) * Math.min(1, time * (this.music ? 2.5 : 5));
     if (this.music) { this.wait -= time; while (this.wait <= 0) { this.wait += STEP; this.play16(); } }
     if (this.later.length) { const due = this.later.filter(({when}) => when <= this.clock); if (due.length) { this.later = this.later.filter(({when}) => when > this.clock); for (const {call} of due) call(); } }
-    this.rings.play(left, right); this.wave.play(left, right);
+    this.rings.play(left, right); this.wave.play(left, right); this.throat.play(left, right);
     this.pads.forEach((pad, k) => {
       for (const note of pad) { note.loud ??= 0; const to = k === this.pad ? this.level * .03 : 0, step = (to - note.loud) * Math.min(1, time * 1.1) / n;
         for (let i = 0; i < n; i++) {

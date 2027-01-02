@@ -29,6 +29,11 @@
   inherits: true;
   initial-value: #b8651a;
 }
+@property --glow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 @property --words {
   syntax: "<color>";
   inherits: true;
@@ -330,8 +335,27 @@
 }
 
 /* the name: a colour and a note for each letter. The white edges all lie behind the letters, so they join into one outline. */
+/* By day the name has a shadow. At night a light comes on behind it: --glow goes from 0 to 1 and the shadow turns into its light. */
 h1 {
-  filter: drop-shadow(0 0.05em 0.05em #0f244880);
+  filter: drop-shadow(0 calc(0.05em * (1 - var(--glow))) calc(0.05em + 0.03em * var(--glow)) color-mix(in srgb, #0f244880, #ffdf9a calc(100% * var(--glow))))
+    drop-shadow(0 0 0.24em rgb(255 190 92 / calc(0.85 * var(--glow))));
+  transition: --glow 0.35s;
+}
+.night h1 {
+  --glow: 1;
+}
+.night.switched h1 {
+  animation: light 1.5s linear;
+}
+@keyframes light {
+  0%, 14% { --glow: 0; }
+  18% { --glow: 0.7; }
+  26% { --glow: 0.25; }
+  38% { --glow: 0.85; }
+  46% { --glow: 0.5; }
+  62% { --glow: 1; }
+  72% { --glow: 0.8; }
+  100% { --glow: 1; }
 }
 .word span::before {
   content: attr(data-letter);
@@ -402,7 +426,16 @@ h1 {
     --wide: calc(200 * var(--big));
   }
 }
+/* The picture is a little wider than the plant, to leave room for the leaves to sway */
+#plant > img:first-child {
+  width: calc(100% * 54 / 46);
+  max-width: none;
+  margin-left: calc(-100% * 4 / 46);
+}
 @media (prefers-reduced-motion: reduce) {
+  .night.switched h1 {
+    animation: none;
+  }
   :root {
     --dusk: 0.2s;
   }

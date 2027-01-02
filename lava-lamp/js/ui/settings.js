@@ -21,7 +21,8 @@ function apply() {
   const value = Object.fromEntries(Object.keys(SAVED_AS).map(id => [id, +$(id).value]));
   settings.waxHue = value['wax-hue']; settings.lightHue = value['light-hue'];
   settings.amount = value.amount / 100; settings.heat = value.heat / 100; settings.size = value.size / 100 * USUAL_SIZE;
-  for (const id of ['amount', 'heat', 'size']) showSlider(id, value[id] + '%');
+  for (const id of ['heat', 'size']) showSlider(id, value[id] + '%');
+  showSlider('amount', Math.round(value.amount / $('amount').max * 100) + '%');       // the slider counts how much of the glass is wax. Full is shown as 100%.
   showHue('wax-hue'); showHue('light-hue'); showLamps();
 }
 const save = () => { for (const id in SAVED_AS) store.set(SAVED_AS[id], $(id).value); };
