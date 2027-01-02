@@ -56,7 +56,6 @@ async function start() {
   canvas.addEventListener('webglcontextrestored', () => { initRenderer(); drawn = ''; });
   try { await loadAssets(); }
   catch { hideLoader(); return say('Some of the block did not load. Check your connection, then reload the page.', 60000); }
-  for (let i = 0; i < 300; i++) step(1 / 60); takeEvents();         // lets the magnetic balls find their places before anyone sees them
   initRenderer(); last = performance.now(); frame(last); hideLoader(); startHint();
   document.addEventListener('visibilitychange', watch); watch();
 }

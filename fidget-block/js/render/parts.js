@@ -1,10 +1,10 @@
 // What is on each side of the block, and where. Every part is a shape, a place on its side, and a look.
-import {lathe, knob, dome, ring, ball, box} from './meshes.js';
+import {cog, knob, dome, ring, ball, box} from './meshes.js';
 import * as click from '../sim/click.js';
 import * as pop from '../sim/pop.js';
 import * as spin from '../sim/spin.js';
 import * as turn from '../sim/turn.js';
-import * as roll from '../sim/roll.js';
+import * as gears from '../sim/gears.js';
 import * as slide from '../sim/slide.js';
 
 const SPINNER = .56;                         // from the middle of the spinner to the middle of each arm
@@ -15,7 +15,7 @@ export const SHAPES = {
   seat: () => ring(pop.RADIUS - .005, pop.RADIUS + .035, .035), bubble: () => dome(pop.RADIUS, .19),
   axle: () => knob(.15, .3, .05), arm: () => box(.15, SPINNER / 2, .055, .05), lobe: () => ring(.13, .285, .16), weight: () => knob(.135, .115, .03), hub: () => ring(.13, .27, .19),
   dialBase: () => ring(turn.REACH - .04, turn.REACH + .1, .05), dial: () => knob(turn.REACH - .1, .3, .06, 240, turn.NOTCHES, .022), pit: () => knob(turn.ball.r + .03, .305, .002), socket: () => ring(turn.ball.r, turn.ball.r + .07, .035), roller: () => ball(turn.ball.r), spot: () => dome(.04, .008), mark: () => box(.035, .11, .02, .018), dot: () => dome(.022, .02),
-  rim: () => ring(roll.TRAY, roll.TRAY + .085, .13), tray: () => lathe([[roll.TRAY + .02, 0], [roll.TRAY + .02, .008], [0, .008]], 64), ball: () => ball(roll.RADIUS),
+  ...Object.fromEntries(gears.GEARS.flatMap(({teeth, r}, i) => [['cog' + i, () => cog(r - .004, .17, teeth, gears.DEEP)], ['dish' + i, () => ring(r * .36, r * .8, .185)]])), pin: () => knob(.07, .23, .03), hole: () => knob(.034, .19, .003),
   track: () => box(.84, .235, .035, .034), groove: () => box(.72, .05, .012, .011), stop: () => dome(.028, .016), knob: () => knob(slide.KNOB, .24, .06, 96, 12, .02), cap: () => knob(slide.KNOB * .62, .255, .02)
 };
 
@@ -25,7 +25,6 @@ const towards = ([x, y, z]) => { const k = Math.abs(z) < .9 ? [0, 0, 1] : [1, 0,
 const spun = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1]; };       // columns
 const tipped = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; };
 const flat = (high, wide = 1) => [wide, 0, 0, 0, wide, 0, 0, 0, high];
-const STEEL = {tint: [.93, .95, .97], metal: 1, rough: .02};
 
 // add(shape, x, y, height, look, own turn). looks: the colours chosen in Settings.
 const DRAW = {
@@ -48,7 +47,12 @@ const DRAW = {
     add('mark', -Math.sin(a) * r, Math.cos(a) * r, .3, pale, spun(a));
     for (let i = 0; i < turn.NOTCHES; i++) { const b = i * turn.NOTCH; add('dot', Math.sin(b) * (turn.REACH + .03), Math.cos(b) * (turn.REACH + .03), .045, pale); }
   },
-  Roll(add, {dark, second}) { add('tray', 0, 0, 0, dark); add('rim', 0, 0, 0, second); for (const b of roll.balls) add('ball', b.x, b.y, roll.RADIUS + .008, STEEL); },
+  Gears(add, {dark, second, third, pale}) {
+    gears.GEARS.forEach((gear, i) => {
+      const {x, y, r} = gear, a = gears.angleOf(gear), look = [second, third, pale][i], holes = [6, 4, 3][i]; add('cog' + i, x, y, .02, look, spun(a)); add('dish' + i, x, y, .02, look); add('pin', x, y, .02, i === 2 ? second : pale);
+      for (let k = 0; k < holes; k++) { const b = a + k * 2 * Math.PI / holes; add('hole', x + Math.cos(b) * r * .58, y + Math.sin(b) * r * .58, .02, dark); }
+    });
+  },
   Slide(add, {dark, second, third, pale}) {
     slide.TRACKS.forEach((y, i) => {
       add('track', 0, y, 0, dark); add('groove', 0, y, .036, {tint: [.01, .01, .012], metal: 0, rough: .4});

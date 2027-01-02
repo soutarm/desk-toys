@@ -6,13 +6,13 @@ import * as click from './click.js';
 import * as pop from './pop.js';
 import * as spin from './spin.js';
 import * as turn from './turn.js';
-import * as roll from './roll.js';
+import * as gears from './gears.js';
 import * as slide from './slide.js';
 
 // Each side: what is on it, and its right, up and outward directions on the block
 export const SIDES = [
   {name: 'Click', play: click, right: [1, 0, 0], up: [0, 1, 0], out: [0, 0, 1]},
-  {name: 'Roll', play: roll, right: [0, 0, -1], up: [0, 1, 0], out: [1, 0, 0]},
+  {name: 'Gears', play: gears, right: [0, 0, -1], up: [0, 1, 0], out: [1, 0, 0]},
   {name: 'Spin', play: spin, right: [-1, 0, 0], up: [0, 1, 0], out: [0, 0, -1]},
   {name: 'Slide', play: slide, right: [0, 0, 1], up: [0, 1, 0], out: [-1, 0, 0]},
   {name: 'Pop', play: pop, right: [1, 0, 0], up: [0, 0, -1], out: [0, 1, 0]},

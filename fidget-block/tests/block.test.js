@@ -6,7 +6,7 @@ import * as click from '../js/sim/click.js';
 import * as pop from '../js/sim/pop.js';
 import * as spin from '../js/sim/spin.js';
 import * as turn from '../js/sim/turn.js';
-import * as roll from '../js/sim/roll.js';
+import * as gears from '../js/sim/gears.js';
 import {LEVEL} from '../js/sim/rolling.js';
 import * as slide from '../js/sim/slide.js';
 import {takeEvents} from '../js/sim/events.js';
@@ -16,7 +16,7 @@ const kinds = () => takeEvents().map(e => e.kind);
 
 test('every side can be reached, and four turns come back to the start', () => {
   const seen = []; for (let i = 0; i < 4; i++) { B.rollOver('y', -1); run(2); seen.push(B.frontSide().name); }
-  assert.deepEqual(seen, ['Roll', 'Spin', 'Slide', 'Click']);
+  assert.deepEqual(seen, ['Gears', 'Spin', 'Slide', 'Click']);
   B.rollOver('x', 1); run(2); assert.equal(B.frontSide().name, 'Pop'); B.rollOver('x', -1); B.rollOver('x', -1); run(2); assert.equal(B.frontSide().name, 'Turn'); B.rollOver('x', 1); run(2); assert.equal(B.frontSide().name, 'Click');
 });
 test('hurried turns in mixed directions still land square', () => {
@@ -26,7 +26,7 @@ test('hurried turns in mixed directions still land square', () => {
 test('only the side facing you is heard and felt', () => {
   for (const way of ['y', 'x']) for (let i = 0; i < 4 && B.frontSide().name !== 'Click'; i++) { B.rollOver(way, 1); run(2); }
   assert.equal(B.frontSide().name, 'Click'); takeEvents();
-  roll.press(0, 0); roll.release(); Object.assign(roll.balls[0], {x: -.5, y: .2, vx: 3, vy: -1}); spin.spinner.speed = 20; run(3); assert.deepEqual(kinds(), []); spin.spinner.speed = 0;
+  gears.train.speed = 40; spin.spinner.speed = 20; run(3); assert.deepEqual(kinds(), []); spin.spinner.speed = 0;
 });
 test('a small drag springs back and a flick carries over', () => {
   const was = B.frontSide(); B.grab('y'); B.drag(.4); B.drop(0); run(2); assert.equal(B.frontSide(), was);
@@ -71,21 +71,33 @@ test('a slider clings to a stop, then jumps to the next', () => {
   slide.move(-slide.GAPS[0] + slide.GAPS[0] * .7); run(.5, slide.step); assert.ok(slide.sliders[0].at + slide.GAPS[0] > slide.GAPS[0] * .8, 'jumps'); slide.release(); run(1, slide.step);
   assert.deepEqual(kinds(), ['snap']); assert.ok(Math.abs(slide.sliders[0].at) < 1e-6);
 });
-const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) - 2 * roll.RADIUS;
 test('the second slider has twice as many stops', () => {
   assert.equal(slide.STOPS[1], 2 * slide.STOPS[0]); slide.press(-slide.END, -.36); slide.move(-slide.END); run(1, slide.step); takeEvents();
   for (let x = -slide.END; x <= slide.END + .01; x += .01) { slide.move(x); slide.step(1 / 60); } slide.release(); run(1, slide.step);
   assert.deepEqual(kinds(), Array(9).fill('step')); assert.ok(Math.abs(slide.sliders[1].at - slide.END) < 1e-6);
 });
-test('magnetic balls snap together, stay in the tray and settle', () => {
-  const [a, b] = roll.balls; roll.press(0, 0); roll.release(); roll.balls.forEach((ball, i) => Object.assign(ball, {x: i < 2 ? i * .5 - .25 : -.7 + i * .36, y: i < 2 ? .4 : -.4, vx: 0, vy: 0})); takeEvents();
-  run(3, roll.step); assert.ok(gap(a, b) < .01, 'gap ' + gap(a, b)); assert.ok(kinds().includes('steel')); assert.equal(run(6, roll.step), false);
-  for (const ball of roll.balls) assert.ok(Math.hypot(ball.x, ball.y) <= roll.TRAY - roll.RADIUS + 1e-6);
+const rim = (g, angle, share = .8) => [g.x + Math.cos(angle) * g.r * share, g.y + Math.sin(angle) * g.r * share], rest = () => { run(20, gears.step); Object.assign(gears.train, {at: 0, speed: 0}); run(.1, gears.step); takeEvents(); };
+test('the gears fit: neighbours touch, the ends do not, and all are on the block', () => {
+  const [l, m, s] = gears.GEARS, apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r;
+  assert.ok(Math.abs(apart(l, m)) < 1e-9 && Math.abs(apart(m, s)) < 1e-9); assert.ok(apart(l, s) > 2 * gears.DEEP, 'ends ' + apart(l, s));
+  for (const g of gears.GEARS) assert.ok(Math.max(Math.abs(g.x), Math.abs(g.y)) + g.r + gears.DEEP < .88, 'inside');
 });
-test('a slow drag brings neighbours along, and a sharp one breaks away', () => {
-  const set = () => { roll.balls.forEach((ball, i) => Object.assign(ball, i < 2 ? {x: -.4 + i * .35, y: 0, vx: 0, vy: 0} : {x: .1 + (i - 3) * .36, y: -.6, vx: 0, vy: 0})); };
-  const [a, b] = roll.balls; set(); roll.press(b.x, 0); for (let i = 0; i < 120; i++) { roll.move(-.05 + i * .003, 0); roll.step(1 / 60); } assert.ok(gap(a, b) < .02, 'follows ' + gap(a, b)); roll.release();
-  set(); roll.press(b.x, 0); roll.move(.6, .1); let most = 0; for (let i = 0; i < 12; i++) { roll.step(1 / 60); most = Math.max(most, gap(a, b)); } roll.release(); assert.ok(most > .08, 'breaks ' + most);
+test('a tooth always meets a gap, however far they have turned', () => {
+  const wave = (g, angle) => Math.cos((angle - gears.angleOf(g)) * g.teeth);           // 1 on a tooth, -1 in a gap
+  for (const at of [0, .2, .5, 3.3, -7.8]) { gears.train.at = at; for (const [a, b] of [[0, 1], [1, 2]].map(pair => pair.map(i => gears.GEARS[i]))) { const way = Math.atan2(b.y - a.y, b.x - a.x); assert.ok(Math.abs(wave(a, way) + wave(b, way + Math.PI)) < 1e-6, at + ''); } }
+  rest();
+});
+test('turning any gear turns them all, neighbours the other way, with a click for each tooth', () => {
+  for (const g of gears.GEARS) {
+    rest(); const was = gears.GEARS.map(gears.angleOf); gears.press(...rim(g, 0)); for (let i = 1; i <= 60; i++) { gears.move(...rim(g, i / 60 * Math.PI / 2), false, 1 / 60); gears.step(1 / 60); } for (let i = 0; i < 30; i++) gears.step(1 / 60); gears.release();
+    const turned = gears.GEARS.map((other, i) => gears.angleOf(other) - was[i]); assert.ok(Math.sign(turned[0]) === -Math.sign(turned[1]) && Math.sign(turned[1]) === -Math.sign(turned[2]));
+    assert.equal(Math.sign(turned[gears.GEARS.indexOf(g)]), 1, 'follows the finger'); assert.ok(Math.abs(kinds().length - g.teeth / 4) <= 1);
+  }
+});
+test('a flick keeps them going, they settle on a tooth, and a tap gives a push', () => {
+  rest(); gears.train.speed = 90; assert.equal(run(1, gears.step), true); assert.ok(gears.train.at > 50); assert.equal(run(15, gears.step), false); assert.equal(gears.train.at, Math.round(gears.train.at));
+  rest(); gears.press(...rim(gears.GEARS[2], 1)); gears.release(); run(1, gears.step); assert.ok(gears.train.at > 8); rest();
+  assert.equal(gears.press(.7, -.75), false, 'beside them'); assert.equal(gears.press(-.8, .8), false);
 });
 
 // Two people. a and b are their fingers.
@@ -94,10 +106,9 @@ test('two people: a slider each', () => {
   slide.press(slide.sliders[0].at, .36, a); slide.press(slide.sliders[1].at, -.36, b); slide.move(slide.END, 0, false, .016, a); slide.move(-slide.END, 0, false, .016, b); run(1, slide.step);
   assert.ok(slide.sliders[0].at > .6 && slide.sliders[1].at < -.6); slide.release(a); slide.move(0, 0, false, .016, b); run(1, slide.step); assert.ok(slide.sliders[0].at > .6 && Math.abs(slide.sliders[1].at) < .08); slide.release(b);
 });
-test('two people: a tug of war over the magnetic balls', () => {
-  roll.balls.forEach((ball, i) => Object.assign(ball, {x: i * .33 - .5, y: 0, vx: 0, vy: 0})); const [first, second] = roll.balls;
-  roll.press(first.x, 0, a); roll.press(first.x + .05, 0, b); roll.release(b); roll.press(second.x, 0, b); roll.move(-.55, .1, false, .016, a); roll.move(.5, .4, false, .016, b); run(1, roll.step);
-  assert.ok(Math.hypot(first.x + .55, first.y - .1) < .15 && Math.hypot(second.x - .5, second.y - .4) < .2); roll.release(a); roll.release(b); run(5, roll.step);
+test('two people: pulling the gears opposite ways holds them still', () => {
+  rest(); const [l, , m] = gears.GEARS; gears.press(...rim(l, 1), a); gears.press(...rim(m, 1), b);
+  for (let i = 1; i <= 30; i++) { gears.move(...rim(l, 1 + i * .01), false, .016, a); gears.move(...rim(m, 1 - i * .01 * l.teeth / m.teeth), false, .016, b); gears.step(.016); } assert.ok(Math.abs(gears.train.at) < .2); gears.release(a); gears.release(b); rest();
 });
 test('two people: a button is up only when both have let go', () => {
   takeEvents(); click.press(.42, .4, a); click.press(.42, .4, b); click.release(a); run(.3, click.step); assert.ok(click.buttons[0].at > .9); click.release(b); run(1, click.step); assert.equal(click.buttons[0].at, 0);

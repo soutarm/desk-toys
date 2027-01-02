@@ -8,7 +8,7 @@ A chunky block with something to fidget with on each side. Swipe beside whatever
 | Pop | Nine bubbles. Pop them all and they come back in a wave |
 | Spin | A spinner to flick or tap |
 | Turn | A dial with magnetic notches. The ball in the middle rolls any way and clicks when it is pressed |
-| Roll | Five magnetic balls that snap together and pull apart |
+| Gears | Three gears in a row. Turn any one and they all go, clicking at every tooth |
 | Slide | Two sliders that cling to each stop and jump to the next. The second has twice as many |
 
 ```
@@ -31,7 +31,11 @@ tests/
 
 ## How the magnets work
 
-Notches and stops share one line, `cling` in `sim/ease.js`: near a stop things hold on, and half way to the next they jump across. The balls are different. `sim/roll.js` pulls every pair together, harder the closer they are, so a slow drag brings neighbours along and a sharp one breaks away.
+Notches and stops share one line, `cling` in `sim/ease.js`: near a stop things hold on, and half way to the next they jump across. The gears use it too, for each tooth.
+
+## The gears
+
+`sim/gears.js` keeps one number, how many teeth have gone past, and works out how each gear stands from that, so they can never slip. They are a chain, because three gears that all touch each other lock. To add one, put it beside the last with `beside`, and keep `TOOTH` the same.
 
 ## Several people
 
