@@ -40,7 +40,7 @@
   initial-value: #17325c;
 }
 :root {
-  --dusk: 1.4s;
+  --dusk: 0s; /* how long dusk and dawn take. None as the page opens, so that nothing slides into place. */
   --dim: 1;
   transition:
     --wall var(--dusk),
@@ -50,6 +50,9 @@
     --side var(--dusk),
     --drawer var(--dusk),
     --words var(--dusk);
+}
+:root.switched {
+  --dusk: 1.4s;
 }
 :root.night {
   --wall: #2c4273;
@@ -494,7 +497,7 @@ h1 {
   .night.switched h1 {
     animation: none;
   }
-  :root {
+  :root.switched {
     --dusk: 0.2s;
   }
   .thing,

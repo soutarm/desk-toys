@@ -148,7 +148,7 @@ export class Voice {
     if (plays('percussion') && s % 4 === 2) this.at(late, () => this.sand.puff(.05 * (.7 + .3 * chance()), 90, 26));
     if (plays('percussion') && s % 8 === 4) this.at(0, () => this.sand.puff(.085, 60, 15));
     if (plays('percussion') && bar % 4 === 3 && [10, 12, 13, 14].includes(s)) this.at(late, () => this.pop(.07, 1 + (s - 10) * .09, .3));
-    if (plays('background') && s === 0 && bar % 4 === 0) this.at(0, () => this.wave.puff(.17, .8, .55));
+    if (plays('background') && s === 0 && bar % 4 === 0) this.at(0, () => this.wave.puff(.08, .8, .55));
     if (++this.step % 128 === 0) this.compose();
   }
 
