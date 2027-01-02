@@ -2,7 +2,7 @@
 import {clamp} from './config.js';
 import {settings, state} from './state.js';
 import {lookAt} from './frame.js';
-import {step} from './sim/machine.js';
+import {mess, step} from './sim/machine.js';
 import {bringBack, keepCream} from './keep.js';
 import {wipe} from './sim/cream.js';
 import {note, takeEvents} from './sim/events.js';
@@ -39,7 +39,7 @@ function frame(now) {
   if (events.some(({kind}) => kind === 'dock')) did('swipe'); else if (events.some(({kind}) => kind === 'pull')) did('pour');
   if (wasBusy && !busy) keepCream(); wasBusy = busy;
   // nothing is drawn while nothing moves, which saves the battery
-  const looks = [settings.look, settings.scoop, settings.hue, ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join(); if (!busy && looks === drawn) return;
+  const looks = [settings.look, settings.scoop, settings.hue, ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join(); if (!busy && !mess.melting && looks === drawn) return;
   draw(state.view); drawn = busy ? '' : looks;
 }
 

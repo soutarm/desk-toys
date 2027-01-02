@@ -6,9 +6,9 @@ import {scoops} from '../looks.js';
 import {EDGE, NOZZLE, STEP, outOf} from './place.js';
 
 export const MOST = 3400, THICK = .128, LINK = .08;          // MOST: beads. LINK: from one to the next
-const APART = .18, GRAVITY = 9, DRAG = 5.1, SLICE = 1 / 120, CELL = .28, SLOTS = 8192, LOOSE = 1.9, SNAP = 2.7, SHORT = 7, NEAR = .155, CLING = .26, PULL = .002, THICKNESS = 30, SLOW = 5, DROP = 400;       // APART: how close two parts of the rope can lie. LOOSE, SNAP: how far it can be drawn out before it pulls, and before it breaks. SHORT: a shorter piece than this is a lump. NEAR: how close loose ones lie. CLING, PULL: how far apart they still draw together, and how hard. THICKNESS: how much they drag each other along. SLOW: how much holds them back as they fall.
+const APART = .18, GRAVITY = 9, DRAG = 5.1, SLICE = 1 / 120, CELL = .28, SLOTS = 8192, LOOSE = 1.9, SNAP = 2.7, SHORT = 7, NEAR = .155, CLING = .275, PULL = .0024, THICKNESS = 42, SLOW = 5, DROP = 400;       // APART: how close two parts of the rope can lie. LOOSE, SNAP: how far it can be drawn out before it pulls, and before it breaks. SHORT: a shorter piece than this is a lump. NEAR: how close loose ones lie. CLING, PULL: how far apart they still draw together, and how hard. THICKNESS: how much they drag each other along. SLOW: how much holds them back as they fall.
 const many = (k = 1, Kind = Float32Array) => new Kind(MOST * k);
-export const cream = {n: 0, at: many(3), colours: many(3), joined: many(1, Uint8Array), still: many(1, Uint8Array), set: many(1, Uint8Array), loose: many(1, Uint8Array), from: Infinity, to: -1, dropped: 0};       // joined: to the one before. still: 0 moving, 1 resting, 2 resting on the desk. set: which three colours it was poured in, and colours: how much of each, or the colour itself once it is loose. from, to: which have changed since they were last drawn
+export const cream = {n: 0, at: many(3), colours: many(3), joined: many(1, Uint8Array), still: many(1, Uint8Array), set: many(1, Uint8Array), loose: many(1, Uint8Array), from: Infinity, to: -1, dropped: 0, changes: 0};       // joined: to the one before. still: 0 moving, 1 resting, 2 resting on the desk. set: which three colours it was poured in, and colours: how much of each, or the colour itself once it is loose. from, to: which have changed since they were last drawn. changes: goes up whenever something comes to rest or is taken away
 const speed = many(3), calm = many(), pulled = many(), tired = many(), was = many(3), slot = many(1, Int32Array), grid = Array.from({length: SLOTS}, () => []);
 const {at, colours, joined, still, loose} = cream; let moving = [], spare = 0; const spot = [0, 0, 0];
 export const fingers = new Map();                           // for each: a line through the scene, as a place and a direction, and how much it has moved
@@ -29,7 +29,7 @@ export function forget(count) {                             // the oldest go fir
   count = Math.min(count, cream.n); for (const [list, k] of [[at, 3], [colours, 3], [speed, 3], [joined, 1], [still, 1], [cream.set, 1], [loose, 1], [calm, 1], [pulled, 1], [tired, 1]]) list.copyWithin(0, count * k, cream.n * k);
   cream.n -= count; cream.dropped += count; joined[0] = 0; rebuild();
 }
-export function rebuild() { for (const list of grid) list.length = 0; moving = []; for (let i = 0; i < cream.n; i++) { enter(i); if (!still[i]) moving.push(i); } cream.from = 0; cream.to = Math.max(cream.n - 1, 0); }
+export function rebuild() { for (const list of grid) list.length = 0; moving = []; for (let i = 0; i < cream.n; i++) { enter(i); if (!still[i]) moving.push(i); } cream.from = 0; cream.to = Math.max(cream.n - 1, 0); cream.changes++; }
 export function wipe() { cream.dropped += cream.n; cream.n = 0; rebuild(); }          // all clean
 export function slideDesk(d) { for (let i = 0; i < cream.n; i++) if (still[i] === 2) { at[i * 3] -= d; shift(i); changed(i); } }          // the belt has moved by d, but the desk has not
 
@@ -142,7 +142,7 @@ function slice(h, shifted, held) {
   let some = false;
   for (const i of moving) {
     const a = i * 3; if (i === held) { at[a] = was[a]; at[a + 1] = was[a + 1]; at[a + 2] = was[a + 2]; continue; }
-    const soft = loose[i], grip = touched[i] > 1 ? Math.exp(-(soft ? 20 : 45) * h) : touched[i] ? Math.exp(-7 * h) : 1, most = pulled[i] ? 5 : soft ? 2 : 1.9; let fast = 0;            // it is too thick to be thrown
+    const soft = loose[i], grip = touched[i] > 1 ? Math.exp(-(soft ? 11 : 45) * h) : touched[i] ? Math.exp(-7 * h) : 1, most = pulled[i] ? 5 : soft ? 2 : 1.9; let fast = 0;            // it is too thick to be thrown
     for (let k = 0; k < 3; k++) { const v = clamp((at[a + k] - was[a + k]) / h, -most, most) * grip; speed[a + k] = v; fast += v * v; }
     tired[i] = pulled[i] ? 0 : tired[i] + h;
     if (!pulled[i] && fast < (soft ? .003 * (1 + tired[i] ** 3) : (touched[i] ? .12 : .03) * (1 + tired[i] * tired[i]))) { calm[i] += h;           // one that hangs between others comes to rest as well. The longer it has been moving, the sooner it gives up.
@@ -150,8 +150,15 @@ function slice(h, shifted, held) {
     shift(i); changed(i); if (!loose[i] && over(i)) loosen(i);
   }
   dragAlong(h);
-  if (some) moving = moving.filter(i => !still[i]); return stirred;
+  if (some) { moving = moving.filter(i => !still[i]); cream.changes++; } return stirred;
 }
+// For melt.js, which moves beads that are at rest. near: calls back for each bead closer than far, with the way from it and how far that is
+export function near(i, far, back) {
+  const a = i * 3, x = at[a], y = at[a + 1], z = at[a + 2];
+  for (let p = cell(x - far); p <= cell(x + far); p++) for (let q = cell(y - far); q <= cell(y + far); q++) for (let r = cell(z - far); r <= cell(z + far); r++) for (const j of grid[key(p, q, r)]) { if (j === i) continue; const b = j * 3, dx = x - at[b], dy = y - at[b + 1], dz = z - at[b + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d < far && d > 1e-5) back(j, dx, dy, dz, d); }
+}
+export function settle(i, place) { at.set(place, i * 3); shift(i); changed(i); }
+export function release(i) { if (!loose[i] && over(i)) { wake(i); loosen(i); } }          // drips off, if it has come over the edge
 export const busy = () => moving.length > 0;
 export const inAir = () => { let n = 0; for (const i of moving) if (!touched[i]) n++; return n; };
 export function step(dt, shifted, held = -1) {

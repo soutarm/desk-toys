@@ -1,5 +1,10 @@
 # Changes
 
+## 1.6.0 (2 January 2027)
+
+- **Soft Serve melts.** A few seconds after you stop pouring, the ice cream under the machine starts to sink, very slowly. It droops over the rim, drips, and ends up as a puddle. Cones that you have moved along do not melt.
+- The ice cream is stickier and more liquid. It holds together better when you pull it about, and glides over things instead of stopping on them.
+
 ## 1.5.3 (2 January 2027)
 
 - The last character of the Chinese title now plays a full octave above the first.

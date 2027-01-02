@@ -6,7 +6,7 @@ import {belt, drag, drop, grab, push} from '../js/sim/belt.js';
 import {LINK, MOST, THICK, add, busy, cream, fingers, rebuild, wipe} from '../js/sim/cream.js';
 import {takeEvents} from '../js/sim/events.js';
 import * as levers from '../js/sim/levers.js';
-import {step} from '../js/sim/machine.js';
+import {mess, step} from '../js/sim/machine.js';
 import {flowing, nozzle} from '../js/sim/pour.js';
 
 const run = (seconds, check = () => { }) => { let busy; for (let t = 0; t < seconds; t += 1 / 60) { busy = step(1 / 60); check(t); } return busy; };
@@ -40,7 +40,7 @@ test('a finger in the way turns the falling rope aside', () => {
 });
 test('a finger drags what has landed, and nothing else moves', () => {
   clean(); pour(3.5); run(5); const was = beads(), finger = {from: [-belt.at - .5, EDGE + .25, 5], way: [0, 0, -1], moved: [0, 0, 0], pressed: true}; fingers.set(1, finger);
-  for (let i = 0; i < 40; i++) { finger.from[0] += .025; finger.moved[0] += .025; step(1 / 60); } fingers.clear(); run(4); sound(); const moved = beads().map(([x, y, z], i) => Math.hypot(x - was[i][0], y - was[i][1], z - was[i][2])); assert.ok(Math.max(...moved) > .25, 'furthest ' + Math.max(...moved)); assert.ok(moved.some(d => d < .01), 'the bottom stays'); assert.equal(busy(), false);
+  for (let i = 0; i < 40; i++) { finger.from[0] += .025; finger.moved[0] += .025; step(1 / 60); } fingers.clear(); run(8); sound(); const moved = beads().map(([x, y, z], i) => Math.hypot(x - was[i][0], y - was[i][1], z - was[i][2])); assert.ok(Math.max(...moved) > .25, 'furthest ' + Math.max(...moved)); assert.ok(moved.some(d => d < .01), 'the bottom stays'); assert.equal(busy(), false);
 });
 test('a tap leaves a lever open, and another shuts it', () => { clean(); levers.stay(1); run(1); assert.ok(flowing() > 0); levers.stay(1); run(1); assert.equal(flowing(), 0); });
 test('what is on the belt goes with it, and what is on the desk does not', () => {
@@ -58,3 +58,7 @@ test('the oldest goes when there is too much, and it stays quick', () => {
 });
 test('solid things keep it out', () => { for (const [x, y, z] of [[0, 1.2, 0], [.2, .9, 0], [0, .35, .3], [.58, .2, .2], [.5, .02, 1.6]]) { const at = [x, y, z]; assert.ok(outOf(at, THICK, 0) > 0, [x, y, z] + ''); assert.ok(Math.hypot(at[0] - x, at[1] - y, at[2] - z) > 0); } assert.equal(outOf([0, 2, 0], THICK, 0), 0); });
 test('it can all be cleaned up at once, even while it pours', () => { clean(); levers.press(0); run(3); wipe(); assert.equal(cream.n, 0); run(1); assert.ok(cream.n > 3); levers.release(); run(3); sound(); });
+test('a swirl under the machine melts slowly, and then stops. One that has been moved along does not', () => {
+  clean(); pour(4); run(3); const top = () => { let high = 0; for (let i = 0; i < cream.n; i++) high = Math.max(high, cream.at[i * 3 + 1]); return high; }, before = top(); run(20); assert.ok(top() > before - .15, 'too fast: ' + before + ' to ' + top()); run(150); sound(); assert.ok(top() < before - .15, 'too slow: ' + before + ' to ' + top()); run(400); run(1, () => assert.equal(mess.melting, false));
+  clean(); pour(4); run(1); push(1); run(4); const kept = top(); run(60); assert.ok(Math.abs(top() - kept) < .02, kept + ' to ' + top());
+});
