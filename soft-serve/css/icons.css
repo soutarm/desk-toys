@@ -15,9 +15,6 @@
 .icon-cog {
   --icon: url("../images/icons/cog.svg");
 }
-.icon-wipe {
-  --icon: url("../images/icons/wipe.svg");
-}
 .icon-expand {
   --icon: url("../images/icons/expand.svg");
 }
@@ -35,4 +32,10 @@
 }
 .icon-tilt {
   --icon: url("../images/icons/tilt.svg");
+}
+/* The sponge has colours of its own, so that a child can tell what it is */
+.icon-sponge {
+  background: url("../images/icons/sponge.svg") center/contain no-repeat;
+  -webkit-mask: none;
+  mask: none;
 }

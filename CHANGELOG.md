@@ -1,5 +1,9 @@
 # Changes
 
+## 1.6.1 (2 January 2027)
+
+- Soft Serve's clean up button now shows a yellow sponge with soap bubbles, instead of a broom that looked like a paint brush.
+
 ## 1.6.0 (2 January 2027)
 
 - **Soft Serve melts.** A few seconds after you stop pouring, the ice cream under the machine starts to sink, very slowly. It droops over the rim, drips, and ends up as a puddle. Cones that you have moved along do not melt.
