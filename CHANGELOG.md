@@ -1,5 +1,9 @@
 # Changes
 
+## 1.5.3 (2 January 2027)
+
+- The last character of the Chinese title now plays a full octave above the first.
+
 ## 1.5.2 (2 January 2027)
 
 - When a cone is full, Soft Serve keeps pouring straight down instead of swinging wide. The extra melts, runs down the swirl and pools on the table.

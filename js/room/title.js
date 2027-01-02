@@ -1,7 +1,7 @@
-// The letters of the name play a scale, one note each. Several fingers can play at once, and slide from letter to letter.
+// The letters of the name play a scale, one note each, or a chord in Chinese. Both end an octave above where they start. Several fingers can play at once, and slide from letter to letter.
 import {happen} from './touch.js';
 
-const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];       // semitones above the first
+const NOTES = {en: [0, 2, 4, 5, 7, 9, 11, 12], zh: [0, 4, 7, 12]};       // semitones above the first
 const WORDS = {en: ['Desk', 'Toys'], zh: ['\u684c\u9762', '\u73a9\u5177']};
 const title = document.querySelector('h1'), fingers = new Map(); let letters = [];       // which letter each finger is on
 const show = () => { const pressed = new Set(fingers.values()); for (const letter of letters) letter.classList.toggle('down', pressed.has(letter)); };
@@ -18,7 +18,7 @@ let spelt = window.deskWords.language; spell(); addEventListener('desk-words', (
 
 function touch(e) {
   const under = letters.find(letter => letter === document.elementFromPoint(e.clientX, e.clientY)) || null; if (fingers.get(e.pointerId) === under) return;
-  fingers.set(e.pointerId, under); show(); if (under) happen('letter', .1, {note: SCALE[letters.indexOf(under) * (letters.length > 4 ? 1 : 2)]});
+  fingers.set(e.pointerId, under); show(); if (under) happen('letter', .1, {note: NOTES[spelt][letters.indexOf(under)]});
 }
 title.onpointerdown = e => { if (e.button) return; title.setPointerCapture(e.pointerId); touch(e); };
 title.onpointermove = e => { if (fingers.has(e.pointerId)) touch(e); };
