@@ -9,9 +9,6 @@
   -webkit-mask: var(--icon) center/contain no-repeat;
   mask: var(--icon) center/contain no-repeat;
 }
-.icon-buzz {
-  --icon: url("../images/icons/buzz.svg");
-}
 .icon-close {
   --icon: url("../images/icons/close.svg");
 }
@@ -23,9 +20,6 @@
 }
 .icon-home {
   --icon: url("../images/icons/home.svg");
-}
-.icon-info {
-  --icon: url("../images/icons/info.svg");
 }
 .icon-sound {
   --icon: url("../images/icons/sound.svg");

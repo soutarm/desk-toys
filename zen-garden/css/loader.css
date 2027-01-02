@@ -1,10 +1,6 @@
 /* What shows while everything else is on its way: colours, the home button and a small patch of sand being raked.
    The only stylesheet the page waits for, so keep it small. */
 :root {
-  --t: env(safe-area-inset-top, 0px);
-  --b: env(safe-area-inset-bottom, 0px);
-  --l: env(safe-area-inset-left, 0px);
-  --r: env(safe-area-inset-right, 0px);
   color-scheme: light dark;
   --bg: #d8c49c;
   --ink: light-dark(#33302a, #f3eee2);

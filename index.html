@@ -9,16 +9,27 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="images/favicon-48.png" sizes="48x48" type="image/png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <script src="js/turn.js?v=53f8bcd8"></script>
+  <link rel="stylesheet" href="css/turn.css?v=7f9fe49b">
   <link rel="stylesheet" href="css/fonts.css?v=36ac5a7e">
-  <link rel="stylesheet" href="css/desk.css?v=e16aa873">
-  <link rel="stylesheet" href="css/toys.css?v=a8137642">
+  <link rel="stylesheet" href="css/desk.css?v=04a46904">
+  <link rel="stylesheet" href="css/toys.css?v=ac13ead3">
   <link rel="stylesheet" href="css/picked.css?v=a5c3b082">
-  <link rel="stylesheet" href="css/apps.css?v=523e6961">
+  <link rel="stylesheet" href="css/options.css?v=34d479d6">
+  <link rel="stylesheet" href="css/apps.css?v=24558427">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Desk Toys">
   <script src="js/picked.js?v=d8241024" defer></script>
   <script src="js/apps.js?v=0c2e5be6" defer></script>
+  <!-- Written by tools/stamp.js. Do not edit by hand. -->
+  <script type="importmap">{"imports": {
+    "./js/options.js": "./js/options.js?v=c01514c2",
+    "./js/sound/speaker.js": "./js/sound/speaker.js?v=2c2ff4c0",
+    "./js/sound/voice.js": "./js/sound/voice.js?v=94786201"
+  }}</script>
+  <script type="module" src="js/options.js?v=c01514c2"></script>
+  <!-- end of stamp -->
 </head>
 <body>
   <header>
@@ -68,6 +79,33 @@
       </li>
     </ul>
   </main>
+
+  <!-- What is the same for every toy. js/options.js looks after it. -->
+  <div id="corner">
+    <button id="sound-button" aria-pressed="false"><span class="icon icon-muted"></span></button>
+    <button id="options-button" aria-label="Options" title="Options"><span class="icon icon-cog"></span></button>
+    <p id="sound-hint" role="status" hidden>Tap for sound</p>
+  </div>
+  <dialog id="options" aria-labelledby="options-title">
+    <form method="dialog">
+      <header>
+        <h2 id="options-title">Options</h2>
+        <button class="close" aria-label="Close"><span class="icon icon-close"></span></button>
+      </header>
+    </form>
+    <div id="switches">
+      <button id="sound" aria-pressed="false"><span class="icon icon-sound"></span>Sound</button>
+      <button id="music" aria-pressed="false"><span class="icon icon-music"></span>Music</button>
+      <button id="buzz" aria-pressed="false"><span class="icon icon-buzz"></span>Buzz</button>
+      <button id="turn" aria-pressed="false"><span class="icon icon-turn"></span>Auto rotate</button>
+    </div>
+    <p id="turn-note" role="status" hidden>The motion sensors are not allowed. Close this tab, open the page again and choose Allow.</p>
+    <label for="volume">Volume<input id="volume" type="range" min="0" max="100" value="60"><output for="volume"></output></label>
+    <details id="sensors">
+      <summary>Sensor details</summary>
+      <dl id="sensor-list"></dl>
+    </details>
+  </dialog>
 
   <!-- The drawers: ways to keep Desk Toys on a phone or computer. js/apps.js opens them. -->
   <nav id="apps" aria-label="Get the app" hidden>

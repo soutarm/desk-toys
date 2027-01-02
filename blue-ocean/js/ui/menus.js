@@ -2,7 +2,7 @@
 export const $ = id => document.getElementById(id);
 export const press = (element, on) => element.setAttribute('aria-pressed', on);
 
-const SHEETS = {settings: 'settings-button', toys: 'toys-button', sensors: 'sensors-button'};       // sheet: the button that opens it
+const SHEETS = {settings: 'settings-button', toys: 'toys-button'};       // sheet: the button that opens it
 const FADE_AFTER = 4000;
 const watchers = [];
 export const onSheetChange = f => watchers.push(f);        // f(name of the open sheet, or undefined)
@@ -15,7 +15,7 @@ export function showSheet(name) {                           // no name: close
 }
 function close() {                                          // and put the keyboard back where it was
   const name = openSheet(); showSheet();
-  if (name) (name === 'sensors' ? $('settings-button') : $(SHEETS[name])).focus({preventScroll: true});       // that one is inside Settings
+  if (name) $(SHEETS[name]).focus({preventScroll: true});
 }
 
 let fading;

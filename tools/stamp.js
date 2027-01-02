@@ -17,7 +17,7 @@ const list = (toy, folder) => readdirSync(new URL(`${toy}/${folder}/`, root), {r
 export function stamped(toy) {
   const read = path => readFileSync(new URL(`${toy}/${path}`, root)), files = ['js', 'css', 'shaders'].flatMap(folder => list(toy, folder));
   const hash = createHash('sha256'); for (const file of files) hash.update(file).update(read(file));
-  const v = '?v=' + hash.digest('hex').slice(0, 8), scripts = files.filter(file => file.startsWith('js/') && !/js\/(main|watch|sound\/voice)\.js/.test(file));
+  const v = '?v=' + hash.digest('hex').slice(0, 8), scripts = files.filter(file => file.startsWith('js/') && !/js\/(main|watch|turn|sound\/voice)\.js/.test(file));
   const block = [
     '<!-- Written by tools/stamp.js. Do not edit by hand. -->',
     '<script type="importmap">{"imports": {', scripts.map(file => `  "./${file}": "./${file}${v}"`).join(',\n'), '}}</script>',
@@ -34,7 +34,9 @@ export function stamped(toy) {
 const short = data => createHash('sha256').update(data).digest('hex').slice(0, 8);
 
 export function deskStamped() {                 // the desk itself: a version for each of its styles and scripts
-  return readFileSync(new URL('index.html', root), 'utf8').replace(/((?:href|src)="((?:css|js)\/[\w-]+\.(?:css|js)))(?:\?v=\w+)?"/g, (_, start, path) => `${start}?v=${short(readFileSync(new URL(path, root)))}"`);
+  const inside = readdirSync(new URL('js/', root), {recursive: true}).map(file => 'js/' + file.replaceAll('\\', '/')).filter(file => file.endsWith('.js')).sort().filter(file => !/^js\/(turn|picked|apps)\.js$/.test(file)), address = file => `./${file}?v=${short(readFileSync(new URL(file, root)))}`;
+  const block = ['<!-- Written by tools/stamp.js. Do not edit by hand. -->', '<script type="importmap">{"imports": {', inside.map(file => `  "./${file}": "${address(file)}"`).join(',\n'), '}}</script>', `<script type="module" src="${address('js/options.js').slice(2)}"></script>`, '<!-- end of stamp -->'].join('\n').replace(/^/gm, '  ');
+  return readFileSync(new URL('index.html', root), 'utf8').replace(/  <!-- Written by tools\/stamp\.js[^]*<!-- end of stamp -->/, () => block).replace(/((?:href|src)="((?:css|js)\/[\w-]+\.(?:css|js)))(?:\?v=\w+)?"/g, (_, start, path) => `${start}?v=${short(readFileSync(new URL(path, root)))}"`);
 }
 
 // Everything a browser needs, without tests, notes and tools. The Android app carries the same files.

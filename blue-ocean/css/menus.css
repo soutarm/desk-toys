@@ -1,4 +1,4 @@
-/* The sheets that open from the buttons: settings, toys, sensor details */
+/* The sheets that open from the buttons: settings and toys */
 .sheet {
   position: absolute;
   background: var(--panel);
@@ -30,7 +30,7 @@
   place-items: center;
   border-radius: 22px;
 }
-@media (max-width: 379px) {
+@container page (max-width: 379px) {
   .sheet {
     right: 12px;
     bottom: calc(138px + var(--b));
@@ -47,7 +47,7 @@
 #tabs {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 #tabs button {
   display: grid;
@@ -76,7 +76,7 @@
   display: block !important; /* base.css takes hidden things out completely */
   visibility: hidden;
 }
-@media (max-height: 420px) {
+@container page (max-height: 420px) {
   .panel[hidden] {
     display: none !important; /* no room to spare */
   }
@@ -86,21 +86,4 @@
 }
 #settings-actions {
   margin-top: 6px;
-}
-dl {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 9px 18px;
-  margin: 4px 0 6px;
-  font-size: 15px;
-}
-dt {
-  opacity: 0.75;
-}
-dd {
-  margin: 0;
-  text-align: right;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }

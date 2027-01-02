@@ -13,11 +13,9 @@ import {initMenus, openSheet, showSheet} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
 import {initSettings} from './ui/settings.js';
 import {initSound} from './ui/sound.js';
-import {initBuzz} from './ui/buzz.js';
 import {feel} from './input/feel.js';
 import {listen} from './sound/listen.js';
 import {takeEvents} from './sim/blobs.js';
-import {initSensorDetails} from './ui/sensor-details.js';
 import {startHint, endHint} from './ui/hint.js';
 import {say} from './ui/messages.js';
 import {hideLoader} from './ui/loader.js';
@@ -85,7 +83,7 @@ function watch() {
 
 async function start() {
   state.flowing = !wantsStill; running = state.flowing ? 1 : 0; angle = screenAngle();
-  initMenus(); initFullscreen(); initSettings(); initSound(); initBuzz(); initSensorDetails();
+  initMenus(); initFullscreen(); initSettings(); initSound();
   initTouch(() => { endHint(); if (openSheet()) showSheet(); });        // touching the lamp puts any menu away
   if (!gl) { hideLoader(); return say('This browser cannot draw the lamp because WebGL 2 is off.', 60000); }
   initMotion();

@@ -2,9 +2,9 @@
    Everything is measured in --u, which grows with the window, so the scene keeps its proportions.
    On a tall screen the scene is 390 units wide. On a wide one it is 1000 by 420. */
 :root {
-  --u: min(100vw / 390, 100svh / 820);
-  --desk: calc(250 * var(--u) + env(safe-area-inset-bottom));
-  --front: calc(52 * var(--u) + env(safe-area-inset-bottom)); /* the front edge of the desk, below its top */
+  --u: min(100cqw / 390, 100cqh / 820);
+  --desk: calc(250 * var(--u) + var(--b));
+  --front: calc(52 * var(--u) + var(--b)); /* the front edge of the desk, below its top */
   --ink: #17325c;
 }
 * {
@@ -20,8 +20,14 @@ body {
   color: var(--ink);
   font: 800 calc(17 * var(--u)) / 1.25 Nunito, system-ui, sans-serif;
 }
+html {
+  height: 100%;
+  overflow: hidden;
+  background: #7fdcc0;
+}
 body > * {
   position: absolute;
+  font-size: calc(17 * var(--u));
 }
 body > img {
   height: auto;
@@ -36,7 +42,7 @@ h1 {
 }
 header {
   left: calc(24 * var(--u));
-  top: calc(46 * var(--u) + env(safe-area-inset-top));
+  top: calc(46 * var(--u) + var(--t));
 }
 header p {
   position: absolute;
@@ -48,12 +54,12 @@ header p {
 }
 #window {
   right: calc(18 * var(--u));
-  top: calc(180 * var(--u) + env(safe-area-inset-top));
+  top: calc(180 * var(--u) + var(--t));
   width: calc(160 * var(--u));
 }
 #shelf {
   left: calc(24 * var(--u));
-  top: calc(212 * var(--u) + env(safe-area-inset-top));
+  top: calc(212 * var(--u) + var(--t));
   width: calc(150 * var(--u));
 }
 #desk {
@@ -96,21 +102,21 @@ header p {
   transform: rotate(-6deg);
 }
 
-@media (max-aspect-ratio: 1/1) {
+@container page (max-aspect-ratio: 1/1) {
   #mug,
   #pencil {
     display: none; /* the toys need the room */
   }
 }
-@media (min-aspect-ratio: 1/1) {
-  :root {
-    --u: min(100vw / 1000, 100svh / 420);
-    --front: calc(max(38 * var(--u), 36px) + env(safe-area-inset-bottom)); /* room for the drawers on a small phone */
+@container page (min-aspect-ratio: 1/1) {
+  body > * {
+    --u: min(100cqw / 1000, 100cqh / 420);
+    --front: calc(max(38 * var(--u), 36px) + var(--b)); /* room for the drawers on a small phone */
     --desk: calc(var(--front) + 62 * var(--u));
   }
   header {
-    left: calc(44 * var(--u) + env(safe-area-inset-left));
-    top: calc(28 * var(--u) + env(safe-area-inset-top));
+    left: calc(44 * var(--u) + var(--l));
+    top: calc(28 * var(--u) + var(--t));
   }
   h1 {
     font-size: calc(72 * var(--u));
@@ -121,22 +127,22 @@ header p {
     width: calc(150 * var(--u));
   }
   #window {
-    right: calc(50 * var(--u) + env(safe-area-inset-right));
-    top: calc(30 * var(--u) + env(safe-area-inset-top));
+    right: calc(max(88 * var(--u), 66px) + var(--r));
+    top: calc(30 * var(--u) + var(--t));
   }
   #shelf {
-    left: calc((100vw - 1000 * var(--u)) / 2 + 604 * var(--u));
-    top: calc(64 * var(--u) + env(safe-area-inset-top));
+    left: calc((100cqw - 1000 * var(--u)) / 2 + 584 * var(--u));
+    top: calc(64 * var(--u) + var(--t));
     width: calc(130 * var(--u));
   }
   #mug {
     right: auto;
-    left: calc((100vw - 1000 * var(--u)) / 2 + 66 * var(--u));
+    left: calc((100cqw - 1000 * var(--u)) / 2 + 66 * var(--u));
     bottom: calc(var(--desk) - 20 * var(--u));
   }
   #pencil {
     right: auto;
-    left: calc((100vw - 1000 * var(--u)) / 2 + 34 * var(--u));
+    left: calc((100cqw - 1000 * var(--u)) / 2 + 34 * var(--u));
     bottom: calc(var(--desk) - 46 * var(--u));
   }
 }

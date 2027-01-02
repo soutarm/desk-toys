@@ -9,7 +9,7 @@ import {allowed, permissionsReady, mustAsk, askHost, notInApp} from './permissio
 
 // Pull on the liquid in the device's own axes (x right, y to the top of the phone), in g
 export const pull = {x: 0, y: -1};
-export const readings = {heard: 0, empty: 0, asked: 'not asked', error: ''};      // for the sensor details
+const readings = {heard: 0, empty: 0};
 
 const down = {x: 0, y: 0, z: 0, known: false};      // a second opinion on which way is down
 let sign = isApple ? 1 : -1, vote = 0;              // iOS reports acceleration with the opposite sign
@@ -57,9 +57,9 @@ function listen() {
     try {
       const a = new Accelerometer({frequency: 60});
       a.onreading = () => { readings.heard++; onMotion({accelerationIncludingGravity: a, interval: 16}); };
-      a.onerror = e => { readings.error = e.error.name; };
+      a.onerror = () => { };
       a.start();
-    } catch (e) { readings.error = e.name; }
+    } catch { }
   }, 1000);
 }
 
@@ -72,7 +72,7 @@ export async function toggleTilt() {
   muted = false; store.set('tilt', 1);
   const Motion = window.DeviceMotionEvent, Orientation = window.DeviceOrientationEvent;
   if (allowed.motion === 'unavailable') return say(notInApp('motion sensors'));
-  if (!Motion) { readings.asked = 'no motion support'; return say('This browser has no motion sensors. Drag to stir the liquid.'); }
+  if (!Motion) return say('This browser has no motion sensors. Drag to stir the liquid.');
   // iOS only listens to a request made directly inside the tap, so make it before anything else.
   let request = null;
   if (Motion.requestPermission) {
@@ -81,7 +81,6 @@ export async function toggleTilt() {
   }
   say('Starting sensors...');
   const answer = request && await request;
-  if (answer) readings.asked = answer;
   if (answer !== 'granted' && mustAsk('motion')) {
     session.set('tilt', true);         // allowing this reloads the page; carry on afterwards
     await askHost('motion');

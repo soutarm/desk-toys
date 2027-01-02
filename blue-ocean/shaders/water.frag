@@ -1,12 +1,12 @@
 // Puts the picture together: backdrop, liquid, toys and glass
 in vec2 uv;out vec4 o;
 // a: the particles, b: softened, c: very soft (how deep a point is). a.r liquid, a.g speed, a.b froth
-uniform sampler2D a,b,c,vid,toy,beach;uniform float toys;uniform vec2 inset,size,px,g,fitv;uniform float time,cam;
+uniform sampler2D a,b,c,vid,toy,beach;uniform float toys;uniform vec2 inset,size,px,g;uniform mat2 fitv;uniform float time,cam;
 vec2 up,L;float reach;
 // whatever stands behind the glass: the camera picture, or the painted beach
 vec3 behind(vec2 p){
   p=clamp(p,0.,1.);
-  return cam>.5?texture(vid,(p-.5)*fitv+.5).rgb:texture(beach,p).rgb;
+  return cam>.5?texture(vid,fitv*(p-.5)+.5).rgb:texture(beach,p).rgb;
 }
 float wave(vec2 w){return sin(w.x*1.7+time*.6+sin(w.y*1.3-time*.4)*1.6)+sin(w.y*2.1-time*.5+sin(w.x*1.1+time*.3)*1.8);}
 void main(){

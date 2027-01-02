@@ -11,7 +11,7 @@ main {
   align-items: flex-end;
   row-gap: calc(16 * var(--u));
   margin: 0;
-  padding: 0 calc((100vw - 390 * var(--u)) / 2) 0 calc((100vw - 390 * var(--u)) / 2 + 14 * var(--u));
+  padding: 0 calc((100cqw - 390 * var(--u)) / 2) 0 calc((100cqw - 390 * var(--u)) / 2 + 14 * var(--u));
   list-style: none;
 }
 #toys a {
@@ -73,7 +73,7 @@ main {
   outline-offset: 6px;
   border-radius: 16px;
 }
-@media (min-aspect-ratio: 1/1) {
+@container page (min-aspect-ratio: 1/1) {
   main {
     bottom: calc(var(--desk) - 56 * var(--u));
   }
@@ -81,7 +81,7 @@ main {
     flex-wrap: nowrap;
     justify-content: flex-end;
     gap: calc(20 * var(--u));
-    padding: 0 calc((100vw - 1000 * var(--u)) / 2 + 28 * var(--u)) 0 0;
+    padding: 0 calc((100cqw - 1000 * var(--u)) / 2 + 28 * var(--u)) 0 0;
   }
   #toys li:nth-child(n) {
     margin: 0;

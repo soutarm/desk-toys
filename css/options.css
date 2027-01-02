@@ -1,0 +1,232 @@
+/* The round buttons in the corner of the desk, and the Options they open */
+.icon {
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center/contain no-repeat;
+  mask: var(--icon) center/contain no-repeat;
+}
+.icon-cog {
+  --icon: url("../images/options/cog.svg");
+}
+.icon-sound {
+  --icon: url("../images/options/sound.svg");
+}
+.icon-muted {
+  --icon: url("../images/options/muted.svg");
+}
+.icon-music {
+  --icon: url("../images/options/music.svg");
+}
+.icon-buzz {
+  --icon: url("../images/options/buzz.svg");
+}
+.icon-turn {
+  --icon: url("../images/options/turn.svg");
+}
+.icon-close {
+  --icon: url("../images/options/close.svg");
+}
+#corner {
+  right: calc(14px + var(--r));
+  top: calc(14px + var(--t));
+  display: flex;
+  gap: 8px;
+}
+#corner button,
+#options .close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#corner button {
+  box-shadow: 0 4px 0 #17325c33;
+}
+#corner button:active {
+  transform: translateY(2px);
+}
+#corner [aria-pressed="true"] {
+  background: #ffd93b;
+}
+#corner button:focus-visible,
+#options :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+/* sound is on, but the browser is waiting for a touch */
+#sound-hint {
+  position: absolute;
+  right: 0;
+  top: 54px;
+  width: max-content;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  pointer-events: none;
+  animation: beckon 0.8s ease-in-out infinite alternate;
+}
+#sound-hint[hidden] {
+  display: none;
+}
+@keyframes beckon {
+  to {
+    transform: translateY(4px);
+  }
+}
+
+dialog {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%; /* stays in the middle however the page is turned */
+  max-width: none;
+  max-height: calc(100cqh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#options {
+  width: min(340px, 100cqw - 24px);
+  margin: 0;
+  padding: 16px 18px 18px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 16px / 1.35 Nunito, system-ui, sans-serif;
+}
+#options::backdrop {
+  background: #0c1c38b3;
+}
+#options header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+#options h2 {
+  margin: 0;
+  font: 400 26px / 1.1 "Lilita One", sans-serif;
+}
+#options .close {
+  margin: -4px -8px -4px 0;
+}
+#switches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#switches button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 16px;
+  background: #e8edf4;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#switches [aria-pressed="true"] {
+  background: #ffd93b;
+}
+#options label {
+  display: grid;
+  grid-template-columns: auto 1fr 46px;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 6px;
+}
+#options output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#options input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: #e08a2c;
+}
+#switches :disabled,
+#options label:has(:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+#options summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #17325cbf;
+  font-size: 15px;
+  cursor: pointer;
+}
+#options summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+#options [open] summary::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+#options dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+#options dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@container page (min-aspect-ratio: 1/1) {
+  #corner {
+    flex-direction: column; /* beside the window */
+  }
+  #sound-hint {
+    right: 54px;
+    top: 4px;
+  }
+}
+@container page (max-height: 460px) and (min-width: 560px) {
+  #options {
+    width: 520px;
+  }
+  #switches {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #switches button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 2px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sound-hint {
+    animation: none;
+  }
+}

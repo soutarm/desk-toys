@@ -28,12 +28,12 @@ test('the simulation knows nothing about drawing, sensors or menus', () => {
 });
 test('every script and shader is asked for at once, and nothing that does not exist', () => {
   const page = read('index.html'), listed = pattern => [...page.matchAll(pattern)].map(m => m[1]).sort();
-  assert.deepEqual(listed(/rel="modulepreload" href="([^"?]+)/g), scripts.filter(file => !/js\/(main|watch|sound\/voice)\.js/.test(file)).sort());
+  assert.deepEqual(listed(/rel="modulepreload" href="([^"?]+)/g), scripts.filter(file => !/js\/(main|watch|turn|sound\/voice)\.js/.test(file)).sort());
   assert.deepEqual(listed(/rel="preload" href="([^"?]+)[^"]*" as="fetch"/g), readdirSync(new URL('shaders/', here)).map(file => 'shaders/' + file).sort());
 });
 test('only the loader styles hold up the first sight of the page', () => {
   const [head, body] = read('index.html').split('</head>'), styles = text => [...text.matchAll(/rel="stylesheet" href="([^"?]+)/g)].map(m => m[1]);
-  assert.deepEqual(styles(head), ['css/loader.css']);
+  assert.deepEqual(styles(head), ['css/turn.css', 'css/loader.css']);
   assert.ok(body.indexOf('id="loader"') < body.indexOf('rel="stylesheet"'));
   assert.deepEqual([...styles(head), ...styles(body)].sort(), readdirSync(new URL('css/', here)).map(file => 'css/' + file).sort());
 });

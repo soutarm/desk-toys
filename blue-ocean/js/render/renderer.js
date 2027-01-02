@@ -70,9 +70,10 @@ function drawCamera(at) {
   const {video, live, mirrored, crop} = state.camera;
   if (!live || video.readyState < 2 || !video.videoWidth) { videoTime = -1; return false; }
   if (video.currentTime !== videoTime) { videoTime = video.currentTime; gl.activeTexture(gl.TEXTURE3); fillTexture(videoTexture, video); }
-  const picture = video.videoWidth / video.videoHeight, screen = canvas.clientWidth / canvas.clientHeight;
+  const turn = deskTurn.turn * Math.PI / 180, c = Math.round(Math.cos(turn)), s = Math.round(Math.sin(turn)), sideways = s !== 0;       // the picture suits the phone, not the page
+  const picture = video.videoWidth / video.videoHeight, screen = sideways ? canvas.clientHeight / canvas.clientWidth : canvas.clientWidth / canvas.clientHeight;
   const [a, b] = picture > screen ? [screen / picture, 1] : [1, picture / screen];
-  gl.uniform2f(at.fitv, (mirrored ? -a : a) / crop, b / crop);
+  const across = (mirrored ? -a : a) / crop, high = b / crop; gl.uniformMatrix2fv(at.fitv, false, [across * c, high * -s, across * s, high * c]);
   return true;
 }
 

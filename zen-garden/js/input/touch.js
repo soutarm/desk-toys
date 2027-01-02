@@ -10,7 +10,7 @@ const CURVE = .8;                                // units between points on a cu
 const fingers = new Map();                       // for each finger: the points it is waiting to go through, and its hand and stroke, or the rock it has
 let onMoved = () => { };
 
-const spot = e => { const box = canvas.getBoundingClientRect(); return [(e.clientX - box.left) / state.scale, (e.clientY - box.top) / state.scale]; };
+const spot = e => [e.offsetX / state.scale, e.offsetY / state.scale];
 
 // The tool whose handle is under the finger, or the nearest one that nobody has, or a new one
 function handFor(x, y) {

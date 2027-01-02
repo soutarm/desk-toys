@@ -1,7 +1,7 @@
 /* The drawers in the front of the desk */
 #apps {
   left: 50%;
-  bottom: env(safe-area-inset-bottom);
+  bottom: var(--b);
   display: flex;
   gap: calc(8 * var(--u));
   width: calc(374 * var(--u));
@@ -58,8 +58,8 @@
 }
 #note {
   position: fixed;
-  width: min(320px, 100vw - 32px);
-  margin: auto;
+  width: min(320px, 100cqw - 32px);
+  margin: 0;
   padding: 22px;
   border: 0;
   border-radius: 20px;
@@ -98,7 +98,7 @@
   font-weight: 800;
   cursor: pointer;
 }
-@media (min-aspect-ratio: 1/1) {
+@container page (min-aspect-ratio: 1/1) {
   #apps {
     width: max(374 * var(--u), 330px); /* big enough to read and press on a small phone held sideways */
     height: max(34 * var(--u), 32px);

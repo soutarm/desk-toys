@@ -5,92 +5,94 @@
   <title>Zen Garden</title>
   <meta name="description" content="A sand garden desk toy. Rake the sand with your finger, move the rocks, or watch the garden rake itself.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="stylesheet" href="css/loader.css?v=a82e4af8">
+  <script src="js/turn.js?v=78d2c607"></script>
+  <link rel="stylesheet" href="css/turn.css?v=78d2c607">
+  <link rel="stylesheet" href="css/loader.css?v=78d2c607">
   <!-- Written by tools/stamp.js. Do not edit by hand. -->
   <script type="importmap">{"imports": {
-    "./js/auto/gardener.js": "./js/auto/gardener.js?v=a82e4af8",
-    "./js/auto/paths.js": "./js/auto/paths.js?v=a82e4af8",
-    "./js/auto/patterns.js": "./js/auto/patterns.js?v=a82e4af8",
-    "./js/config.js": "./js/config.js?v=a82e4af8",
-    "./js/device.js": "./js/device.js?v=a82e4af8",
-    "./js/input/buzz.js": "./js/input/buzz.js?v=a82e4af8",
-    "./js/input/feel.js": "./js/input/feel.js?v=a82e4af8",
-    "./js/input/light.js": "./js/input/light.js?v=a82e4af8",
-    "./js/input/motion.js": "./js/input/motion.js?v=a82e4af8",
-    "./js/input/shake.js": "./js/input/shake.js?v=a82e4af8",
-    "./js/input/touch.js": "./js/input/touch.js?v=a82e4af8",
-    "./js/render/renderer.js": "./js/render/renderer.js?v=a82e4af8",
-    "./js/render/sands.js": "./js/render/sands.js?v=a82e4af8",
-    "./js/render/tool-art.js": "./js/render/tool-art.js?v=a82e4af8",
-    "./js/render/webgl.js": "./js/render/webgl.js?v=a82e4af8",
-    "./js/sim/breeze.js": "./js/sim/breeze.js?v=a82e4af8",
-    "./js/sim/carve.js": "./js/sim/carve.js?v=a82e4af8",
-    "./js/sim/hand.js": "./js/sim/hand.js?v=a82e4af8",
-    "./js/sim/rocks.js": "./js/sim/rocks.js?v=a82e4af8",
-    "./js/sim/sand.js": "./js/sim/sand.js?v=a82e4af8",
-    "./js/sim/tools.js": "./js/sim/tools.js?v=a82e4af8",
-    "./js/sound/listen.js": "./js/sound/listen.js?v=a82e4af8",
-    "./js/sound/speaker.js": "./js/sound/speaker.js?v=a82e4af8",
-    "./js/state.js": "./js/state.js?v=a82e4af8",
-    "./js/storage.js": "./js/storage.js?v=a82e4af8",
-    "./js/ui/buzz.js": "./js/ui/buzz.js?v=a82e4af8",
-    "./js/ui/choices.js": "./js/ui/choices.js?v=a82e4af8",
-    "./js/ui/fullscreen.js": "./js/ui/fullscreen.js?v=a82e4af8",
-    "./js/ui/hint.js": "./js/ui/hint.js?v=a82e4af8",
-    "./js/ui/loader.js": "./js/ui/loader.js?v=a82e4af8",
-    "./js/ui/menus.js": "./js/ui/menus.js?v=a82e4af8",
-    "./js/ui/messages.js": "./js/ui/messages.js?v=a82e4af8",
-    "./js/ui/settings.js": "./js/ui/settings.js?v=a82e4af8",
-    "./js/ui/sliders.js": "./js/ui/sliders.js?v=a82e4af8",
-    "./js/ui/sound.js": "./js/ui/sound.js?v=a82e4af8",
-    "./js/ui/tool-picker.js": "./js/ui/tool-picker.js?v=a82e4af8"
+    "./js/auto/gardener.js": "./js/auto/gardener.js?v=78d2c607",
+    "./js/auto/paths.js": "./js/auto/paths.js?v=78d2c607",
+    "./js/auto/patterns.js": "./js/auto/patterns.js?v=78d2c607",
+    "./js/config.js": "./js/config.js?v=78d2c607",
+    "./js/desk.js": "./js/desk.js?v=78d2c607",
+    "./js/device.js": "./js/device.js?v=78d2c607",
+    "./js/input/buzz.js": "./js/input/buzz.js?v=78d2c607",
+    "./js/input/feel.js": "./js/input/feel.js?v=78d2c607",
+    "./js/input/light.js": "./js/input/light.js?v=78d2c607",
+    "./js/input/motion.js": "./js/input/motion.js?v=78d2c607",
+    "./js/input/shake.js": "./js/input/shake.js?v=78d2c607",
+    "./js/input/touch.js": "./js/input/touch.js?v=78d2c607",
+    "./js/render/renderer.js": "./js/render/renderer.js?v=78d2c607",
+    "./js/render/sands.js": "./js/render/sands.js?v=78d2c607",
+    "./js/render/tool-art.js": "./js/render/tool-art.js?v=78d2c607",
+    "./js/render/webgl.js": "./js/render/webgl.js?v=78d2c607",
+    "./js/sim/breeze.js": "./js/sim/breeze.js?v=78d2c607",
+    "./js/sim/carve.js": "./js/sim/carve.js?v=78d2c607",
+    "./js/sim/hand.js": "./js/sim/hand.js?v=78d2c607",
+    "./js/sim/rocks.js": "./js/sim/rocks.js?v=78d2c607",
+    "./js/sim/sand.js": "./js/sim/sand.js?v=78d2c607",
+    "./js/sim/tools.js": "./js/sim/tools.js?v=78d2c607",
+    "./js/sound/listen.js": "./js/sound/listen.js?v=78d2c607",
+    "./js/sound/speaker.js": "./js/sound/speaker.js?v=78d2c607",
+    "./js/state.js": "./js/state.js?v=78d2c607",
+    "./js/storage.js": "./js/storage.js?v=78d2c607",
+    "./js/ui/choices.js": "./js/ui/choices.js?v=78d2c607",
+    "./js/ui/fullscreen.js": "./js/ui/fullscreen.js?v=78d2c607",
+    "./js/ui/hint.js": "./js/ui/hint.js?v=78d2c607",
+    "./js/ui/loader.js": "./js/ui/loader.js?v=78d2c607",
+    "./js/ui/menus.js": "./js/ui/menus.js?v=78d2c607",
+    "./js/ui/messages.js": "./js/ui/messages.js?v=78d2c607",
+    "./js/ui/settings.js": "./js/ui/settings.js?v=78d2c607",
+    "./js/ui/sliders.js": "./js/ui/sliders.js?v=78d2c607",
+    "./js/ui/sound.js": "./js/ui/sound.js?v=78d2c607",
+    "./js/ui/tool-picker.js": "./js/ui/tool-picker.js?v=78d2c607"
   }}</script>
-  <link rel="modulepreload" href="js/auto/gardener.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/auto/paths.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/auto/patterns.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/config.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/device.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/input/buzz.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/input/feel.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/input/light.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/input/motion.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/input/shake.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/input/touch.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/render/renderer.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/render/sands.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/render/tool-art.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/render/webgl.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/sim/breeze.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/sim/carve.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/sim/hand.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/sim/rocks.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/sim/sand.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/sim/tools.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/sound/listen.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/sound/speaker.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/state.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/storage.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/buzz.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/choices.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/fullscreen.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/hint.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/loader.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/menus.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/messages.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/settings.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/sliders.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/sound.js?v=a82e4af8">
-  <link rel="modulepreload" href="js/ui/tool-picker.js?v=a82e4af8">
-  <link rel="preload" href="shaders/ball.frag?v=a82e4af8" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/copy.frag?v=a82e4af8" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/fullscreen.vert?v=a82e4af8" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/noise.glsl?v=a82e4af8" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/rock.frag?v=a82e4af8" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/rock.vert?v=a82e4af8" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/sand.frag?v=a82e4af8" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/tool.frag?v=a82e4af8" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/tool.vert?v=a82e4af8" as="fetch" crossorigin>
-  <script type="module" src="js/main.js?v=a82e4af8"></script>
+  <link rel="modulepreload" href="js/auto/gardener.js?v=78d2c607">
+  <link rel="modulepreload" href="js/auto/paths.js?v=78d2c607">
+  <link rel="modulepreload" href="js/auto/patterns.js?v=78d2c607">
+  <link rel="modulepreload" href="js/config.js?v=78d2c607">
+  <link rel="modulepreload" href="js/desk.js?v=78d2c607">
+  <link rel="modulepreload" href="js/device.js?v=78d2c607">
+  <link rel="modulepreload" href="js/input/buzz.js?v=78d2c607">
+  <link rel="modulepreload" href="js/input/feel.js?v=78d2c607">
+  <link rel="modulepreload" href="js/input/light.js?v=78d2c607">
+  <link rel="modulepreload" href="js/input/motion.js?v=78d2c607">
+  <link rel="modulepreload" href="js/input/shake.js?v=78d2c607">
+  <link rel="modulepreload" href="js/input/touch.js?v=78d2c607">
+  <link rel="modulepreload" href="js/render/renderer.js?v=78d2c607">
+  <link rel="modulepreload" href="js/render/sands.js?v=78d2c607">
+  <link rel="modulepreload" href="js/render/tool-art.js?v=78d2c607">
+  <link rel="modulepreload" href="js/render/webgl.js?v=78d2c607">
+  <link rel="modulepreload" href="js/sim/breeze.js?v=78d2c607">
+  <link rel="modulepreload" href="js/sim/carve.js?v=78d2c607">
+  <link rel="modulepreload" href="js/sim/hand.js?v=78d2c607">
+  <link rel="modulepreload" href="js/sim/rocks.js?v=78d2c607">
+  <link rel="modulepreload" href="js/sim/sand.js?v=78d2c607">
+  <link rel="modulepreload" href="js/sim/tools.js?v=78d2c607">
+  <link rel="modulepreload" href="js/sound/listen.js?v=78d2c607">
+  <link rel="modulepreload" href="js/sound/speaker.js?v=78d2c607">
+  <link rel="modulepreload" href="js/state.js?v=78d2c607">
+  <link rel="modulepreload" href="js/storage.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/choices.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/fullscreen.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/hint.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/loader.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/menus.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/messages.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/settings.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/sliders.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/sound.js?v=78d2c607">
+  <link rel="modulepreload" href="js/ui/tool-picker.js?v=78d2c607">
+  <link rel="preload" href="shaders/ball.frag?v=78d2c607" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/copy.frag?v=78d2c607" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/fullscreen.vert?v=78d2c607" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/noise.glsl?v=78d2c607" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/rock.frag?v=78d2c607" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/rock.vert?v=78d2c607" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/sand.frag?v=78d2c607" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/tool.frag?v=78d2c607" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/tool.vert?v=78d2c607" as="fetch" crossorigin>
+  <script type="module" src="js/main.js?v=78d2c607"></script>
   <!-- end of stamp -->
 </head>
 <body class="loading">
@@ -104,12 +106,12 @@
   </div>
 
   <!-- The rest of the styles come after the loader, so that it does not wait for them -->
-  <script src="js/watch.js?v=a82e4af8"></script>
-  <link rel="stylesheet" href="css/base.css?v=a82e4af8">
-  <link rel="stylesheet" href="css/icons.css?v=a82e4af8">
-  <link rel="stylesheet" href="css/controls.css?v=a82e4af8">
-  <link rel="stylesheet" href="css/menus.css?v=a82e4af8">
-  <link rel="stylesheet" href="css/messages.css?v=a82e4af8">
+  <script src="js/watch.js?v=78d2c607"></script>
+  <link rel="stylesheet" href="css/base.css?v=78d2c607">
+  <link rel="stylesheet" href="css/icons.css?v=78d2c607">
+  <link rel="stylesheet" href="css/controls.css?v=78d2c607">
+  <link rel="stylesheet" href="css/menus.css?v=78d2c607">
+  <link rel="stylesheet" href="css/messages.css?v=78d2c607">
 
   <canvas id="garden" role="img" aria-label="A garden of raked sand with a few rocks, seen from above"></canvas>
 
@@ -139,14 +141,11 @@
       <header>Settings<button class="close" aria-label="Close"><span class="icon icon-close"></span></button></header>
       <div id="main-toggles">
         <button id="auto" aria-pressed="false"><span class="icon icon-auto"></span>Auto</button>
-        <button id="sound" aria-pressed="false"><span class="icon icon-sound"></span>Sound</button>
         <button id="tilt" aria-pressed="false"><span class="icon icon-tilt"></span>Tilt light</button>
-        <button id="buzz" aria-pressed="false"><span class="icon icon-buzz"></span>Buzz</button>
       </div>
       <label for="speed">Auto speed<input id="speed" type="range" min="25" max="300" step="25" value="100"><output for="speed"></output></label>
       <label for="rocks">Rocks<input id="rocks" type="range" min="0" max="7" value="3"><output for="rocks"></output></label>
       <label for="light">Light from<input id="light" type="range" min="0" max="345" step="15" value="315"><output for="light"><i id="light-dial"></i></output></label>
-      <label for="volume">Volume<input id="volume" type="range" min="0" max="100" value="60" disabled><output for="volume"></output></label>
       <h3>Sand<span id="sand-name"></span></h3>
       <div id="sands" class="swatches" role="radiogroup" aria-label="Sand"></div>
       <div class="actions">

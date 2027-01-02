@@ -1,0 +1,61 @@
+/* Turns the whole page, for a phone held sideways that does not turn it itself. js/turn.js says by how much, clockwise.
+   Everything inside measures itself against the page (cqw, cqh, @container page) and not the window, so it lays itself out as if the phone had turned. */
+:root {
+  --t: env(safe-area-inset-top, 0px);
+  --b: env(safe-area-inset-bottom, 0px);
+  --l: env(safe-area-inset-left, 0px);
+  --r: env(safe-area-inset-right, 0px);
+}
+:root[data-turn="90"] {
+  --t: env(safe-area-inset-right, 0px);
+  --b: env(safe-area-inset-left, 0px);
+  --l: env(safe-area-inset-top, 0px);
+  --r: env(safe-area-inset-bottom, 0px);
+}
+:root[data-turn="180"] {
+  --t: env(safe-area-inset-bottom, 0px);
+  --b: env(safe-area-inset-top, 0px);
+  --l: env(safe-area-inset-right, 0px);
+  --r: env(safe-area-inset-left, 0px);
+}
+:root[data-turn="270"] {
+  --t: env(safe-area-inset-left, 0px);
+  --b: env(safe-area-inset-right, 0px);
+  --l: env(safe-area-inset-bottom, 0px);
+  --r: env(safe-area-inset-top, 0px);
+}
+body {
+  container: page / size;
+}
+:root[data-turn] body {
+  position: fixed;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+:root[data-turn="180"] body {
+  width: 100dvw;
+  height: 100dvh;
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+:root[data-turn="270"] body {
+  transform: translate(-50%, -50%) rotate(270deg);
+}
+/* these are drawn over the page and not in it */
+:root[data-turn="90"] dialog {
+  rotate: 90deg;
+}
+:root[data-turn="180"] dialog {
+  rotate: 180deg;
+}
+:root[data-turn="270"] dialog {
+  rotate: 270deg;
+}
+/* a slider now runs up and down the phone, where browsers take a finger for scrolling. js/turn.js moves it instead. */
+:root[data-turn="90"] input[type="range"],
+:root[data-turn="270"] input[type="range"] {
+  touch-action: none;
+}

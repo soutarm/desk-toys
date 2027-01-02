@@ -27,7 +27,7 @@
   background: var(--accent);
   color: var(--on);
 }
-@media (max-height: 620px) {
+@container page (max-height: 620px) {
   #message {
     max-width: min(440px, calc(100% - 136px - 2 * max(var(--l), var(--r)))); /* clear of the corner buttons */
   }
@@ -38,7 +38,7 @@ body:has(.sheet:not([hidden])) #message {
   max-width: min(440px, calc(100% - 136px - 2 * max(var(--l), var(--r))));
   transform: translateX(-50%);
 }
-@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+@container page (max-height: 560px) and (min-aspect-ratio: 1/1) {
   body:has(.sheet:not([hidden])) #message {
     top: calc(72px + var(--t)) !important;
     left: calc(14px + var(--l));
@@ -76,7 +76,7 @@ body:has(.sheet:not([hidden])) #message {
     transform: translateX(-50%) scale(1.05);
   }
 }
-@media (max-height: 460px) {
+@container page (max-height: 460px) {
   #wake-sound {
     top: calc(14px + var(--t));
   }
@@ -130,7 +130,7 @@ body:has(.sheet:not([hidden])) #message {
     transform: translateX(64px) rotate(10deg);
   }
 }
-@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+@container page (max-height: 460px) and (min-aspect-ratio: 1/1) {
   #hint-text {
     top: calc(58% + 30px);
     max-width: min(420px, calc(100% - 150px));

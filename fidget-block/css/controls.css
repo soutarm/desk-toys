@@ -31,6 +31,9 @@
   gap: 8px;
   margin-bottom: 4px;
 }
+#main-toggles :only-child {
+  grid-column: 1 / -1;
+}
 #main-toggles button {
   display: flex;
   align-items: center;
@@ -84,9 +87,6 @@ h3 span {
     inset 0 0 0 1px #0004,
     0 0 0 2px var(--panel),
     0 0 0 5px var(--accent);
-}
-#buzz {
-  grid-column: 1 / -1;
 }
 #corner-buttons {
   position: absolute;
@@ -233,7 +233,7 @@ output i {
   place-items: center;
   background: var(--panel);
   box-shadow: 0 4px 18px #04252a38;
-  --far: min(47vw - 28px, 48vh);
+  --far: min(47cqw - 28px, 48cqh);
   transform: rotate(var(--way)) translateX(calc(-1 * var(--far)));
 }
 #arrows [data-way="left"] {
@@ -244,11 +244,11 @@ output i {
 }
 #arrows [data-way="up"] {
   --way: 90deg;
-  --far: calc(50vh - 38px);
+  --far: calc(50cqh - 38px);
 }
 #arrows [data-way="down"] {
   --way: 270deg;
-  --far: calc(50vh - 38px);
+  --far: calc(50cqh - 38px);
 }
 /* which side is facing */
 #side {

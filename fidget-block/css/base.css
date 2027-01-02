@@ -1,9 +1,5 @@
 /* Colours, page and canvas */
 :root {
-  --t: env(safe-area-inset-top, 0px);
-  --b: env(safe-area-inset-bottom, 0px);
-  --l: env(safe-area-inset-left, 0px);
-  --r: env(safe-area-inset-right, 0px);
   color-scheme: light dark;
   --bg: #2c5a5c;
   --ink: light-dark(#12333a, #eafaf8);
@@ -19,6 +15,9 @@
 }
 * {
   box-sizing: border-box;
+}
+html {
+  background: var(--bg);
 }
 html,
 body {

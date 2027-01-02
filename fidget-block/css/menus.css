@@ -1,4 +1,4 @@
-/* The sheets that open from the buttons: settings and sensor details */
+/* The sheet that opens from the button */
 .sheet {
   position: absolute;
   background: var(--panel);
@@ -30,7 +30,7 @@
   place-items: center;
   border-radius: 22px;
 }
-@media (max-width: 379px) {
+@container page (max-width: 379px) {
   .sheet {
     right: 12px;
     bottom: calc(76px + var(--b));
@@ -52,27 +52,4 @@
   font-size: 15px;
   font-weight: 600;
   background: color-mix(in srgb, var(--ink) 10%, transparent);
-}
-#sensors-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-dl {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 9px 18px;
-  margin: 4px 0 6px;
-  font-size: 15px;
-}
-dt {
-  opacity: 0.75;
-}
-dd {
-  margin: 0;
-  text-align: right;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }

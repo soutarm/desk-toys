@@ -18,7 +18,6 @@ import {initMenus, openSheet, showSheet} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
 import {initSettings, saveRocks} from './ui/settings.js';
 import {initSound} from './ui/sound.js';
-import {initBuzz} from './ui/buzz.js';
 import {feel} from './input/feel.js';
 import {listen} from './sound/listen.js';
 import {initToolPicker} from './ui/tool-picker.js';
@@ -61,11 +60,11 @@ function roomFor(w, h) {
 
 // Keeps up with the window: its size, its shape, and which way round the phone is
 function fit() {
-  const [w, h] = roomFor(innerWidth, innerHeight), a = screenAngle();
+  const [w, h] = roomFor(document.body.clientWidth, document.body.clientHeight), a = screenAngle();
   if (!w || !h || (w === width && h === height && a === angle)) return;
   const first = !width, flipped = isPhone && a === angle && w > h !== width > height;
   const quarter = first ? 0 : flipped ? 3 : Math.round((angle - a + 360) / 90) % 4;       // the sand stays where it is in the phone
-  const grew = !quarter && (w > width || h > height) || quarter && (w > height || h > width);
+  const grew = quarter % 2 ? w > height || h > width : w > width || h > height;
   width = w; height = h; angle = a;
   canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
   const sharp = Math.min(devicePixelRatio || 1, 2);
@@ -127,7 +126,7 @@ async function start() {
   angle = screenAngle();
   initMenus(); initFullscreen(); initSettings(() => { if (ready) layGarden(); });
   initToolPicker(showTool, () => { letGo(); smoothFirst(); startBreeze(); showSheet(); });
-  initTouch(takeOver, saveRocks); initSound(); initBuzz(); initMotion(shaken);
+  initTouch(takeOver, saveRocks); initSound(); initMotion(shaken);
   if (!gl) return fail('This browser cannot draw the garden because WebGL 2 is off.');
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', initRenderer);

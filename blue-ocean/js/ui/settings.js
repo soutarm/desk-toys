@@ -1,4 +1,4 @@
-// The Settings sheet, one tab for each kind of thing: motion, liquid, camera and sound. sound.js looks after the last.
+// The Settings sheet, one tab for each kind of thing: motion, liquid and camera
 import {settings, state} from '../state.js';
 import {store} from '../storage.js';
 import {toggleTilt, onTiltChange} from '../input/motion.js';
