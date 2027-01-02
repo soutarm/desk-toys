@@ -34,10 +34,11 @@ function slice(cherry, h, shifted, flowing) {
     at[1] -= (way[1] < .35 ? .4 : .015) * h * (flowing || cherry.soft > 0 ? 1 : 0); cherry.soft -= h;
   } else { speed[0] += shove[0] * h; speed[1] -= 9 * h; for (let k = 0; k < 3; k++) { speed[k] *= Math.exp(-.9 * h); speed[k] = Math.max(-4, Math.min(4, speed[k])); at[k] += speed[k] * h; } }
   cherry.free -= h; const beads = cream.n && !(cherry.free > 0) ? outOfCream(cherry) : 0;
-  if (beads > 1) {
-    if (cherry.on !== 'cream') { note('plop', .8, 0); cherry.soft = .5; } cherry.on = 'cream'; speed[0] = speed[1] = speed[2] = 0;
+  let clings = false; if (beads < 2 && cherry.on === 'cream' && !(cherry.free > 0)) around(at[0], at[1], at[2], ROUND + .155, () => { clings = true; });          // it is sticky, so it does not let go at once
+  if (beads > 1 || clings) {
+    if (cherry.on !== 'cream') { if (speed[1] < -.4) note('plop', .8, 0); cherry.soft = .5; } cherry.on = 'cream'; speed[0] = speed[1] = speed[2] = 0;
     let best = Infinity; around(at[0], at[1], at[2], .34, (j, dx, dy, dz, d) => { if (d < best) { best = d; cherry.bead = j + cream.dropped; for (let k = 0; k < 3; k++) cherry.was[k] = cream.at[j * 3 + k]; } });
-    if (way[1] < -.1) { cherry.on = ''; cherry.bead = -1; }          // it hangs under it, and lets go
+    if (beads > 1 && way[1] < -.1) { cherry.on = ''; cherry.bead = -1; }          // it hangs under it, and lets go
   } else if (cherry.on === 'cream') { cherry.on = ''; cherry.bead = -1; }
   for (let k = 0; k < 3; k++) spot[k] = at[k]; const hit = outOf(spot, ROUND / .7, shifted), fell = speed[1]; for (let k = 0; k < 3; k++) at[k] = spot[k];
   if (hit === 1 || hit === 3) {

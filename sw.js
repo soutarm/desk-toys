@@ -7,7 +7,7 @@ const VERSIONS = {
   "fidget-block": "aed125fc",
   "lava-lamp": "92e295cb",
   "newtons-cradle": "65017567",
-  "soft-serve": "d7d6295f",
+  "soft-serve": "0891e601",
   "zen-garden": "e3fd1110"
 };
 const FILES = {
@@ -382,7 +382,7 @@ const FILES = {
   "soft-serve/images/icons/sound.svg": "b74088a3",
   "soft-serve/images/icons/sponge.svg": "3b150a04",
   "soft-serve/images/loader.svg": "8ea0e561",
-  "soft-serve/index.html": "2154cbcc",
+  "soft-serve/index.html": "594792f8",
   "soft-serve/js/config.js": "eb596719",
   "soft-serve/js/desk.js": "a73efe03",
   "soft-serve/js/device.js": "55d77d27",
@@ -404,7 +404,7 @@ const FILES = {
   "soft-serve/js/render/webgl.js": "5ee4eab9",
   "soft-serve/js/render/window.js": "3c025fb8",
   "soft-serve/js/sim/belt.js": "c2533f07",
-  "soft-serve/js/sim/cherries.js": "4c7591db",
+  "soft-serve/js/sim/cherries.js": "80a348d5",
   "soft-serve/js/sim/cream.js": "0b210ddb",
   "soft-serve/js/sim/ease.js": "f149e044",
   "soft-serve/js/sim/events.js": "0cf59281",
