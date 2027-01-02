@@ -69,6 +69,7 @@ const PLAYERS = [{tune: .8}, {tune: 1, lamp: 1}, {tune: 1, lamp: 1, cradle: 1, s
 const thump = (voice, pitch, loud) => { voice.dry.add(pitch, 34, loud, 0, -.25, 50); voice.dry.add(pitch * 2.7, 70, loud * .35); voice.sand.puff(loud * .12, 200, 45); };
 const ROOM = {
   letter: (voice, note) => voice.thumb(72 + note, .26, note / 12 - .5),
+  button: voice => voice.thumb(72, .26),         // the same note as the first letter
   night: voice => [76, 72, 67, 64].forEach((note, i) => voice.at(i * .2, () => voice.thumb(note, .22 - i * .02, .3 - i * .2))),
   day: voice => [64, 67, 72, 76, 79].forEach((note, i) => voice.at(i * .11, () => voice.thumb(note, .2, i * .2 - .4))),
   lift: voice => voice.sand.puff(.05, 120, 30), slide: voice => voice.dry.add(430, 60, .07),
@@ -128,7 +129,6 @@ export class Voice {
     else if (name === 'fidget-block') [0, .07, .17].forEach((t, i) => this.at(t, () => this.pop(.22, 1 + i * .3, (i - 1) * .4)));
     else if (name === 'zen-garden') { this.sand.puff(.3, 30, 5); this.at(.1, () => { for (const [by, fade, loud] of [[1, 1.4, .13], [2.71, 2.2, .07], [5.1, 4, .03]]) this.rings.add(392 * by, fade, loud); }); }
     else if (name === 'newtons-cradle') [0, .13, .25].forEach((t, i) => this.at(t, () => this.tick(.16 * (1 - i * .25), i % 2 ? .6 : -.6, i % 2 ? 1.03 : 1)));
-    else this.pop(.1, 1.2, 0);                                                                     // a button
   }
 
   play(left, right) {
