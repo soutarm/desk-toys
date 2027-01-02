@@ -33,10 +33,10 @@ export function stamped(toy) {
 
 const short = data => createHash('sha256').update(data).digest('hex').slice(0, 8);
 
-export function deskStamped() {                 // the desk itself: a version for each of its styles and scripts
+export function deskStamped() {                 // the desk itself: a version for each of its styles, scripts and pictures
   const inside = readdirSync(new URL('js/', root), {recursive: true}).map(file => 'js/' + file.replaceAll('\\', '/')).filter(file => file.endsWith('.js')).sort().filter(file => !/^js\/(turn|picked|apps)\.js$/.test(file)), address = file => `./${file}?v=${short(readFileSync(new URL(file, root)))}`;
   const block = ['<!-- Written by tools/stamp.js. Do not edit by hand. -->', '<script type="importmap">{"imports": {', inside.map(file => `  "./${file}": "${address(file)}"`).join(',\n'), '}}</script>', `<script type="module" src="${address('js/main.js').slice(2)}"></script>`, '<!-- end of stamp -->'].join('\n').replace(/^/gm, '  ');
-  return readFileSync(new URL('index.html', root), 'utf8').replace(/  <!-- Written by tools\/stamp\.js[^]*<!-- end of stamp -->/, () => block).replace(/((?:href|src)="((?:css|js)\/[\w-]+\.(?:css|js)))(?:\?v=\w+)?"/g, (_, start, path) => `${start}?v=${short(readFileSync(new URL(path, root)))}"`);
+  return readFileSync(new URL('index.html', root), 'utf8').replace(/  <!-- Written by tools\/stamp\.js[^]*<!-- end of stamp -->/, () => block).replace(/((?:href|src)="((?:css|js|images)\/[\w/-]+\.\w+))(?:\?v=\w+)?"/g, (_, start, path) => `${start}?v=${short(readFileSync(new URL(path, root)))}"`);
 }
 
 // Everything a browser needs, without tests, notes and tools. The Android app carries the same files.

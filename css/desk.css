@@ -29,30 +29,13 @@ body > * {
   position: absolute;
   font-size: calc(17 * var(--u));
 }
-h1 {
-  margin: 0;
-  color: #fff;
-  font: 400 calc(82 * var(--u)) / 0.88 "Lilita One", sans-serif;
-  letter-spacing: -0.012em;
-  text-shadow: 0 calc(6 * var(--u)) 0 var(--ink);
-  transform: rotate(-3deg);
-}
-header {
-  left: calc(24 * var(--u));
-  top: calc(46 * var(--u) + var(--t));
-}
-header p {
-  position: absolute;
-  left: calc(202 * var(--u));
-  top: calc(76 * var(--u));
-  width: calc(146 * var(--u));
-  margin: 0;
-  color: var(--words);
-  transform: rotate(3deg);
+#piano {
+  left: calc(20 * var(--u));
+  top: calc(max(70 * var(--u), 66px) + var(--t)); /* below the round buttons */
 }
 #window {
   right: calc(18 * var(--u));
-  top: calc(180 * var(--u) + var(--t));
+  top: calc(max(180 * var(--u), 66px + 112 * var(--u)) + var(--t));
 }
 #shelf {
   left: calc(24 * var(--u));
@@ -110,17 +93,9 @@ header p {
     --front: calc(max(38 * var(--u), 36px) + var(--b)); /* room for the drawers on a small phone */
     --desk: calc(var(--front) + 62 * var(--u));
   }
-  header {
+  #piano {
     left: calc(44 * var(--u) + var(--l));
-    top: calc(28 * var(--u) + var(--t));
-  }
-  h1 {
-    font-size: calc(72 * var(--u));
-  }
-  header p {
-    left: calc(4 * var(--u));
-    top: calc(138 * var(--u));
-    width: calc(150 * var(--u));
+    top: calc(34 * var(--u) + var(--t));
   }
   #window {
     right: calc(max(88 * var(--u), 66px) + var(--r));

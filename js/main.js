@@ -3,3 +3,4 @@ import './options.js';
 import './room/window.js';
 import './room/shelf.js';
 import './room/things.js';
+import './room/piano.js';

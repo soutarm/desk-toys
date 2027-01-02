@@ -1,4 +1,4 @@
-// The mug, the pencil and the letters of the name
+// The mug and the pencil
 import {$, again, happen} from './touch.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, mug = $('mug'), pencil = $('pencil');
@@ -18,9 +18,3 @@ pencil.onclick = () => {
   if (still) return end();
   pencil.animate(squash.map((flat, i) => ({transform: `rotate(-6deg) translateY(${Math.sin(i / 8 * Math.PI) * 190}%) scaleY(${flat})`})), {duration: 1100, easing: 'ease-in-out'}).onfinish = end;
 };
-
-// Each letter hops and has a note of its own
-const title = document.querySelector('h1'); title.setAttribute('aria-label', 'Desk Toys');
-let count = 0;
-for (const words of [...title.childNodes].filter(node => node.nodeType === 3)) words.replaceWith(...[...words.textContent.trim()].map(letter => Object.assign(document.createElement('span'), {textContent: letter, ariaHidden: 'true', note: count++})));
-title.onpointerdown = e => { const letter = e.target.closest('span'); if (!letter) return; again(letter, 'hop'); happen('letter', .15, {note: letter.note}); };

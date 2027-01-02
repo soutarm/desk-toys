@@ -333,24 +333,71 @@
   inset: -12px 0;
 }
 
-/* each letter of the name */
-h1 span {
-  display: inline-block;
+/* the name, on a toy piano */
+#piano {
+  --key: calc(41 * var(--u));
+  margin: 0;
+  padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u));
+  border-radius: calc(14 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u));
+  background: linear-gradient(#ff6f9c, #f0447c 30%);
+  box-shadow:
+    0 calc(6 * var(--u)) 0 #c22a5f,
+    0 calc(11 * var(--u)) 0 #17325c33;
+  font: 400 calc(36 * var(--u)) / 1 "Lilita One", sans-serif;
+  transform: rotate(-1.5deg);
+  filter: brightness(var(--dim));
+  transition: filter var(--dusk);
+}
+#keys {
+  position: relative;
+  display: flex;
+  height: calc(88 * var(--u));
+  border-radius: 0 0 calc(7 * var(--u)) calc(7 * var(--u));
+  background: #17325c;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-h1 .hop {
-  animation: hop 0.45s;
+.key {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--key);
+  margin-right: calc(1.5 * var(--u));
+  padding-bottom: calc(5 * var(--u));
+  border-radius: 0 0 calc(7 * var(--u)) calc(7 * var(--u));
+  background: linear-gradient(#e6ecf5, #fff 30%);
+  box-shadow: inset 0 calc(-5 * var(--u)) 0 #d3dceb;
+  color: #2f6bea;
+  transform-origin: top;
+  transition: transform 0.12s;
 }
-@keyframes hop {
-  30% {
-    transform: translateY(-22%) scale(1.06, 1.1) rotate(-4deg);
-  }
-  65% {
-    transform: translateY(4%) scale(1.06, 0.9);
-  }
+.key:nth-child(n + 5) {
+  color: #f0447c;
+}
+.key:nth-child(8) {
+  margin-right: 0;
+}
+.key.black {
+  position: absolute;
+  left: calc(var(--after) * (var(--key) + 1.5 * var(--u)) - 13.75 * var(--u));
+  top: 0;
+  width: calc(26 * var(--u));
+  height: 53%;
+  margin: 0;
+  background: linear-gradient(90deg, #2b4a80, #17325c 30%);
+  box-shadow: inset 0 calc(-6 * var(--u)) 0 #0e2145;
+}
+.key.down {
+  transform: scaleY(0.955);
+  box-shadow: inset 0 calc(-2 * var(--u)) 0 #c3cfe2;
+}
+.key.black.down {
+  transform: scaleY(0.93);
+  box-shadow: inset 0 calc(-2 * var(--u)) 0 #0e2145;
 }
 @container page (min-aspect-ratio: 1/1) {
   #shelf {
@@ -364,8 +411,7 @@ h1 .hop {
   .thing,
   #pane .cloud,
   .thing.tipped img,
-  #mug.clinked .cup,
-  h1 .hop {
+  #mug.clinked .cup {
     animation: none;
     transition-duration: 0.01s;
   }
