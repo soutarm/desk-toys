@@ -9,6 +9,7 @@ Toys to play with in a browser. `index.html` is the desk they sit on.
 | Zen Garden | [`zen-garden/`](zen-garden/) |
 | Newton's Cradle | [`newtons-cradle/`](newtons-cradle/) |
 | Fidget Block | [`fidget-block/`](fidget-block/) |
+| Soft Serve | [`soft-serve/`](soft-serve/) |
 
 There is nothing to install or build. The pages need a web server, because browsers will not load modules from a file opened directly:
 

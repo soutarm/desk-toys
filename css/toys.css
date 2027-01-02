@@ -1,5 +1,5 @@
 /* The toys on the desk, each with a name tag */
-/* On a tall screen the last two toys sit in front of the others */
+/* On a tall screen the last three toys sit in front of the others */
 main {
   left: 0;
   right: 0;
@@ -50,24 +50,41 @@ main,
   transform: rotate(-3deg);
 }
 #toys li:nth-child(even) .name {
-  background: #fff;
   transform: rotate(3deg);
 }
-#toys li:nth-child(4) {
-  margin-left: calc(-5 * var(--u));
+#toys li:nth-child(2) .name,
+#toys li:nth-child(6) .name {
+  background: #fff;
 }
 #toys li:nth-child(3) .name {
-  background: #ffb3d0;
-}
-#toys li:nth-child(5) {
-  margin-left: calc(8 * var(--u));
-}
-#toys li:nth-child(-n + 3) .name {
-  padding-inline: calc(9 * var(--u));
-  font-size: calc(18 * var(--u)); /* three across */
+  background: #c9f5dd;
 }
 #toys li:nth-child(4) .name {
   background: #9fe0ff;
+}
+#toys li:nth-child(5) .name {
+  background: #ffb3d0;
+}
+/* three across */
+#toys .name {
+  padding-inline: calc(9 * var(--u));
+  font-size: calc(18 * var(--u));
+}
+#toys li:nth-child(n + 4) .name {
+  padding-inline: calc(7 * var(--u));
+  font-size: calc(16 * var(--u));
+}
+#toys li:nth-child(3) {
+  margin-left: calc(4 * var(--u));
+}
+#toys li:nth-child(4) {
+  margin-left: calc(-6 * var(--u));
+}
+#toys li:nth-child(5) {
+  margin-left: calc(2 * var(--u));
+}
+#toys li:nth-child(6) {
+  margin-left: calc(6 * var(--u));
 }
 #toys a:hover img {
   transform: rotate(-2deg);
@@ -87,11 +104,14 @@ main,
   #toys {
     flex-wrap: nowrap;
     justify-content: flex-end;
-    gap: calc(20 * var(--u));
+    gap: calc(11 * var(--u));
     padding: 0 calc((100cqw - 1000 * var(--u)) / 2 + 28 * var(--u)) 0 0;
   }
   #toys li:nth-child(n) {
     margin: 0;
+  }
+  #toys li:nth-child(n) .name {
+    font-size: calc(18 * var(--u));
   }
 }
 @media (prefers-reduced-motion: reduce) {

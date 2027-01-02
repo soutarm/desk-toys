@@ -133,7 +133,7 @@ h1 {
   }
   #mug {
     right: auto;
-    left: calc((100cqw - 1000 * var(--u)) / 2 + 66 * var(--u));
+    left: calc((100cqw - 1000 * var(--u)) / 2 + 56 * var(--u));
     bottom: calc(var(--desk) - 20 * var(--u));
   }
   #pencil {

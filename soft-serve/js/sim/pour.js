@@ -4,7 +4,7 @@ import {note} from './events.js';
 import {pouring} from './levers.js';
 import {THICK, begin, finish, lay} from './swirl.js';
 
-export const NOZZLE = 2.6, EDGE = 1.26;              // how high the end of the nozzle and the edge of the cone are
+export const NOZZLE = 2.6, EDGE = 1.26, TOP = .29;   // how high the end of the nozzle, the edge of the cone and the top of the belt are
 export const SIDE = .7;                             // the side of the cone it lands on, as seen from above
 const FALL = 3.2, SPEED = 1.2;                      // how fast it falls, and how fast the rope is laid at full flow
 const past = [];                                    // [time, flow, shares]: what was coming out at each moment

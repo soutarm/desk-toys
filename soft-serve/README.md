@@ -1,52 +1,32 @@
-# Fidget Block
+# Soft Serve
 
-A chunky block with something to fidget with on each side. Swipe beside whatever is on the front, or anywhere off the block, to turn it. With a mouse, use the round arrows. The arrow keys work too.
+A toy ice cream machine. Hold a lever to pour its colour, and two or three together for a twist. The cone turns on its stand, so the swirl winds itself. Pull a lever further down to pour faster.
 
-| Side | What is there |
-| --- | --- |
-| Click | A rocker, a button that springs back and one that stays down |
-| Pop | Nine bubbles. Pop them all and they come back in a wave |
-| Spin | A spinner to flick or tap |
-| Turn | A dial with magnetic notches. The ball in the middle rolls any way and clicks when it is pressed |
-| Gears | Three gears in a row. Turn any one and they all go, clicking at every tooth |
-| Slide | Two sliders that cling to each stop and jump to the next. The second has twice as many |
+Empty cones wait on the left of the belt. Swipe to the right and the one you have made moves along while an empty one takes its place. Swipe to the left to bring the last one back and add to it. The last three are remembered, also between visits. With a keyboard, 1, 2 and 3 are the levers and the left and right arrows move the belt.
 
 ```
 index.html          the page and its menus
 css/                loader, base, icons, controls, menus, messages
 js/
   main.js           starts everything and runs the loop
-  frame.js          where the block is seen from
-  looks.js          the colours
+  frame.js          where the machine is seen from
+  looks.js          the colours of the machine, and of what it pours
+  keep.js           remembers the cones between visits
   state.js  config.js  device.js  storage.js  watch.js
-  sim/              block.js turns it, and there is one file for each side
-  render/           parts.js says what is on each side, meshes.js makes the shapes, renderer.js draws them
-  sound/            the clicks and snaps
-  input/            touch, and the buzz
-  ui/               menus, settings, messages, hint
+  sim/              levers.js, pour.js (the nozzle and what is falling), swirl.js (what has landed), belt.js, and machine.js, which runs them
+  render/           parts.js says what the machine is made of, meshes.js makes the shapes, cream.js the ice cream, renderer.js draws them
+  sound/  input/  ui/
 shaders/
-images/icons/
+images/
 tests/
 ```
 
-## How the magnets work
+## How the swirl is made
 
-Notches and stops share one line, `cling` in `sim/ease.js`: near a stop things hold on, and half way to the next they jump across. The gears use it too, for each tooth.
+`sim/swirl.js` lays down a rope, a ring of corners at a time. It fills the top of the cone, then winds upwards and inwards. What comes out of the nozzle takes a moment to land, so when a lever is let go there is still a little to come, and that last piece is drawn in to a point. Each corner keeps how much of each of the three colours it is, which makes the stripes.
 
-## The gears
+Only new rings are sent to be drawn. A cone is kept as nine numbers for each ring, and built again from those.
 
-`sim/gears.js` keeps one number, how many teeth have gone past, and works out how each gear stands from that, so they can never slip. They are a chain, because three gears that all touch each other lock. To add one, put it beside the last with `beside`, and keep `TOOTH` the same.
+## Changing it
 
-## Several people
-
-Several fingers can play on the same side at once. Every function in `sim/` that deals with a finger is told which one it is. While anyone is playing, the block does not turn.
-
-## Light
-
-With Tilt light on, `js/input/light.js` keeps the window where it is in the room while the phone moves, so highlights and shadows swing round. It drifts slowly back.
-
-## Changing a side
-
-Each file in `sim/` has the same four functions: `press` (true if something was there), `move`, `release` and `step`. Places on a side run from -1 to 1. Give it a drawing in `render/parts.js` and list it in `SIDES` in `sim/block.js`.
-
-`js/input/feel.js` holds the buzz for each thing. A page can only turn the motor on and off, so each has a rhythm of its own. The buzz needs a phone and browser that let a page vibrate. iPhones do not.
+`WIDE`, `TALL` and `THICK` in `sim/swirl.js` set the shape. If it gets taller, `NOZZLE` in `sim/pour.js` has to go up with it, and the tests say so. New colours go in `looks.js`.

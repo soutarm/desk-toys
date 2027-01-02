@@ -1,10 +1,9 @@
 // What the machine is made of, and where. Every part is a shape, a place and a look.
 import {ball, box, knob, lathe, ring} from './meshes.js';
-import {belt, incoming} from '../sim/belt.js';
+import {belt} from '../sim/belt.js';
 import {PLACES, levers} from '../sim/levers.js';
-import {EDGE, NOZZLE, cone} from '../sim/pour.js';
+import {EDGE, NOZZLE, TOP} from '../sim/pour.js';
 
-export const TOP = .29;                              // the top of the belt
 const HEAD = NOZZLE + .68, FRONT = .56, ARM = .5, UP = .95, DOWN = -.55, CONE = .86;      // UP and DOWN: how steeply a lever points, in radians
 export const SHAPES = {
   base: () => box(1.16, .07, .98, .065), back: () => box(1.02, HEAD / 2 + .15, .46, .2), head: () => box(1.02, .44, .84, .2), cap: () => box(.8, .07, .62, .065), stripe: () => box(1.03, .045, .85, .04),
@@ -28,6 +27,5 @@ export function drawParts(add, look) {
   const gap = .42, first = ((belt.ran % gap) + gap) % gap; for (let k = -11; k <= 10; k++) add('rib', [k * gap + first, TOP, 0], look.dark);
 }
 // A stand and its cone. turn: how far round it is
-export function drawCone(add, look, x, turn) { add('stand', [x, TOP, 0], look.trim, turned(turn)); add('cup', [x, TOP, 0], look.trim, turned(turn)); add('cone', [x, EDGE - CONE, 0], look.cone, turned(turn)); }
-export const cones = () => { const next = incoming(); return [[belt.at, cone.turn, belt.swirl], ...(next === null ? [] : [[next, 0, null]])]; };
+export function drawCone(add, look, x, turn, size) { const own = turned(turn).map(v => v * size); add('stand', [x, TOP, 0], look.trim, own); add('cup', [x, TOP, 0], look.trim, own); add('cone', [x, TOP + (EDGE - CONE - TOP) * size, 0], look.cone, own); }
 export {FLAT};

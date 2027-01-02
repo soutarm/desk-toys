@@ -162,6 +162,7 @@ export class Voice {
     else if (name === 'lava-lamp') { this.bloop(53, .42); this.at(.14, () => this.bloop(60, .34, .2)); }
     else if (name === 'fidget-block') [0, .07, .17].forEach((t, i) => this.at(t, () => this.pop(.22, 1 + i * .3, (i - 1) * .4)));
     else if (name === 'zen-garden') { this.sand.puff(.3, 30, 5); this.at(.1, () => { for (const [by, fade, loud] of [[1, 1.4, .13], [2.71, 2.2, .07], [5.1, 4, .03]]) this.rings.add(392 * by, fade, loud); }); }
+    else if (name === 'soft-serve') { this.pop(.2, .8, -.2); this.at(.12, () => { this.wave.puff(.28, 9, 4); this.bloop(67, .26); }); this.at(.3, () => this.bloop(72, .22, .2)); }
     else if (name === 'newtons-cradle') [0, .13, .25].forEach((t, i) => this.at(t, () => this.tick(.16 * (1 - i * .25), i % 2 ? .6 : -.6, i % 2 ? 1.03 : 1)));
   }
 

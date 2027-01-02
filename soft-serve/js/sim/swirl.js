@@ -7,7 +7,7 @@ export const WIDE = .31, TALL = .92;                 // the coil: how far out it
 export const THICK = .135;
 const GAP = .034, PITCH = .185, FILL = 1.35, SQUASH = .86, RIDGES = 5, DEEP = .12, TAU = 2 * Math.PI;      // GAP: between rings. PITCH: how much higher each time round. FILL: how much rope fills the cone.
 
-export const fresh = () => ({corners: new Float32Array(MOST * AROUND * EACH), rings: 0, sent: 0, made: 0, owed: 0, angle: 0, out: 0, high: -.1, thick: 0, laying: false, ends: 0, from: 0, full: false});
+export const fresh = () => ({corners: new Float32Array(MOST * AROUND * EACH), rings: 0, marks: [], turn: 0, made: 0, owed: 0, angle: 0, out: 0, high: -.1, thick: 0, laying: false, ends: 0, from: 0, full: false});
 // What the coil is as wide as at this height
 const widthAt = (swirl, high) => swirl.made < FILL ? WIDE * Math.sqrt(swirl.made / FILL) : WIDE * Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, high) / TALL, 1.3)), .9);
 
@@ -28,8 +28,11 @@ export function ring(corners, k, place, right, up, thick, turn, shares, flat = 1
   }
 }
 function put(swirl, k, shares, thick = swirl.thick) {
-  const {angle, out, high, made} = swirl, c = Math.cos(angle), s = Math.sin(angle), rise = swirl.rise || 0, flat = Math.hypot(1, rise);
-  ring(swirl.corners, k, [c * out, high, s * out], [c, 0, s], [s * rise / flat, 1 / flat, -c * rise / flat], thick, made * 1.6, shares, SQUASH);       // up leans back as the rope climbs
+  const {angle, out, high, made, rise = 0} = swirl; swirl.marks[k] = [angle, out, high, thick, made, rise, ...shares]; draw(swirl.corners, k, swirl.marks[k]);
+}
+function draw(corners, k, [angle, out, high, thick, made, rise, ...shares]) {
+  const c = Math.cos(angle), s = Math.sin(angle), flat = Math.hypot(1, rise);
+  ring(corners, k, [c * out, high, s * out], [c, 0, s], [s * rise / flat, 1 / flat, -c * rise / flat], thick, made * 1.6, shares, SQUASH);       // up leans back as the rope climbs
 }
 export function begin(swirl, angle) {                // angle: the side of the cone that is under the nozzle
   if (swirl.laying) return; swirl.laying = true; swirl.ends = 0; swirl.angle = angle; swirl.thick = 0; swirl.owed = GAP; swirl.from = swirl.made;
@@ -53,5 +56,12 @@ export function lay(swirl, long, shares, left = Infinity) {
   if (swirl.rings >= MOST - 3) swirl.full = true;
   put(swirl, swirl.rings, shares); put(swirl, swirl.rings + 1, shares, .001);                                         // closes the end that is still growing
   return round;
+}
+// A swirl as a few numbers for each ring, and back again
+export const pack = ({rings, marks, made, out, high, full, turn}) => rings ? {made, out, high, full, turn, marks: marks.slice(0, rings).map(mark => mark.map(v => Math.round(v * 1000) / 1000))} : null;
+export function unpack(kept) {
+  const swirl = fresh(); if (!kept) return swirl;
+  const {made, out, high, full, turn, marks} = kept; if (marks.length > MOST || ![made, out, high, turn, ...marks.flat()].every(Number.isFinite) || marks.some(mark => mark.length !== 9)) throw Error('Not a swirl');
+  marks.forEach((mark, k) => draw(swirl.corners, k, mark)); return Object.assign(swirl, {made, out, high, full: !!full, turn, marks, rings: marks.length, last: marks.at(-1).slice(6)});
 }
 export function finish(swirl) { swirl.laying = false; swirl.ends = 0; swirl.thick = .004; if (swirl.rings < MOST - 2) put(swirl, swirl.rings++, swirl.last, .001); }          // closes the point

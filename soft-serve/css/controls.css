@@ -233,7 +233,7 @@ output i {
   place-items: center;
   background: var(--panel);
   box-shadow: 0 4px 18px #04252a38;
-  --far: min(47cqw - 28px, 48cqh);
+  --far: calc(50cqw - 38px - max(var(--l), var(--r)));
   transform: rotate(var(--way)) translateX(calc(-1 * var(--far)));
 }
 #arrows [data-way="left"] {

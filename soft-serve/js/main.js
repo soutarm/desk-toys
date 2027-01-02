@@ -1,9 +1,10 @@
 // Starts everything and runs the loop: move the machine, pour, then draw
 import {clamp} from './config.js';
 import {settings, state} from './state.js';
-import {halfAcross, lookAt} from './frame.js';
+import {lookAt} from './frame.js';
 import {belt} from './sim/belt.js';
 import {step} from './sim/machine.js';
+import {bringBack, keepCones} from './keep.js';
 import {takeEvents} from './sim/events.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
@@ -20,13 +21,13 @@ import {did, startHint} from './ui/hint.js';
 import {say} from './ui/messages.js';
 import {hideLoader} from './ui/loader.js';
 
-let last = 0, drawn = '', request = 0;
+let last = 0, drawn = '', request = 0, seen = 0, wasBusy = false;
 
 function fit() {
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
   const sharp = Math.min(devicePixelRatio || 1, 2), wide = Math.round(w * sharp), high = Math.round(h * sharp);
   if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; drawn = ''; }
-  state.view = lookAt(w, h); if (!belt.at) belt.far = halfAcross(state.view) + 1; return true;
+  state.view = lookAt(w, h); return true;
 }
 function frame(now) {
   request = requestAnimationFrame(frame);
@@ -36,6 +37,7 @@ function frame(now) {
   follow(dt, state.tilting);
   const busy = step(dt), events = takeEvents(); if (events.length) buzz(events); listen(events);
   if (events.some(({kind}) => kind === 'dock' || kind === 'plop')) did(events.some(({kind}) => kind === 'dock') ? 'swipe' : 'pour');
+  if (belt.changed !== seen || wasBusy && !busy) { seen = belt.changed; keepCones(); } wasBusy = busy;
   // nothing is drawn while nothing moves, which saves the battery
   const looks = [settings.look, settings.scoop, settings.hue, ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join(); if (!busy && looks === drawn) return;
   draw(state.view); drawn = busy ? '' : looks;
@@ -56,7 +58,7 @@ async function start() {
   canvas.addEventListener('webglcontextrestored', () => { initRenderer(); drawn = ''; });
   try { await loadAssets(); }
   catch { hideLoader(); return say('Some of the machine did not load. Check your connection, then reload the page.', 60000); }
-  initRenderer(); last = performance.now(); frame(last); hideLoader(); startHint();
+  bringBack(); addEventListener('pagehide', keepCones); initRenderer(); last = performance.now(); frame(last); hideLoader(); startHint();
   document.addEventListener('visibilitychange', watch); watch();
 }
 start();

@@ -1,16 +1,16 @@
 // Levers, pouring, the swirl and the belt, without drawing anything
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {belt, push, grab, drag, drop, ready} from '../js/sim/belt.js';
+import {KEEP, STEP, belt, push, grab, drag, drop, ready, row} from '../js/sim/belt.js';
 import {takeEvents} from '../js/sim/events.js';
 import * as levers from '../js/sim/levers.js';
 import {step} from '../js/sim/machine.js';
 import {EDGE, NOZZLE, cone, falling, flowing, landing, strand} from '../js/sim/pour.js';
-import {AROUND, EACH, TALL, WIDE, stripes} from '../js/sim/swirl.js';
+import {AROUND, EACH, TALL, WIDE, pack, stripes, unpack} from '../js/sim/swirl.js';
 
 const run = (seconds, check = () => { }) => { let busy; for (let t = 0; t < seconds; t += 1 / 60) { busy = step(1 / 60); check(); } return busy; };
 const kinds = () => takeEvents().map(event => event.kind);
-const fresh = () => { levers.releaseAll(); run(2); push(1); run(3); takeEvents(); };
+const fresh = () => { levers.releaseAll(); run(2); push(1); run(3); belt.right.length = 0; takeEvents(); };
 const corner = (k, j = 0) => [...belt.swirl.corners.slice((k * AROUND + j) * EACH, (k * AROUND + j + 1) * EACH)];
 const reach = () => { let wide = 0, high = -9; for (let k = 0; k < belt.swirl.rings; k++) for (let j = 0; j < AROUND; j++) { const [x, y, z] = corner(k, j); wide = Math.max(wide, Math.hypot(x, z)); high = Math.max(high, y); } return {wide, high}; };
 
@@ -42,11 +42,26 @@ test('two levers make stripes of both colours, and one makes only its own', () =
 test('the cone turns as it fills, and what lands is always on the same side', () => {
   fresh(); levers.press(0); run(1.5); const was = cone.turn; run(.5); assert.ok(was - cone.turn > .5); const {angle} = belt.swirl; assert.ok(Math.abs(Math.sin(angle + cone.turn - .7)) < .01); levers.release();
 });
-test('a push either way brings a fresh cone', () => {
-  for (const way of [1, -1]) { levers.press(0); run(1.5); levers.release(); run(1); assert.ok(belt.swirl.rings); takeEvents(); push(way); assert.equal(ready(), false); run(3); assert.equal(belt.swirl.rings, 0); assert.ok(ready()); assert.deepEqual(kinds(), ['roll', 'dock']); assert.equal(belt.at, 0); }
+const make = (seconds = 1.2, lever = 0) => { levers.press(lever); run(seconds); levers.release(); run(1.2); takeEvents(); return belt.swirl; };
+test('a push to the right puts the made cone on the right, and brings an empty one', () => {
+  fresh(); const made = make(); push(1); assert.equal(ready(), false); run(3); assert.deepEqual(kinds(), ['roll', 'dock']); assert.equal(belt.swirl.rings, 0); assert.equal(belt.right[0], made); assert.ok(ready()); assert.equal(belt.at, 0);
 });
+test('a push to the left brings the last one back as it was, to be topped up', () => {
+  const made = belt.right[0], {rings, turn} = made, others = belt.right.length; push(-1); run(3); assert.equal(belt.swirl, made); assert.equal(belt.swirl.turn, turn); assert.equal(belt.right.length, others - 1); make(.8, 2); assert.ok(belt.swirl.rings > rings); push(1); run(3); assert.equal(belt.right[0], made);
+});
+test('only the last three are remembered, and only three wait on the left', () => {
+  const all = []; for (let i = 0; i < 5; i++) { all.unshift(make(.6)); push(1); run(3); } assert.deepEqual(belt.right, all.slice(0, KEEP)); const at = row().map(([x]) => Math.round(x / STEP)).sort((a, b) => a - b); assert.deepEqual(at, [-3, -2, -1, 0, 1, 2, 3]);
+});
+test('an empty cone is not swapped for another, and with nothing made there is nothing to bring back', () => {
+  push(1); run(2); assert.equal(belt.right.length, KEEP); belt.right.length = 0; takeEvents(); push(-1); run(2); assert.equal(belt.at, 0); assert.deepEqual(kinds(), ['roll']);
+});
+test('a made one pushed to the left is not lost', () => { const a = make(.6); push(1); run(3); const b = make(.6); push(-1); run(3); assert.equal(belt.swirl, a); push(1); run(3); assert.equal(belt.swirl, b); assert.equal(belt.right[0], a); });
 test('a small drag goes back, a flick carries on, and nothing pours meanwhile', () => {
-  levers.press(0); run(1.5); levers.release(); run(1); const {rings} = belt.swirl; grab(); drag(.3); levers.press(1); run(.5); assert.equal(flowing(), 0); levers.release(); drop(0); run(2); assert.equal(belt.swirl.rings, rings); assert.equal(belt.at, 0);
-  grab(); drag(-.4); drop(-6); run(3); assert.equal(belt.swirl.rings, 0);
+  const {rings} = belt.swirl; grab(); drag(.2); levers.press(1); run(.5); assert.equal(flowing(), 0); levers.release(); drop(0); run(2); assert.equal(belt.swirl.rings, rings); assert.equal(belt.at, 0);
+  grab(); drag(.25); drop(6); run(3); assert.equal(belt.swirl.rings, 0);
 });
-test('quick pushes one after another never lose the belt', () => { for (let i = 0; i < 12; i++) { push(i % 3 ? 1 : -1); run(.07 * (i % 4)); } run(4); assert.ok(ready()); assert.equal(belt.at, 0); assert.equal(belt.swirl.rings, 0); });
+test('quick pushes one after another never lose the belt', () => { for (let i = 0; i < 14; i++) { if (i % 4 === 0) make(.4); push(i % 3 ? 1 : -1); run(.07 * (i % 4)); } run(4); assert.ok(ready()); assert.equal(belt.at, 0); assert.ok(belt.right.length <= KEEP); });
+test('a swirl can be kept as a few numbers and built again', () => {
+  while (belt.swirl.rings) { push(1); run(3); } const swirl = make(2.5, 1), text = JSON.stringify(pack(swirl)), again = unpack(JSON.parse(text)); assert.ok(text.length < 40000, text.length + ''); assert.equal(again.rings, swirl.rings);
+  for (let i = 0; i < swirl.rings * AROUND * EACH; i++) assert.ok(Math.abs(again.corners[i] - swirl.corners[i]) < .03, i + ''); assert.equal(unpack(pack(unpack(null))).rings, 0); assert.throws(() => unpack({made: 1, out: 0, high: 0, turn: 0, marks: [[1, 2]]}));
+});

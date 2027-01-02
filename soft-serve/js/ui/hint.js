@@ -2,7 +2,7 @@
 import {store} from '../storage.js';
 import {$, onSheetChange} from './menus.js';
 
-const mouse = matchMedia('(pointer:fine)').matches, WORDS = {pour: 'Hold a lever down to pour.', swipe: mouse ? 'Drag sideways or use the arrows for a fresh cone.' : 'Swipe left or right for a fresh cone.'};
+const mouse = matchMedia('(pointer:fine)').matches, WORDS = {pour: 'Hold a lever down to pour.', swipe: mouse ? 'Drag right for a fresh cone, or left to bring one back.' : 'Swipe right for a fresh cone, or left to bring one back.'};
 let showing = '', timer;
 function end() {
   if (!showing) return;

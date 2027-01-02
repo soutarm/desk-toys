@@ -1,5 +1,10 @@
 # Changes
 
+## 1.1.0 (2 January 2027)
+
+- **New toy: Soft Serve.** A toy ice cream machine. Hold a lever to pour its colour, or two or three for a twist. Push the belt to the right for a fresh cone, or to the left to bring one back. The last three are remembered.
+- The desk has room for six toys.
+
 ## 1.0.0 (2 January 2027)
 
 The first numbered version.

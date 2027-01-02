@@ -1,4 +1,4 @@
-// Fingers and mouse. Holding a lever pours, and several can be held at once. A swipe anywhere else brings a fresh cone. So do the arrow keys and buttons, and 1, 2 and 3 are the levers.
+// Fingers and mouse. Holding a lever pours, and several can be held at once. A swipe to the right brings a fresh cone, and one to the left brings the last one back. So do the arrow keys and buttons, and 1, 2 and 3 are the levers.
 import {state} from '../state.js';
 import {onScreen, perPixel} from '../frame.js';
 import {gripAt} from '../render/parts.js';

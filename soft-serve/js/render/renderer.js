@@ -2,12 +2,12 @@
 import {clamp} from '../config.js';
 import {settings} from '../state.js';
 import {materials, scoops} from '../looks.js';
-import {belt} from '../sim/belt.js';
+import {belt, row} from '../sim/belt.js';
 import {canvas, gl, loadShaders, buildPrograms} from './webgl.js';
 import {lightIn, slantOf} from './window.js';
 import {load, sheet} from './meshes.js';
-import {FLAT, SHAPES, cones, drawCone, drawParts} from './parts.js';
-import {creamAt, initCream, sendCream} from './cream.js';
+import {FLAT, SHAPES, drawCone, drawParts} from './parts.js';
+import {creamAt, initCream, ropeInAir, sendCream} from './cream.js';
 
 export {loadShaders as loadAssets};
 const SHADOW = 1536, REACH = 3.3, FAR = 9;
@@ -32,13 +32,14 @@ function wallColour(hue) { const f = n => { const k = (n + hue / 30) % 12; retur
 // Everything there is, as [shape, matrix, look]
 function gather(look) {
   const list = [], add = (shape, [x, y, z], look, own = FLAT) => list.push([shapes[shape], [own[0], own[1], own[2], 0, own[3], own[4], own[5], 0, own[6], own[7], own[8], 0, x, y, z, 1], look]);
-  drawParts(add, look); for (const [x, turn, swirl] of cones()) { drawCone(add, look, x, turn); if (swirl) for (const [shape, model] of creamAt(x, turn)) list.push([shape, model, look.cream]); }
+  drawParts(add, look); const cream = ([shape, model]) => list.push([shape, model, look.cream]);
+  for (const [x, swirl, size] of row()) { const turn = swirl?.turn || 0; drawCone(add, look, x, turn, size); if (swirl) creamAt(swirl, x, turn, size).forEach(cream); } ropeInAir().forEach(cream);
   return list;
 }
 const put = shape => { gl.bindVertexArray(shape.vao); gl.drawElements(gl.TRIANGLES, shape.count, gl.UNSIGNED_SHORT, 0); };
 
 export function draw(view) {
-  sendCream(belt.swirl); const light = lightIn(view), SUN = sunView(light), look = materials(settings.look, settings.scoop); let {program, at} = programs.shadow;
+  sendCream(belt.swirl, row().map(([, swirl]) => swirl).filter(Boolean)); const light = lightIn(view), SUN = sunView(light), look = materials(settings.look, settings.scoop); let {program, at} = programs.shadow;
   const list = gather(look); gl.vertexAttrib3f(2, 1, 0, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, SHADOW, SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(program); gl.uniformMatrix4fv(at.sun, false, SUN);
   for (const [shape, model] of list) { gl.uniformMatrix4fv(at.model, false, model); put(shape); }
