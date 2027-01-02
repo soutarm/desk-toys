@@ -1,4 +1,4 @@
-// Fingers and mouse, as many as there are. On a lever they pour. On the ice cream, or in the way of it, they push it about. Anywhere else they move the belt.
+// Fingers and mouse, as many as there are. On a lever they pour. On the bowl, the jar or a cherry they pick it up. On the ice cream, or in the way of it, they push it about. Anywhere else they move the belt.
 import {state} from '../state.js';
 import {onScreen, perPixel, ray} from '../frame.js';
 import {gripAt} from '../render/parts.js';
@@ -7,6 +7,7 @@ import {cream, fingers, inAir} from '../sim/cream.js';
 import * as levers from '../sim/levers.js';
 import {EDGE} from '../sim/place.js';
 import {flowing} from '../sim/pour.js';
+import * as toppings from '../sim/toppings.js';
 
 const canvas = document.getElementById('machine'), START = 8, NEAR = .36, LEAST = 36, TAP = 260;         // START: pixels before a swipe counts. NEAR and LEAST: how close to a knob counts as on it, in the machine's own size and in pixels. TAP: milliseconds
 const pulling = new Map();                               // for each finger on a lever, which, and where and when it began
@@ -30,6 +31,7 @@ export function initTouch(onPress) {
     onPress(); const id = e.pointerId, i = leverAt(e.offsetX, e.offsetY); canvas.setPointerCapture(id);
     if (i >= 0) { pulling.set(id, {i, y: e.offsetY, time: e.timeStamp, far: 0}); levers.press(i, id); canvas.classList.add('holding'); return; }
     const sight = ray(state.view, e.offsetX, e.offsetY);
+    if (toppings.take(id, sight, belt.at, LEAST * .8 * perPixel(state.view))) { canvas.classList.add('holding'); return; }
     if (onCream(...sight) || (flowing() || inAir()) && heightAt(sight) > EDGE - .1) { fingers.set(id, {...line(e), x: e.offsetX, y: e.offsetY, moved: [0, 0, 0], pressed: true}); canvas.classList.add('holding'); return; }
     if (!sliding) sliding = {id, x: e.offsetX, last: e.offsetX, time: e.timeStamp, speed: 0};
   };
@@ -37,6 +39,7 @@ export function initTouch(onPress) {
     const lever = pulling.get(e.pointerId), finger = fingers.get(e.pointerId), size = state.view && perPixel(state.view);
     if (lever) { const far = e.offsetY - lever.y; lever.far = Math.max(lever.far, Math.abs(far)); levers.pull(far * size * .55, e.pointerId); return; }
     if (finger) { const {right, up} = state.view, dx = (e.offsetX - finger.x) * size, dy = -(e.offsetY - finger.y) * size; finger.x = e.offsetX; finger.y = e.offsetY; finger.moved = finger.moved.map((v, i) => v + right[i] * dx + up[i] * dy); Object.assign(finger, line(e)); return; }
+    if (toppings.holds(e.pointerId)) return toppings.carry(e.pointerId, ray(state.view, e.offsetX, e.offsetY), belt.at);
     if (e.pointerId !== sliding?.id) return;
     if (!sliding.going) { if (Math.abs(e.offsetX - sliding.x) < START) return; sliding.going = true; sliding.x = e.offsetX; grab(); }
     const dt = Math.max((e.timeStamp - sliding.time) / 1000, .004); sliding.speed += ((e.offsetX - sliding.last) * size / dt - sliding.speed) * .5; sliding.last = e.offsetX; sliding.time = e.timeStamp; drag((e.offsetX - sliding.x) * size);
@@ -45,6 +48,7 @@ export function initTouch(onPress) {
     const lever = pulling.get(e.pointerId);
     if (lever) { pulling.delete(e.pointerId); levers.release(e.pointerId); if (e.type === 'pointerup' && e.timeStamp - lever.time < TAP && lever.far < 12) levers.stay(lever.i); }
     else if (fingers.delete(e.pointerId)) { /* nothing more to do */ }
+    else if (toppings.holds(e.pointerId)) toppings.letGo(e.pointerId);
     else if (e.pointerId === sliding?.id) { if (sliding.going) drop(e.timeStamp - sliding.time > 80 ? 0 : sliding.speed, flowing() > 0); sliding = null; }
     if (!pulling.size && !fingers.size) canvas.classList.remove('holding');
   };
@@ -60,6 +64,7 @@ export function initTouch(onPress) {
   // Buttons that only the keyboard and screen readers find
   const buttons = [...document.querySelectorAll('#levers button')];
   buttons.forEach((button, i) => { button.onclick = () => { levers.stay(i); button.setAttribute('aria-pressed', levers.isHeld(i)); }; });
-  const letGo = () => { levers.releaseAll(); pulling.clear(); fingers.clear(); canvas.classList.remove('holding'); for (const button of buttons) button.setAttribute('aria-pressed', false); };
+  const [cherry, shake] = document.querySelectorAll('#toppings button'); cherry.onclick = () => toppings.dropCherry(belt.at); shake.onclick = () => toppings.shakeOver();
+  const letGo = () => { toppings.letGoAll(); levers.releaseAll(); pulling.clear(); fingers.clear(); canvas.classList.remove('holding'); for (const button of buttons) button.setAttribute('aria-pressed', false); };
   addEventListener('blur', letGo); document.addEventListener('visibilitychange', letGo);              // nobody is holding anything any more
 }

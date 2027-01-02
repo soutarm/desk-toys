@@ -5,6 +5,7 @@ import {lookAt} from './frame.js';
 import {mess, step} from './sim/machine.js';
 import {bringBack, keepCream} from './keep.js';
 import {wipe} from './sim/cream.js';
+import {clear} from './sim/toppings.js';
 import {note, takeEvents} from './sim/events.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
@@ -50,7 +51,7 @@ function watch() {
 }
 
 async function start() {
-  initMenus(); $('wipe').onclick = () => { wipe(); note('roll', 1, 0); drawn = ''; keepCream(); wake(); }; initFullscreen(); initSettings(); initSound();
+  initMenus(); $('wipe').onclick = () => { wipe(); clear(); note('roll', 1, 0); drawn = ''; keepCream(); wake(); }; initFullscreen(); initSettings(); initSound();
   initTouch(() => { if (openSheet()) showSheet(); });                  // touching the machine puts any menu away
   if (!gl) { hideLoader(); return say('This browser cannot draw the machine because WebGL 2 is off.', 60000); }
   initMotion();

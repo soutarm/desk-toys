@@ -246,8 +246,9 @@ output i {
 #arrows [data-way="right"] {
   --way: 180deg;
 }
-/* the levers, for the keyboard */
-#levers button {
+/* the levers and the toppings, for the keyboard */
+#levers button,
+#toppings button {
   position: absolute;
   left: 50%;
   top: calc(14px + var(--t));
@@ -259,7 +260,8 @@ output i {
   clip-path: inset(50%);
   pointer-events: none;
 }
-#levers button:focus-visible {
+#levers button:focus-visible,
+#toppings button:focus-visible {
   clip-path: none;
 }
 #levers [aria-pressed="true"] {

@@ -11,6 +11,7 @@ const many = (k = 1, Kind = Float32Array) => new Kind(MOST * k);
 export const cream = {n: 0, at: many(3), colours: many(3), joined: many(1, Uint8Array), still: many(1, Uint8Array), set: many(1, Uint8Array), loose: many(1, Uint8Array), from: Infinity, to: -1, dropped: 0, changes: 0};       // joined: to the one before. still: 0 moving, 1 resting, 2 resting on the desk. set: which three colours it was poured in, and colours: how much of each, or the colour itself once it is loose. from, to: which have changed since they were last drawn. changes: goes up whenever something comes to rest or is taken away
 const speed = many(3), calm = many(), pulled = many(), tired = many(), was = many(3), slot = many(1, Int32Array), grid = Array.from({length: SLOTS}, () => []);
 const {at, colours, joined, still, loose} = cream; let moving = [], spare = 0; const spot = [0, 0, 0];
+export const solids = [];                                   // round things that it has to go round, each with at and r: the cherries
 export const fingers = new Map();                           // for each: a line through the scene, as a place and a direction, and how much it has moved
 
 const key = (x, y, z) => ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0) % SLOTS, cell = v => Math.floor(v / CELL);
@@ -87,24 +88,26 @@ function keepApart(i) {
 }
 // Loose beads work in pairs, which are looked up once for each picture: [one that moves, another that is near it]
 // What is pressed starts to flow again, so that it runs down the swirl for as long as more comes, but by itself no more than FLOWING at once, for the sake of slower phones
-const PAIRS = 90000, FLOWING = 320, one = new Int32Array(PAIRS), two = new Int32Array(PAIRS), sum = many(4); let pairs = 0;
+const PAIRS = 90000, FLOWING = 320, CROWD = 22, one = new Int32Array(PAIRS), two = new Int32Array(PAIRS), sum = many(4), squeezed = many(3), crowd = many(); let pairs = 0;          // squeezed: how far squeeze has just moved each. crowd: how many are around it
 function findPairs() {
-  pairs = 0; const far = (CLING + .02) ** 2;
+  pairs = 0; const far = (CLING + .02) ** 2; for (const i of moving) crowd[i] = 0;
   for (const i of moving) {
     if (!loose[i]) continue; const a = i * 3, ax = at[a], ay = at[a + 1], az = at[a + 2], x = cell(ax), y = cell(ay), z = cell(az);
     for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) for (let r = -1; r <= 1; r++) {
       const list = grid[key(x + p, y + q, z + r)];
-      for (let n = 0; n < list.length; n++) { const j = list[n]; if (j === i || j < i && !still[j] && loose[j]) continue; const b = j * 3, dx = ax - at[b], dy = ay - at[b + 1], dz = az - at[b + 2]; if (dx * dx + dy * dy + dz * dz < far && pairs < PAIRS) { one[pairs] = i; two[pairs++] = j; } }
+      for (let n = 0; n < list.length; n++) { const j = list[n]; if (j === i || j < i && !still[j] && loose[j]) continue; const b = j * 3, dx = ax - at[b], dy = ay - at[b + 1], dz = az - at[b + 2]; if (dx * dx + dy * dy + dz * dz < far && pairs < PAIRS) { one[pairs] = i; two[pairs++] = j; crowd[i]++; if (!still[j]) crowd[j]++; } }
     }
   }
 }
 function squeeze() {                                        // gives way slowly when pressed together, and draws together when not
+  for (const i of moving) for (let k = 0; k < 3; k++) squeezed[i * 3 + k] = at[i * 3 + k];
   for (let n = 0; n < pairs; n++) {
     const i = one[n], j = two[n], a = i * 3, b = j * 3, dx = at[a] - at[b], dy = at[a + 1] - at[b + 1], dz = at[a + 2] - at[b + 2], d2 = dx * dx + dy * dy + dz * dz; if (still[i] || d2 > CLING * CLING || d2 < 1e-10) continue;
     const d = Math.sqrt(d2), near = loose[j] ? NEAR : APART, q = (d - near) / (CLING - near); if (!loose[j] && q > 0) continue; if (q < -.6 && still[j] && loose[j] && (pulled[i] || inNozzle >= 0 && at[b + 1] > EDGE && moving.length < FLOWING)) { const was = tired[j]; wake(j); tired[j] = was * .5; }
-    const fixed = still[j] || !loose[j], k = (q < 0 ? (near - d) * .22 : -PULL * 4 * q * (1 - q)) / d * (fixed ? 1.7 : 1); at[a] += dx * k; at[a + 1] += dy * k; at[a + 2] += dz * k; if (!fixed) { at[b] -= dx * k; at[b + 1] -= dy * k; at[b + 2] -= dz * k; }
+    const fixed = still[j] || !loose[j], k = (q < 0 ? (near - d) * .22 : -PULL * 4 * q * (1 - q) * clamp(1.5 - Math.max(crowd[i], fixed ? 0 : crowd[j]) / CROWD, 0, 1)) / d * (fixed ? 1.7 : 1); at[a] += dx * k; at[a + 1] += dy * k; at[a + 2] += dz * k; if (!fixed) { at[b] -= dx * k; at[b + 1] -= dy * k; at[b + 2] -= dz * k; }
     if (q < 0 && loose[j] && (pulled[i] || pulled[j])) for (let c = 0; c < 3; c++) { const between = (colours[b + c] - colours[a + c]) * .006; colours[a + c] += between; colours[b + c] -= between; }          // stirring mixes them
   }
+  for (const i of moving) for (let k = 0; k < 3; k++) squeezed[i * 3 + k] = at[i * 3 + k] - squeezed[i * 3 + k];
 }
 function dragAlong(h) {                                     // each takes on the pace of those around it, and a finger pulls more of it along
   for (const i of moving) sum[i * 4] = sum[i * 4 + 1] = sum[i * 4 + 2] = sum[i * 4 + 3] = 0;
@@ -137,13 +140,15 @@ function slice(h, shifted, held) {
   }
   squeeze();
   for (let pass = 0; pass < 4; pass++) {
-    for (const i of moving) if (i !== held && !loose[i]) holdTogether(i); for (const i of moving) { if (i === held) continue; if (!loose[i]) keepApart(i); else if (pass < 3) continue; const a = i * 3; spot[0] = at[a]; spot[1] = at[a + 1]; spot[2] = at[a + 2]; const hit = outOf(spot, THICK, shifted); if (hit) { at[a] = spot[0]; at[a + 1] = spot[1]; at[a + 2] = spot[2]; touched[i] = hit === 2 ? Math.max(touched[i], 1) : hit === 3 ? 3 : Math.max(touched[i], 2); } }
+    for (const i of moving) if (i !== held && !loose[i]) holdTogether(i); for (const i of moving) { if (i === held) continue; if (!loose[i]) keepApart(i); else if (pass < 3) continue; const a = i * 3; spot[0] = at[a]; spot[1] = at[a + 1]; spot[2] = at[a + 2]; let hit = outOf(spot, THICK, shifted); for (const {at: [x, y, z], r} of solids) { const dx = spot[0] - x, dy = spot[1] - y, dz = spot[2] - z, d = Math.hypot(dx, dy, dz) || 1e-4; if (d < r) { const k = (r - d) / d * .6; spot[0] += dx * k; spot[1] += dy * k; spot[2] += dz * k; hit = hit || 2; } } if (hit) { at[a] = spot[0]; at[a + 1] = spot[1]; at[a + 2] = spot[2]; touched[i] = hit === 2 ? Math.max(touched[i], 1) : hit === 3 ? 3 : Math.max(touched[i], 2); } }
   }
   let some = false;
   for (const i of moving) {
     const a = i * 3; if (i === held) { at[a] = was[a]; at[a + 1] = was[a + 1]; at[a + 2] = was[a + 2]; continue; }
     const soft = loose[i], grip = touched[i] > 1 ? Math.exp(-(soft ? 11 : 45) * h) : touched[i] ? Math.exp(-7 * h) : 1, most = pulled[i] ? 5 : soft ? 2 : 1.9; let fast = 0;            // it is too thick to be thrown
-    for (let k = 0; k < 3; k++) { const v = clamp((at[a + k] - was[a + k]) / h, -most, most) * grip; speed[a + k] = v; fast += v * v; }
+    let back = 0;                                           // what squeezing has moved it by may slow it down, but never sets it going. So it gives way without springing back, as wax does and jelly does not.
+    if (soft) { const x = squeezed[a], y = squeezed[a + 1], z = squeezed[a + 2], size = x * x + y * y + z * z; if (size > 1e-12) back = 1 - clamp(-((at[a] - was[a] - x) * x + (at[a + 1] - was[a + 1] - y) * y + (at[a + 2] - was[a + 2] - z) * z) / size, 0, 1); }
+    for (let k = 0; k < 3; k++) { const v = clamp((at[a + k] - was[a + k] - (back ? squeezed[a + k] * back : 0)) / h, -most, most) * grip; speed[a + k] = v; fast += v * v; }
     tired[i] = pulled[i] ? 0 : tired[i] + h;
     if (!pulled[i] && fast < (soft ? .003 * (1 + tired[i] ** 3) : (touched[i] ? .12 : .03) * (1 + tired[i] * tired[i]))) { calm[i] += h;           // one that hangs between others comes to rest as well. The longer it has been moving, the sooner it gives up.
       if (calm[i] > (touched[i] > 1 && !soft ? .07 : .4)) { still[i] = touched[i] === 3 ? 2 : 1; some = true; } } else calm[i] = Math.max(0, calm[i] - h * 2);
@@ -152,10 +157,10 @@ function slice(h, shifted, held) {
   dragAlong(h);
   if (some) { moving = moving.filter(i => !still[i]); cream.changes++; } return stirred;
 }
-// For melt.js, which moves beads that are at rest. near: calls back for each bead closer than far, with the way from it and how far that is
-export function near(i, far, back) {
-  const a = i * 3, x = at[a], y = at[a + 1], z = at[a + 2];
-  for (let p = cell(x - far); p <= cell(x + far); p++) for (let q = cell(y - far); q <= cell(y + far); q++) for (let r = cell(z - far); r <= cell(z + far); r++) for (const j of grid[key(p, q, r)]) { if (j === i) continue; const b = j * 3, dx = x - at[b], dy = y - at[b + 1], dz = z - at[b + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d < far && d > 1e-5) back(j, dx, dy, dz, d); }
+// For melt.js, which moves beads that are at rest, and for the toppings. near, around: call back for each bead closer than far to a bead or a place, with the way from it and how far that is
+export const near = (i, far, back) => around(at[i * 3], at[i * 3 + 1], at[i * 3 + 2], far, back, i);
+export function around(x, y, z, far, back, but = -1) {
+  for (let p = cell(x - far); p <= cell(x + far); p++) for (let q = cell(y - far); q <= cell(y + far); q++) for (let r = cell(z - far); r <= cell(z + far); r++) for (const j of grid[key(p, q, r)]) { if (j === but) continue; const b = j * 3, dx = x - at[b], dy = y - at[b + 1], dz = z - at[b + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d < far && d > 1e-5) back(j, dx, dy, dz, d); }
 }
 export function settle(i, place) { at.set(place, i * 3); shift(i); changed(i); }
 export function release(i) { if (!loose[i] && over(i)) { wake(i); loosen(i); } }          // drips off, if it has come over the edge

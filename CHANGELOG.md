@@ -1,5 +1,12 @@
 # Changes
 
+## 1.7.0 (2 January 2027)
+
+- **Cherries and sprinkles for Soft Serve.** A bowl of cherries and a jar of sprinkles stand in front of the belt. Drag a cherry onto the ice cream, or pick up the jar and shake it. They stick, and go down with the ice cream as it melts.
+- Loose ice cream no longer wobbles like jelly.
+- It melts about three times as fast.
+- The cones are hollow, with a shadow inside.
+
 ## 1.6.1 (2 January 2027)
 
 - Soft Serve's clean up button now shows a yellow sponge with soap bubbles, instead of a broom that looked like a paint brush.

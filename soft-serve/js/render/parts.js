@@ -4,6 +4,7 @@ import {belt} from '../sim/belt.js';
 import {PLACES, levers} from '../sim/levers.js';
 import {BELT, EDGE, NOZZLE, STEP, TOP} from '../sim/place.js';
 import {nozzle} from '../sim/pour.js';
+import {TOPPINGS, drawToppings} from './toppings.js';
 
 const HEAD = NOZZLE + .68, FRONT = .56, ARM = .5, UP = .62, DOWN = -.62, CONE = .86;      // UP and DOWN: how steeply a lever points, in radians
 export const SHAPES = {
@@ -11,7 +12,8 @@ export const SHAPES = {
   nozzle: () => lathe([[.03, .03], [.1, 0], [.125, .03], [.15, .12], [.23, .24], [.23, .3]], 60, 5, .05), collar: () => ring(.17, .25, .06), plate: () => knob(.5, .015, .005),
   strip: () => box(40, .1, BELT - .04, .05), rail: () => box(40, .065, .035, .03), rib: () => box(.02, .012, BELT - .1, .01),
   slot: () => box(.085, .25, .03, .028), arm: () => box(.042, .042, ARM / 2, .04), pivot: () => ball(.085), grip: () => ball(.155),
-  stand: () => knob(.38, .1, .035), cup: () => lathe([[.27, .08], [.25, .32], [.235, .34], [.205, .34], [.19, .31], [.2, .08]], 48), cone: () => lathe([[.03, 0], [.05, .0], [.285, .74], [.33, .75], [.345, .78], [.345, CONE - .015], [.325, CONE], [.29, CONE - .01], [.25, CONE - .1], [0, CONE - .12]], 56)
+  stand: () => knob(.38, .1, .035), cup: () => lathe([[.27, .08], [.25, .32], [.235, .34], [.205, .34], [.19, .31], [.2, .08]], 48), cone: () => lathe([[.03, 0], [.05, .0], [.285, .74], [.33, .75], [.345, .78], [.345, CONE - .015], [.325, CONE], [.29, CONE - .01], [.265, CONE - .08], [.2, CONE - .3], [0, CONE - .32]], 56),
+  ...TOPPINGS
 };
 const FLAT = [1, 0, 0, 0, 1, 0, 0, 0, 1], STANDING = [1, 0, 0, 0, 0, -1, 0, 1, 0];      // columns. The round shapes are made lying on their backs, so they are stood up.
 const pointing = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };    // its length along the way it points
@@ -28,4 +30,4 @@ export function drawParts(add, look) {
 }
 // The cones in sight, each on its stand. far: how far to the side can be seen
 export function drawCones(add, look, far) { const first = Math.ceil((-belt.at - far) / STEP), last = Math.floor((-belt.at + far) / STEP); for (let k = first; k <= last; k++) { const x = k * STEP + belt.at; add('stand', [x, TOP, 0], look.trim, STANDING); add('cup', [x, TOP, 0], look.trim, STANDING); add('cone', [x, EDGE - CONE, 0], look.cone, STANDING); } }
-export {FLAT};
+export {FLAT, drawToppings};

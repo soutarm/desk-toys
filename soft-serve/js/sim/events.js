@@ -1,4 +1,4 @@
-// What has just happened on the block, for the sound and the buzz. hard: 0 to 1. at: across the side, -1 to 1.
+// What has just happened, for the sound and the buzz. hard: 0 to 1. at: across the side, -1 to 1.
 const events = [];
 let hidden = false;
 export const hide = on => { hidden = on; };              // while a side that faces away moves, so that it is neither heard nor felt

@@ -7,8 +7,9 @@ import {perPixel} from '../frame.js';
 import {canvas, gl, loadShaders, buildPrograms} from './webgl.js';
 import {lightIn} from './window.js';
 import {load, sheet} from './meshes.js';
-import {FLAT, SHAPES, drawCones, drawParts} from './parts.js';
+import {FLAT, SHAPES, drawCones, drawParts, drawToppings} from './parts.js';
 import {inSight, initCream, sendCream} from './cream.js';
+import {initSprinkles, putSprinkles, sendSprinkles} from './toppings.js';
 import {initLumps, putBalls, putWax, sendLumps} from './lumps.js';
 
 export {loadShaders as loadAssets};
@@ -22,7 +23,7 @@ function sunView(light) {
 }
 
 export function initRenderer() {
-  programs = buildPrograms(); shapes = Object.fromEntries(Object.entries(SHAPES).map(([name, make]) => [name, load(make())])); shapes.sheet = load(sheet(30, 30)); initCream(); initLumps();
+  programs = buildPrograms(); shapes = Object.fromEntries(Object.entries(SHAPES).map(([name, make]) => [name, load(make())])); shapes.sheet = load(sheet(30, 30)); initCream(); initLumps(); initSprinkles();
   map = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, map); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW);
   for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
   frame = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
@@ -34,13 +35,13 @@ function wallColour(hue) { const f = n => { const k = (n + hue / 30) % 12; retur
 // Everything there is, as [shape, matrix, look]
 function gather(look, far) {
   const list = [], add = (shape, [x, y, z], look, own = FLAT) => list.push([shapes[shape], [own[0], own[1], own[2], 0, own[3], own[4], own[5], 0, own[6], own[7], own[8], 0, x, y, z, 1], look]);
-  drawParts(add, look); drawCones(add, look, far); for (const part of inSight(belt.at, far)) list.push([part, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, belt.at, 0, 0, 1], look.cream]); return list;
+  drawParts(add, look); drawCones(add, look, far); drawToppings(add, look, far); for (const part of inSight(belt.at, far)) list.push([part, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, belt.at, 0, 0, 1], look.cream]); return list;
 }
 const put = shape => { gl.bindVertexArray(shape.vao); gl.drawElements(gl.TRIANGLES, shape.count, shape.type || gl.UNSIGNED_SHORT, shape.first || 0); };
 
 export function draw(view) {
   sendCream(); const light = lightIn(view), SUN = sunView(light), look = materials(settings.look, settings.scoop); let {program, at} = programs.shadow;
-  const far = view.width / 2 * perPixel(view) * 1.1 + .6, list = gather(look, far); sendLumps(belt.at, far); gl.vertexAttrib3f(2, 1, 0, 0);
+  const far = view.width / 2 * perPixel(view) * 1.1 + .6, list = gather(look, far); sendLumps(belt.at, far); sendSprinkles(belt.at, far); gl.vertexAttrib3f(2, 1, 0, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, SHADOW, SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(program); gl.uniformMatrix4fv(at.sun, false, SUN);
   for (const [shape, model] of list) { gl.uniformMatrix4fv(at.model, false, model); put(shape); }
   ({program, at} = programs.blobShadow); gl.useProgram(program); gl.uniformMatrix4fv(at.sun, false, SUN); gl.uniform1f(at.along, belt.at); putBalls();
@@ -51,6 +52,7 @@ export function draw(view) {
   for (const [shape, model, {tint, shine, kind = 0}] of list) { gl.uniform1i(at.what, kind); gl.uniformMatrix4fv(at.model, false, model); gl.uniform3fv(at.tint, tint); gl.uniform1f(at.shine, shine); put(shape); }
   gl.uniform1i(at.what, 1); gl.uniformMatrix4fv(at.model, false, [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 24.5, 1]); put(shapes.sheet);
   gl.uniform1i(at.what, 2); gl.uniformMatrix4fv(at.model, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 30, -5.5, 1]); put(shapes.sheet);
+  scene(programs.sprinkle); gl.uniform1i(programs.sprinkle.at.what, 5); gl.uniform1f(programs.sprinkle.at.shine, .6); putSprinkles();
   if (putWax(programs, view, belt.at, scene, look.cream.shine)) return;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); ({at} = programs.blob); scene(programs.blob); gl.uniform1i(at.what, 4); gl.uniform1f(at.shine, look.cream.shine); gl.uniform1f(at.along, belt.at); putBalls();
 }
