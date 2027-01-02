@@ -12,10 +12,10 @@
   <script src="js/turn.js?v=f715c3a1"></script>
   <link rel="stylesheet" href="css/turn.css?v=7f9fe49b">
   <link rel="stylesheet" href="css/fonts.css?v=36ac5a7e">
-  <link rel="stylesheet" href="css/desk.css?v=3f56916a">
+  <link rel="stylesheet" href="css/desk.css?v=0da71f05">
   <link rel="stylesheet" href="css/toys.css?v=ceda0082">
   <link rel="stylesheet" href="css/picked.css?v=a5c3b082">
-  <link rel="stylesheet" href="css/room.css?v=9530522c">
+  <link rel="stylesheet" href="css/room.css?v=e9184812">
   <link rel="stylesheet" href="css/options.css?v=34d479d6">
   <link rel="stylesheet" href="css/apps.css?v=852bfc9a">
   <link rel="manifest" href="manifest.webmanifest">
@@ -25,22 +25,22 @@
   <script src="js/apps.js?v=0c2e5be6" defer></script>
   <!-- Written by tools/stamp.js. Do not edit by hand. -->
   <script type="importmap">{"imports": {
-    "./js/main.js": "./js/main.js?v=f7652b58",
+    "./js/main.js": "./js/main.js?v=0f1b61ee",
     "./js/options.js": "./js/options.js?v=25d70530",
-    "./js/room/piano.js": "./js/room/piano.js?v=6b618051",
     "./js/room/shelf.js": "./js/room/shelf.js?v=4d0bcbdd",
     "./js/room/things.js": "./js/room/things.js?v=dbce5991",
+    "./js/room/title.js": "./js/room/title.js?v=d18dac38",
     "./js/room/touch.js": "./js/room/touch.js?v=abb70411",
     "./js/room/window.js": "./js/room/window.js?v=a590177f",
     "./js/sound/speaker.js": "./js/sound/speaker.js?v=2c2ff4c0",
-    "./js/sound/voice.js": "./js/sound/voice.js?v=418f5680"
+    "./js/sound/voice.js": "./js/sound/voice.js?v=40eeaace"
   }}</script>
-  <script type="module" src="js/main.js?v=f7652b58"></script>
+  <script type="module" src="js/main.js?v=0f1b61ee"></script>
   <!-- end of stamp -->
 </head>
 <body>
-  <!-- The name is an octave of a piano. js/room/piano.js plays it. -->
-  <h1 id="piano" aria-label="Desk Toys"><span id="keys" aria-hidden="true"><span class="key">D</span><span class="key">e</span><span class="key">s</span><span class="key">k</span><span class="key">T</span><span class="key">o</span><span class="key">y</span><span class="key">s</span><span class="key black" style="--after: 1"></span><span class="key black" style="--after: 2"></span><span class="key black" style="--after: 4"></span><span class="key black" style="--after: 5"></span><span class="key black" style="--after: 6"></span></span></h1>
+  <!-- Each letter plays a note. js/room/title.js does that. -->
+  <h1 aria-label="Desk Toys"><span class="word" aria-hidden="true"><span>D</span><span>e</span><span>s</span><span>k</span></span><span class="word" aria-hidden="true"><span>T</span><span>o</span><span>y</span><span>s</span></span></h1>
 
   <!-- Things in the room to play with. js/room/ works them. -->
   <button id="window" class="plaything" aria-label="Night outside the window" aria-pressed="false">

@@ -333,71 +333,52 @@
   inset: -12px 0;
 }
 
-/* the name, on a toy piano */
-#piano {
-  --key: calc(41 * var(--u));
-  margin: 0;
-  padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u));
-  border-radius: calc(14 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u));
-  background: linear-gradient(#ff6f9c, #f0447c 30%);
-  box-shadow:
-    0 calc(6 * var(--u)) 0 #c22a5f,
-    0 calc(11 * var(--u)) 0 #17325c33;
-  font: 400 calc(36 * var(--u)) / 1 "Lilita One", sans-serif;
-  transform: rotate(-1.5deg);
-  filter: brightness(var(--dim));
-  transition: filter var(--dusk);
+/* the name: a colour and a note for each letter */
+.word {
+  display: block;
+  width: max-content;
 }
-#keys {
-  position: relative;
-  display: flex;
-  height: calc(88 * var(--u));
-  border-radius: 0 0 calc(7 * var(--u)) calc(7 * var(--u));
-  background: #17325c;
+.word span {
+  display: inline-block;
+  color: var(--paint);
+  -webkit-text-stroke: calc(7 * var(--u)) #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 calc(6 * var(--u)) 0 #17325c;
   cursor: pointer;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 0.3s cubic-bezier(0.3, 2.2, 0.5, 1);
 }
-.key {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: var(--key);
-  margin-right: calc(1.5 * var(--u));
-  padding-bottom: calc(5 * var(--u));
-  border-radius: 0 0 calc(7 * var(--u)) calc(7 * var(--u));
-  background: linear-gradient(#e6ecf5, #fff 30%);
-  box-shadow: inset 0 calc(-5 * var(--u)) 0 #d3dceb;
-  color: #2f6bea;
-  transform-origin: top;
-  transition: transform 0.12s;
+.word span:nth-child(1) {
+  --paint: #f0447c;
 }
-.key:nth-child(n + 5) {
-  color: #f0447c;
+.word span:nth-child(2) {
+  --paint: #ff8a1f;
 }
-.key:nth-child(8) {
-  margin-right: 0;
+.word span:nth-child(3) {
+  --paint: #2f8bff;
 }
-.key.black {
-  position: absolute;
-  left: calc(var(--after) * (var(--key) + 1.5 * var(--u)) - 13.75 * var(--u));
-  top: 0;
-  width: calc(26 * var(--u));
-  height: 53%;
-  margin: 0;
-  background: linear-gradient(90deg, #2b4a80, #17325c 30%);
-  box-shadow: inset 0 calc(-6 * var(--u)) 0 #0e2145;
+.word span:nth-child(4) {
+  --paint: #9b5de5;
 }
-.key.down {
-  transform: scaleY(0.955);
-  box-shadow: inset 0 calc(-2 * var(--u)) 0 #c3cfe2;
+.word + .word span:nth-child(1) {
+  --paint: #12b886;
 }
-.key.black.down {
-  transform: scaleY(0.93);
-  box-shadow: inset 0 calc(-2 * var(--u)) 0 #0e2145;
+.word + .word span:nth-child(2) {
+  --paint: #f0447c;
+}
+.word + .word span:nth-child(3) {
+  --paint: #ffb800;
+}
+.word + .word span:nth-child(4) {
+  --paint: #2f8bff;
+}
+.word .down {
+  transform: translateY(-9%) rotate(-5deg) scale(1.12);
+  transition-duration: 0.08s;
 }
 @container page (min-aspect-ratio: 1/1) {
   #shelf {

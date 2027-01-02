@@ -1,0 +1,14 @@
+// The letters of the name play a scale, one note each. Several fingers can play at once, and slide from letter to letter.
+import {happen} from './touch.js';
+
+const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];       // semitones above the first
+const title = document.querySelector('h1'), letters = [...title.querySelectorAll('.word span')], fingers = new Map();       // which letter each finger is on
+const show = () => { const pressed = new Set(fingers.values()); for (const letter of letters) letter.classList.toggle('down', pressed.has(letter)); };
+
+function touch(e) {
+  const under = letters.find(letter => letter === document.elementFromPoint(e.clientX, e.clientY)) || null; if (fingers.get(e.pointerId) === under) return;
+  fingers.set(e.pointerId, under); show(); if (under) happen('letter', .1, {note: SCALE[letters.indexOf(under)]});
+}
+title.onpointerdown = e => { if (e.button) return; title.setPointerCapture(e.pointerId); touch(e); };
+title.onpointermove = e => { if (fingers.has(e.pointerId)) touch(e); };
+title.onpointerup = title.onpointercancel = e => { fingers.delete(e.pointerId); show(); };
