@@ -99,7 +99,10 @@ const SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];       // the tune, k
 const RHYTHMS = [[0, 3, 6, 10], [0, 4, 6, 12], [2, 4, 8, 11], [0, 6, 8, 14], [0, 2, 4, 10], [0, 6, 12]], ENDS = [[0, 8], [0, 4], [0]];       // in sixteenths of a bar
 // Things in the room. thump: wood on wood, lower for something heavier
 const thump = (voice, pitch, loud) => { voice.dry.add(pitch, 34, loud, 0, -.25, 50); voice.dry.add(pitch * 2.7, 70, loud * .35); voice.sand.puff(loud * .12, 200, 45); };
+// Steel on steel, as in Newton's Cradle (see MODES in newtons-cradle/js/sound/voice.js): [pitch, how fast it fades, how loud]. The last is the instant they touch.
+const STEEL = [[4870, 85, .05], [7240, 68, .17], [7296, 64, .13], [10480, 88, .14], [10560, 82, .1], [13600, 130, .06], [8890, 30, .015], [11300, 900, .3]];
 const ROOM = {
+  button: voice => { const off = 1 + noise() * .01; for (const [pitch, fade, loud] of STEEL) voice.dry.add(pitch * off, fade, loud * .8); },
   letter: (voice, note) => voice.thumb(72 + note, .26, note / 12 - .5),
   night: voice => voice.throat.sing(OWL), day: voice => voice.throat.sing(rooster()),
   lift: voice => voice.sand.puff(.05, 120, 30), slide: voice => voice.dry.add(430, 60, .07),

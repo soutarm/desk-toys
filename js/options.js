@@ -56,5 +56,6 @@ $('toys').addEventListener('click', e => {
   buzz(14, .4); if (!listening()) return;
   e.preventDefault(); tell({play: link.getAttribute('href').replace('/', '')}); sayGoodbye(); setTimeout(() => location.assign(link.href), GOODBYE);       // the music fades while the toy is picked up
 });
+addEventListener('click', e => { if (e.target.closest('button:not(.plaything)') && listening()) tell({play: 'button'}); });
 addEventListener('pageshow', e => { if (e.persisted) follow(); });                                            // back from a toy, as it was left
 follow();
