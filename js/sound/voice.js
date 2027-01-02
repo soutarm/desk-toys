@@ -2,9 +2,9 @@
 //
 // The toys are the band: the lava lamp is the bass, the cradle keeps time, sand brushes along, the fidget block pops in the gaps and a wave comes in now
 // and then, under a tune on a thumb piano. The tune is made up as it goes along from five notes that all sit well together, so it never repeats for long
-// and never clashes. The players join in one by one.
+// and never clashes. They all play from the start.
 //   music: 1 to play, 0 to stop. play: the folder of a toy that has been pressed, or something in the room. note: which letter, in semitones above the first, or how many flowers.
-//   off: the parts of the music that are turned off, out of bass, piano, percussion and background. Once anyone has chosen, every part that is on plays all the time.
+//   off: the parts of the music that are turned off, out of bass, piano, percussion and background.
 const TAU = Math.PI * 2;
 let seed = 2463534242;
 const noise = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 2147483648 - 1; };       // -1 to 1
@@ -60,43 +60,41 @@ class Brush {                                   // a puff of soft hiss, for sand
   }
 }
 
-class Throat {                                  // one animal calling
-  constructor(rate) { this.rate = rate; this.call = null; this.time = 0; this.at = 0; this.loud = 0; this.air = new Filter(rate, 800, 2); this.parts = Array.from({length: 18}, () => 0); }
+class Throat {                                  // one animal calling, outside: the window keeps the bright part of the sound out, and out holds what comes through
+  constructor(rate) { this.rate = rate; this.call = null; this.time = 0; this.at = 0; this.loud = 0; this.air = new Filter(rate, 800, 2); this.glass = new Filter(rate, 1250, .7); this.out = new Float32Array(128); this.parts = Array.from({length: 18}, () => 0); }
   sing(call) { this.call = call; this.time = 0; }
   // Each point of the song is [seconds, pitch, loudness], and it glides from one to the next
   now() {
     const {song} = this.call, k = song.findIndex(([when]) => when > this.time); if (k < 1) return [song.at(-1)[1], 0];
     const [a, low, soft] = song[k - 1], [b, high, strong] = song[k], t = (this.time - a) / (b - a), ease = t * t * (3 - 2 * t); return [low + (high - low) * ease, soft + (strong - soft) * ease];
   }
-  play(left, right) {
-    if (!this.call) return;
-    const n = left.length, {size, mouth, breath, shake, rasp, song} = this.call, [base, loud] = this.now(), pitch = base * (1 + shake * Math.sin(TAU * 5.5 * this.time) + rasp * .012 * noise());
+  play(n) {
+    if (this.out.length !== n) this.out = new Float32Array(n); if (!this.call) return this.out.fill(0);
+    const {size, mouth, breath, shake, rasp, song} = this.call, [base, loud] = this.now(), pitch = base * (1 + shake * Math.sin(TAU * 5.5 * this.time) + rasp * .012 * noise());
     // How much of each overtone the mouth lets through: mouth is a list of [pitch, width, strength]
     const share = this.parts.map((_, k) => { const f = pitch * (k + 1); return f > this.rate * .4 ? 0 : mouth.reduce((sum, [centre, wide, strength]) => sum + strength / (1 + ((f - centre) / wide) ** 2), 0) / (1 + k * .25); });
     const steps = share.map((to, k) => (to - this.parts[k]) / n), turn = TAU * pitch / this.rate, quick = 1 / (.005 * this.rate); this.air.tune(pitch * 2, 2);
     for (let i = 0; i < n; i++) {
       this.at += turn; this.loud += (loud - this.loud) * quick; let v = 0;
       for (let k = 0; k < share.length; k++) { this.parts[k] += steps[k]; if (this.parts[k] > .002) v += Math.sin(this.at * (k + 1)) * this.parts[k]; }
-      this.air.run(noise()); v = (v * (1 - rasp * .5 * (1 + Math.sin(this.at * .5)) * .5) + this.air.band * breath) * this.loud * size; left[i] += v; right[i] += v;
+      this.air.run(noise()); v = (v * (1 - rasp * .5 * (1 + Math.sin(this.at * .5)) * .5) + this.air.band * breath) * this.loud * size; this.glass.run(v); this.out[i] = this.glass.low;
     }
-    this.at %= TAU * 2; this.time += n / this.rate; if (this.time > song.at(-1)[0] + .05) this.call = null;
+    this.at %= TAU * 2; this.time += n / this.rate; if (this.time > song.at(-1)[0] + .05) this.call = null; return this.out;
   }
 }
 // Cock-a-doodle-doo. The last one swoops up and hangs there, and how high it gets is different each time
-const rooster = (top = 1000 + 900 * Math.random()) => ({size: .14, breath: .25, shake: 0, rasp: .55, mouth: [[1500, 650, 1], [2900, 700, .55], [700, 400, .35]], song: [
+const rooster = (top = 1000 + 900 * Math.random()) => ({size: .155, breath: .25, shake: 0, rasp: .55, mouth: [[1500, 650, 1], [2900, 700, .55], [700, 400, .35]], song: [
   [0, 420, 0], [.04, 540, .8], [.12, 600, .7], [.16, 560, 0], [.2, 580, 0], [.23, 640, .75], [.31, 660, .6], [.35, 640, .1],
   [.39, 760, .9], [.5, 800, .9], [.55, 660, .2], [.6, 700, .75], [.68, 680, .15], [.74, 700, .9],
   [1.02, top * .96, 1], [1.5, top, 1], [1.68, top * .9, .75], [1.95, top * .55, 0]]});
 // Hoo... hoo hoo
-const OWL = {size: .18, breath: .5, shake: .006, rasp: 0, mouth: [[440, 260, 1], [900, 200, .14]], song: [
+const OWL = {size: .105, breath: .5, shake: .006, rasp: 0, mouth: [[440, 260, 1], [900, 200, .14]], song: [
   [0, 400, 0], [.1, 446, .95], [.38, 438, .85], [.58, 398, 0], [1.08, 405, 0], [1.16, 440, .9], [1.32, 434, .75], [1.44, 405, 0], [1.56, 405, 0], [1.65, 444, 1], [1.9, 434, .85], [2.16, 388, 0]]};
 
 // One to a bar: what the bass plays, and the soft notes held under everything
 const CHORDS = [[53, [57, 60, 64]], [52, [55, 60, 64]], [50, [57, 60, 65]], [57, [55, 60, 64]], [53, [57, 60, 64]], [52, [55, 60, 64]], [55, [55, 60, 62]], [48, [55, 60, 64]]];
 const SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];       // the tune, kept mostly above the notes that the name and the buttons play
 const RHYTHMS = [[0, 3, 6, 10], [0, 4, 6, 12], [2, 4, 8, 11], [0, 6, 8, 14], [0, 2, 4, 10], [0, 6, 12]], ENDS = [[0, 8], [0, 4], [0]];       // in sixteenths of a bar
-// Who plays in each group of eight bars. After the last it goes back to the second.
-const PLAYERS = [{tune: .8}, {tune: 1, lamp: 1}, {tune: 1, lamp: 1, cradle: 1, sand: .7}, {tune: 1, lamp: 1, cradle: 1, sand: 1, fidget: 1}, {tune: .55, sand: .5, wave: 1, cradle: .6}, {tune: 1, lamp: 1, cradle: 1, sand: 1, fidget: 1, pair: 1, wave: .7}];
 // Things in the room. thump: wood on wood, lower for something heavier
 const thump = (voice, pitch, loud) => { voice.dry.add(pitch, 34, loud, 0, -.25, 50); voice.dry.add(pitch * 2.7, 70, loud * .35); voice.sand.puff(loud * .12, 200, 45); };
 const ROOM = {
@@ -112,12 +110,12 @@ const STEP = 60 / 74 / 4;                       // seconds in a sixteenth
 
 export class Voice {
   constructor(rate) {
-    this.rate = rate; this.rings = new Rings(rate, 120); this.dry = new Rings(rate, 40); this.room = new Room(rate); this.throat = new Throat(rate); this.off = new Set(); this.chosen = false; this.sand = new Brush(rate, 3600, 9000); this.wave = new Brush(rate, 500, 2600);
-    this.music = 0; this.level = 0; this.step = 0; this.wait = 0; this.group = 0; this.later = []; this.clock = 0; this.pads = [[], []]; this.pad = 0;
+    this.rate = rate; this.rings = new Rings(rate, 120); this.dry = new Rings(rate, 40); this.room = new Room(rate); this.throat = new Throat(rate); this.off = new Set(); this.sand = new Brush(rate, 3600, 9000); this.wave = new Brush(rate, 500, 2600);
+    this.music = 0; this.level = 0; this.step = 0; this.wait = 0; this.later = []; this.clock = 0; this.pads = [[], []]; this.pad = 0;
   }
   hear({music, off, play, note = 0}) {
-    if (off) { this.off = new Set(off); this.chosen = true; if (this.off.has('background')) Object.assign(this.wave, {to: 0, rise: 6}); }
-    if (music !== undefined) { if (music && !this.music && this.level < .01) { this.step = 0; this.group = 0; this.wait = .15; this.compose(); } this.music = music; }
+    if (off) { this.off = new Set(off); if (this.off.has('background')) Object.assign(this.wave, {to: 0, rise: 6}); }
+    if (music !== undefined) { if (music && !this.music && this.level < .01) { this.step = 0; this.wait = .15; this.compose(); } this.music = music; }
     if (ROOM[play]) ROOM[play](this, note); else if (play) this.toy(play);
   }
   at(seconds, call) { this.later.push({when: this.clock + seconds, call}); }
@@ -136,20 +134,20 @@ export class Voice {
     this.tune = [a, end, lift(pick([-1, 1])), pick([b, []]), a, end, b, pick([end, []])];
   }
   play16() {                                    // one sixteenth of a bar
-    const bar = Math.floor(this.step / 16) % 8, s = this.step % 16, [bass, chord] = CHORDS[bar], plays = part => !this.off.has(part), who = this.chosen ? PLAYERS.at(-1) : PLAYERS[this.group], late = s % 2 ? STEP * .14 : 0, loose = () => late + chance() * .012;
+    const bar = Math.floor(this.step / 16) % 8, s = this.step % 16, [bass, chord] = CHORDS[bar], plays = part => !this.off.has(part), late = s % 2 ? STEP * .14 : 0, loose = () => late + chance() * .012;
     if (s === 0) { this.pad ^= 1; this.pads[this.pad] = chord.map(note => ({turn: TAU * pitchOf(note) / this.rate, at: chance() * TAU, other: chance() * TAU, slow: .1 + .15 * chance()})); }
     if (plays('piano')) for (const note of this.tune[bar]) if (note.step === s && chance() < .96) {
       let key = SCALE[note.at]; if (s === 0) key = SCALE.filter(k => chord.some(c => (c - k) % 12 === 0)).sort((p, q) => Math.abs(p - key) - Math.abs(q - key))[0] || key;       // starts each bar on a note of the chord
-      const side = (note.at / SCALE.length - .5) * .7, loud = .115 * note.loud * who.tune; this.at(loose(), () => this.thumb(key, loud, side));
-      if (who.pair && s % 8 === 0) this.at(loose() + .02, () => this.thumb(SCALE[Math.max(0, note.at - 2)], loud * .6, -side));
+      const side = (note.at / SCALE.length - .5) * .7, loud = .115 * note.loud; this.at(loose(), () => this.thumb(key, loud, side));
+      if (s % 8 === 0) this.at(loose() + .02, () => this.thumb(SCALE[Math.max(0, note.at - 2)], loud * .6, -side));
     }
-    if (plays('bass') && who.lamp && (s === 0 || s === 10 && bar % 2 || s === 6 && bar === 3)) this.at(0, () => this.bloop(s === 10 ? bass + 7 : bass, .3 * who.lamp, -.1));
-    if (plays('percussion') && who.cradle && s % 4 === 0) this.at(0, () => this.tick(.022 * who.cradle * (s % 8 ? 1 : .75), s % 8 ? .55 : -.55, s % 8 ? 1 : .94));        // there, and back
-    if (plays('percussion') && who.sand && s % 4 === 2) this.at(late, () => this.sand.puff(.05 * who.sand * (.7 + .3 * chance()), 90, 26));
-    if (plays('percussion') && who.sand && s % 8 === 4) this.at(0, () => this.sand.puff(.085 * who.sand, 60, 15));
-    if (plays('percussion') && who.fidget && bar % 4 === 3 && [10, 12, 13, 14].includes(s)) this.at(late, () => this.pop(.07, 1 + (s - 10) * .09, .3));
-    if (plays('background') && who.wave && s === 0 && bar % 4 === 0) this.at(0, () => this.wave.puff(.24 * who.wave, .8, .55));
-    if (++this.step % 128 === 0) { this.group = this.group + 1 < PLAYERS.length ? this.group + 1 : 1; this.compose(); }
+    if (plays('bass') && (s === 0 || s === 10 && bar % 2 || s === 6 && bar === 3)) this.at(0, () => this.bloop(s === 10 ? bass + 7 : bass, .3, -.1));
+    if (plays('percussion') && s % 4 === 0) this.at(0, () => this.tick(.022 * (s % 8 ? 1 : .75), s % 8 ? .55 : -.55, s % 8 ? 1 : .94));        // there, and back
+    if (plays('percussion') && s % 4 === 2) this.at(late, () => this.sand.puff(.05 * (.7 + .3 * chance()), 90, 26));
+    if (plays('percussion') && s % 8 === 4) this.at(0, () => this.sand.puff(.085, 60, 15));
+    if (plays('percussion') && bar % 4 === 3 && [10, 12, 13, 14].includes(s)) this.at(late, () => this.pop(.07, 1 + (s - 10) * .09, .3));
+    if (plays('background') && s === 0 && bar % 4 === 0) this.at(0, () => this.wave.puff(.17, .8, .55));
+    if (++this.step % 128 === 0) this.compose();
   }
 
   // The sound of a toy being picked up, and two notes that lift off with it
@@ -167,9 +165,9 @@ export class Voice {
     this.level += (this.music - this.level) * Math.min(1, time * (this.music ? 2.5 : 5));
     if (this.music) { this.wait -= time; while (this.wait <= 0) { this.wait += STEP; this.play16(); } }
     if (this.later.length) { const due = this.later.filter(({when}) => when <= this.clock); if (due.length) { this.later = this.later.filter(({when}) => when > this.clock); for (const {call} of due) call(); } }
-    this.rings.play(left, right); this.wave.play(left, right); this.throat.play(left, right);
+    this.rings.play(left, right); this.wave.play(left, right); const outside = this.throat.play(n);
     this.pads.forEach((pad, k) => {
-      for (const note of pad) { note.loud ??= 0; const to = k === this.pad && !this.off.has('background') ? this.level * .03 : 0, step = (to - note.loud) * Math.min(1, time * (this.chosen ? 2.5 : 1.1)) / n;
+      for (const note of pad) { note.loud ??= 0; const to = k === this.pad && !this.off.has('background') ? this.level * .03 : 0, step = (to - note.loud) * Math.min(1, time * 2.5) / n;
         for (let i = 0; i < n; i++) {
           note.loud += step; note.at += note.turn; note.other += note.turn * 1.0035; const a = Math.sin(note.at), b = Math.sin(note.other);
           left[i] += (a + b * .4 + a * b * .25) * note.loud; right[i] += (b + a * .4 + a * b * .25) * note.loud;
@@ -177,7 +175,7 @@ export class Voice {
         note.at %= TAU; note.other %= TAU;
       }
     });
-    for (let i = 0; i < n; i++) { this.room.run(left[i] * .32, right[i] * .32); left[i] += this.room.left * .8; right[i] += this.room.right * .8; }
+    for (let i = 0; i < n; i++) { const far = outside[i]; this.room.run(left[i] * .32 + far * .75, right[i] * .32 + far * .75); left[i] += far * .45 + this.room.left * .8; right[i] += far * .45 + this.room.right * .8; }
     this.dry.play(left, right); this.sand.play(left, right);
     for (let i = 0; i < n; i++) { left[i] = Math.tanh(left[i]); right[i] = Math.tanh(right[i]); }
   }

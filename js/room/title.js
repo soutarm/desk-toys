@@ -14,9 +14,5 @@ title.onpointerdown = e => { if (e.button) return; title.setPointerCapture(e.poi
 title.onpointermove = e => { if (fingers.has(e.pointerId)) touch(e); };
 title.onpointerup = title.onpointercancel = e => { fingers.delete(e.pointerId); show(); };
 
-// Every button on the desk plays one of the same notes, never the one before
-let last = -1;
-addEventListener('click', e => {
-  if (!e.target.closest('button:not(.plaything)') || !listening()) return;
-  const others = SCALE.filter(note => note !== last); last = others[Math.floor(Math.random() * others.length)]; tell({play: 'letter', note: last});
-});
+// Every button on the desk plays the first of them
+addEventListener('click', e => { if (e.target.closest('button:not(.plaything)') && listening()) tell({play: 'letter', note: SCALE[0]}); });
