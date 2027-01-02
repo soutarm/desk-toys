@@ -3,10 +3,10 @@ import {store} from '../storage.js';
 import {$, wake} from './menus.js';
 
 const tabs = [...document.querySelectorAll('#tabs button')];
-export const openTab = () => tabs.find(tab => tab.ariaSelected === 'true').getAttribute('aria-controls');
+export const openTab = () => tabs.find(tab => tab.getAttribute('aria-selected') === 'true').getAttribute('aria-controls');
 
 export function showTab(i) {
-  tabs.forEach((tab, k) => { tab.ariaSelected = k === i; tab.tabIndex = k === i ? 0 : -1; $(tab.getAttribute('aria-controls')).hidden = k !== i; });
+  tabs.forEach((tab, k) => { tab.setAttribute('aria-selected', k === i); tab.tabIndex = k === i ? 0 : -1; $(tab.getAttribute('aria-controls')).hidden = k !== i; });
   $('reset').textContent = 'Reset ' + tabs[i].textContent.toLowerCase(); store.set('tab', i);
 }
 export function initTabs() {

@@ -43,6 +43,15 @@
   --hop: 0s; /* and how long the birds take to come and go */
   --dusk: 0s; /* how long dusk and dawn take. None as the page opens, so that nothing slides into place. */
   --dim: 1;
+  /* the same as above, for browsers that do not know @property. In those, dusk comes all at once. */
+  --wall: #7fdcc0;
+  --dots: #6bcfb1;
+  --desktop: #ffb84d;
+  --rim: #ffd38a;
+  --side: #e08a2c;
+  --drawer: #b8651a;
+  --glow: 0;
+  --words: #17325c;
   transition:
     --wall var(--dusk),
     --dots var(--dusk),
@@ -77,6 +86,15 @@
 /* the lamp is the light in the room */
 #toys {
   isolation: isolate; /* so that its light falls behind the other toys */
+}
+/* but a toy that has been picked up comes out in front of everything: see picked.css */
+.leaving #toys {
+  isolation: auto;
+}
+#toys img {
+  transition:
+    transform 0.2s,
+    filter var(--dusk);
 }
 #toys li:nth-child(2) {
   position: relative;
@@ -354,6 +372,7 @@
   font-size: calc(10.5 * var(--s));
   font-weight: 800;
   line-height: calc(15 * var(--s));
+  white-space: nowrap;
   text-align: center;
   color: #4a1706;
   opacity: 0;
@@ -577,6 +596,9 @@ h1 {
   margin-left: calc(-100% * 4 / 46);
 }
 @media (prefers-reduced-motion: reduce) {
+  #toys img {
+    transition: filter var(--dusk);
+  }
   .here .word span {
     animation: none;
   }
@@ -588,8 +610,9 @@ h1 {
   }
   .thing,
   #pane .cloud,
-  .switched .rooster,
-  .switched .rooster img:is(*, .crowing),
+  .switched:not(.night) .rooster,
+  .switched:not(.night) .rooster img:first-child,
+  .switched:not(.night) .rooster .crowing,
   .night.switched #pane .owl,
   .thing.tipped img,
   #mug.clinked .cup {

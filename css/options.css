@@ -59,8 +59,11 @@
 }
 #corner button:focus-visible,
 #options :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--words);
   outline-offset: 2px;
+}
+#options :focus-visible {
+  outline-color: var(--ink); /* it is white by night too */
 }
 /* sound is on, but the browser is waiting for a touch */
 #sound-hint {

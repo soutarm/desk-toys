@@ -76,7 +76,7 @@ main,
   transform: scale(0.97);
 }
 #toys a:focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--words);
   outline-offset: 6px;
   border-radius: 16px;
 }

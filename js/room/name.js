@@ -3,9 +3,11 @@
 import {$, keep, say} from './touch.js';
 
 const input = $('name'), tidy = text => text.trim().replace(/\s+/g, ' ');
+// Its first letter, which can be made of several characters
+const first = text => window.Intl?.Segmenter ? [...new Intl.Segmenter().segment(text)][0]?.segment || '' : [...text][0] || '';
 let name = tidy(keep.get('name') || ''), greeted = '';
 
-function show() { $('initial').textContent = [...name].slice(0, 1).join('').toLocaleUpperCase(); }
+function show() { $('initial').textContent = first(name).toLocaleUpperCase(); }
 export function greet() { if (name && name !== greeted) say('Hello ' + name, 2600); greeted = name; }
 
 input.value = name; show();

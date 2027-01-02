@@ -13,7 +13,7 @@ toys.addEventListener('click', e => {
   if (document.body.classList.contains('leaving')) return e.preventDefault();          // already on the way
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;                        // opening it in another tab
   link.closest('li').classList.add('picked'); link.setAttribute('aria-busy', 'true'); document.body.classList.add('leaving');
-  timer = setTimeout(putBack, GIVE_UP);
+  timer = setTimeout(() => { putBack(); dispatchEvent(new Event('put-back')); }, GIVE_UP);
 });
 toys.addEventListener('contextmenu', e => { if (matchMedia('(pointer:coarse)').matches) e.preventDefault(); });        // a long press by a small hand
 addEventListener('pageshow', putBack);          // coming back to the desk finds everything in its place

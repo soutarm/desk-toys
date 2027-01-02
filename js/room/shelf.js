@@ -1,6 +1,6 @@
 // The shelf: books and a plant that can be dragged into any order. A press without dragging tips a book out and back and turns its part of the music off or on (mix.js), or grows a flower.
 import {press} from './mix.js';
-import {$, again, happen, keep, moved} from './touch.js';
+import {$, again, happen, keep, moved, say} from './touch.js';
 
 const shelf = $('shelf'), WIDE = 150, EDGE = 9, GAP = 2, LEAN = 8 * Math.PI / 180;        // in units of the shelf, and how far the last book leans on the one before
 const wide = thing => +thing.style.getPropertyValue('--width'), high = thing => +thing.dataset.high, isPlant = thing => thing.id === 'plant';
@@ -44,9 +44,10 @@ for (const thing of order) {
       if (dragged) { arrange(); remember(); happen(isPlant(thing) ? 'pot' : 'book', .6); } else if (end.type === 'pointerup') tap(thing);
     };
   };
+  thing.onclick = e => { if (!e.detail && !e.pointerType) tap(thing); };          // from a screen reader or by voice. A finger or a mouse has been dealt with above.
   thing.onkeydown = e => {
     const step = {ArrowLeft: -1, ArrowRight: 1}[e.key], to = order.indexOf(thing) + step;
-    if (step) { e.preventDefault(); if (order[to]) { move(thing, to); arrange(); remember(); happen('book', .4); } }
+    if (step) { e.preventDefault(); if (order[to]) { move(thing, to); arrange(); remember(); happen('book', .4); say(`${thing.getAttribute('aria-label').split(',')[0]}, ${to + 1} of ${order.length}`); } }
     else if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); tap(thing); }
   };
 }

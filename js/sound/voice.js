@@ -95,7 +95,7 @@ const OWL = {size: .105, breath: .5, shake: .006, rasp: 0, mouth: [[440, 260, 1]
 const CHORDS = [[[53, 60], [57, 60, 64]], [[52, 55], [55, 60, 64]], [[50, 57], [57, 60, 65]], [[57, 52], [55, 60, 64]], [[53, 60], [57, 60, 64]], [[52, 55], [55, 60, 64]], [[55, 50], [55, 60, 62]], [[48, 55], [55, 60, 64]]];
 // The same every bar: boom, ba-doom. [which sixteenth, which of the two notes, how loud]
 const GROOVE = [[0, 0, .4], [6, 0, .27], [8, 1, .34]];
-const SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];       // the tune, kept mostly above the notes that the name and the buttons play
+const SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];       // the tune, kept mostly above the notes that the name plays
 const RHYTHMS = [[0, 3, 6, 10], [0, 4, 6, 12], [2, 4, 8, 11], [0, 6, 8, 14], [0, 2, 4, 10], [0, 6, 12]], ENDS = [[0, 8], [0, 4], [0]];       // in sixteenths of a bar
 // Things in the room. thump: wood on wood, lower for something heavier
 const thump = (voice, pitch, loud) => { voice.dry.add(pitch, 34, loud, 0, -.25, 50); voice.dry.add(pitch * 2.7, 70, loud * .35); voice.sand.puff(loud * .12, 200, 45); };

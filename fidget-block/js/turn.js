@@ -27,7 +27,7 @@
   function feel(upX, upY, upZ, time) {
     const dt = Math.min(.1, Math.max(0, time - last)), calm = Math.abs(Math.hypot(upX, upY, upZ) - 1) < .4; last = time; heard = true;
     x += (upX - x) * Math.min(1, dt * 7); y += (upY - y) * Math.min(1, dt * 7);
-    const size = Math.hypot(x, y); if (!on || size < .5 || !calm || fingers.size) { held = 0; return; }       // lying flat, being shaken, or being played with: leave it be
+    const size = Math.hypot(x, y); if (!on || size < .5 || !calm || fingers.size || document.activeElement?.matches('input[type=text]')) { held = 0; return; }       // lying flat, being shaken, played with or typed on: leave it be
     const up = y > size * LEANS ? 0 : x > size * LEANS ? 90 : x < -size * LEANS ? 270 : -1;                   // never upside down
     if (up < 0 || up === side) { next = side; held = 0; return; }
     if (up !== next) { next = up; held = 0; }

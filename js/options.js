@@ -15,7 +15,7 @@ const press = (button, pressed) => button.setAttribute('aria-pressed', pressed);
 function show() {
   const sound = on.sound && canSound;
   for (const id of ['sound', 'sound-button']) { press($(id), sound); $(id).disabled = !canSound; }
-  $('sound-button').firstElementChild.className = 'icon icon-' + (sound ? 'sound' : 'muted'); $('sound-button').title = $('sound-button').ariaLabel = sound ? 'Turn sound off' : 'Turn sound on';
+  $('sound-button').firstElementChild.className = 'icon icon-' + (sound ? 'sound' : 'muted');
   press($('music'), on.music && sound); $('music').disabled = !sound; $('volume').disabled = !sound;
   press($('buzz'), on.buzz && canBuzz); $('buzz').disabled = !canBuzz;
   press($('turn'), deskTurn.on); $('turn').disabled = !deskTurn.possible;
@@ -31,7 +31,10 @@ function flip(what) { on[what] = !on[what]; write('desk-' + what, on[what] ? 1 :
 
 $('volume').value = read('desk-volume') ?? $('volume').defaultValue;
 $('volume').oninput = () => { write('desk-volume', $('volume').value); setVolume($('volume').value / 100); show(); };
-$('sound').onclick = $('sound-button').onclick = () => flip('sound');
+// Where the browser is holding the sound back, a press on Sound lets it go. It does not turn off something that has not been heard yet.
+let held = null; const quiet = () => on.sound && !listening();
+for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, () => { held = quiet(); }, true);
+$('sound').onclick = $('sound-button').onclick = () => { const only = held ?? quiet(); held = null; return only ? follow() : flip('sound'); };
 $('music').onclick = () => flip('music');
 $('buzz').onclick = () => { flip('buzz'); buzz(20, .5); };
 $('turn').onclick = async () => { const allowed = await deskTurn.set(!deskTurn.on); show(); $('turn-note').hidden = allowed; };
@@ -39,7 +42,10 @@ $('turn').onclick = async () => { const allowed = await deskTurn.set(!deskTurn.o
 // ---------- the menu itself
 const options = $('options');
 $('options-button').onclick = () => { $('turn-note').hidden = true; show(); options.showModal(); };
-options.addEventListener('click', e => { if (e.target === options) options.close(); });          // a press outside it
+// A press outside it closes it, if it both began and ended out there
+let outside = false; const beyond = e => { const {left, right, top, bottom} = options.getBoundingClientRect(); return e.target === options && (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom); };
+options.addEventListener('pointerdown', e => { outside = beyond(e); });
+options.addEventListener('click', e => { if (outside && beyond(e)) options.close(); outside = false; });
 const SIDES = {0: 'Upright', 90: 'On its left', 180: 'Upside down', 270: 'On its right'};
 setInterval(() => {
   if (!options.open || !$('sensors').open) return;
@@ -48,13 +54,15 @@ setInterval(() => {
 }, 250);
 
 // ---------- sounds
-let waiting = false; onWaiting(now => { waiting = now; $('sound-hint').hidden = !now; });
-const touched = () => { if (waiting) follow(); };
+onWaiting(now => { $('sound-hint').hidden = !now; });
+const touched = () => { if (quiet()) follow(); };
 addEventListener('pointerup', touched, true); addEventListener('keyup', touched, true);
+let leave; addEventListener('pagehide', () => clearTimeout(leave));
+addEventListener('put-back', follow);                                                                          // the toy never opened, so bring the music back
 $('toys').addEventListener('click', e => {
   const link = e.target.closest('a'); if (!link || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   buzz(14, .4); if (!listening()) return;
-  e.preventDefault(); tell({play: link.getAttribute('href').replace('/', '')}); sayGoodbye(); setTimeout(() => location.assign(link.href), GOODBYE);       // the music fades while the toy is picked up
+  e.preventDefault(); tell({play: link.getAttribute('href').replace('/', '')}); sayGoodbye(); leave = setTimeout(() => location.assign(link.href), GOODBYE);       // the music fades while the toy is picked up
 });
 addEventListener('click', e => { if (e.target.closest('button:not(.plaything)') && listening()) tell({play: 'button'}); });
 addEventListener('pageshow', e => { if (e.persisted) follow(); });                                            // back from a toy, as it was left
