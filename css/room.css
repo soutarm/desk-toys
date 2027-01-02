@@ -397,6 +397,33 @@ h1 {
 .word {
   display: block;
   width: max-content;
+  animation: wait 3s step-end; /* hidden until title.js has the font, or for this long if it never comes */
+}
+@keyframes wait {
+  from {
+    visibility: hidden;
+  }
+}
+.here .word {
+  animation: none;
+}
+/* The letters drop in, one after the other. They only move: fading or scaling one would lift its outline over the letter beside it. */
+.here .word span {
+  animation: drop 0.42s calc(var(--nth) * 32ms) backwards;
+}
+@keyframes drop {
+  0% {
+    top: -3.2em;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.7);
+  }
+  55% {
+    top: 0.07em;
+    animation-timing-function: ease-out;
+  }
+  76% {
+    top: -0.06em;
+    animation-timing-function: ease-in;
+  }
 }
 .word span {
   position: relative;
@@ -461,6 +488,9 @@ h1 {
   margin-left: calc(-100% * 4 / 46);
 }
 @media (prefers-reduced-motion: reduce) {
+  .here .word span {
+    animation: none;
+  }
   .night.switched h1 {
     animation: none;
   }

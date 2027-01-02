@@ -2,7 +2,7 @@
 @font-face {
   font-family: "Lilita One";
   src: url("../fonts/lilita-one.woff2") format("woff2");
-  font-display: swap;
+  font-display: block; /* nothing until it is here, as any other font looks far too thin */
 }
 @font-face {
   font-family: Nunito;
