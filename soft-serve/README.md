@@ -38,3 +38,7 @@ Places are kept along the belt, so that whatever lies on it moves with it. What 
 ## The toppings
 
 A cherry is a ball that the ice cream gives way to a little. It goes with the bead it lies on, sinks very slowly while things melt, and rolls off when the slope gets too steep. The ice cream goes round it in turn. A sprinkle sticks to the nearest bead, and is brought back to the surface whenever that moves, so that sprinkles float on a puddle. There can be `MANY` cherries and `ALL` sprinkles. After that the oldest go.
+
+## Shaking
+
+`js/input/shake.js` leaves out what holds the phone up, so that only a shake counts, and `js/sim/shake.js` passes it on: the scene sways on a spring, and whatever lies about loose hops. The swirls stay as they are. The phone's own buzz is not taken for a shake.

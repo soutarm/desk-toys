@@ -3,6 +3,7 @@ import {clamp} from './config.js';
 import {settings, state} from './state.js';
 import {lookAt} from './frame.js';
 import {mess, step} from './sim/machine.js';
+import {sway} from './sim/shake.js';
 import {bringBack, keepCream} from './keep.js';
 import {wipe} from './sim/cream.js';
 import {clear} from './sim/toppings.js';
@@ -10,7 +11,6 @@ import {note, takeEvents} from './sim/events.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
 import {initTouch} from './input/touch.js';
-import {follow, lightFrom} from './input/light.js';
 import {initMotion} from './input/motion.js';
 import {buzz} from './input/buzz.js';
 import {$, initMenus, openSheet, showSheet, wake} from './ui/menus.js';
@@ -28,19 +28,18 @@ function fit() {
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
   const sharp = Math.min(devicePixelRatio || 1, 2), wide = Math.round(w * sharp), high = Math.round(h * sharp);
   if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; drawn = ''; }
-  state.view = lookAt(w, h); return true;
+  state.view = lookAt(w, h, sway); return true;
 }
 function frame(now) {
   request = requestAnimationFrame(frame);
   if (gl.isContextLost()) return;
   const dt = clamp((now - last) / 1000, .001, .05); last = now;
   if (!fit()) return;
-  follow(dt, state.tilting);
   const busy = step(dt), events = takeEvents(); if (events.length) buzz(events); listen(events);
   if (events.some(({kind}) => kind === 'dock')) did('swipe'); else if (events.some(({kind}) => kind === 'pull')) did('pour');
   if (wasBusy && !busy) keepCream(); wasBusy = busy;
   // nothing is drawn while nothing moves, which saves the battery
-  const looks = [settings.look, settings.scoop, settings.hue, ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join(); if (!busy && !mess.melting && looks === drawn) return;
+  const looks = [settings.look, settings.scoop, settings.hue].join(); if (!busy && !mess.melting && looks === drawn) return;
   draw(state.view); drawn = busy ? '' : looks;
 }
 

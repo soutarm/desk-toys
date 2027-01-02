@@ -1,5 +1,10 @@
 # Changes
 
+## 1.8.0 (2 January 2027)
+
+- **Shake the phone to shake Soft Serve.** The scene sways a little, cherries hop and roll, and sprinkles jump. Held upside down, the jar sprinkles too. This takes the place of Tilt light.
+- Cherries no longer get stuck on the edge of a cone. They roll into it, or off it.
+
 ## 1.7.0 (2 January 2027)
 
 - **Cherries and sprinkles for Soft Serve.** A bowl of cherries and a jar of sprinkles stand in front of the belt. Drag a cherry onto the ice cream, or pick up the jar and shake it. They stick, and go down with the ice cream as it melts.

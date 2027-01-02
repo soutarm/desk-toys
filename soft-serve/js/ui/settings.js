@@ -1,7 +1,7 @@
 // The Settings sheet: colours and the room
 import {settings} from '../state.js';
 import {store} from '../storage.js';
-import {toggleTilt, onTiltChange} from '../input/motion.js';
+import {toggleShake, onShakeChange} from '../input/motion.js';
 import {$, press, wake} from './menus.js';
 import {initLookPicker, resetLooks} from './look-picker.js';
 
@@ -16,6 +16,6 @@ export function initSettings() {
   initLookPicker();
   $('hue').value = store.get('hue', $('hue').defaultValue); showHue();
   $('hue').oninput = () => { showHue(); store.set('hue', $('hue').value); wake(); };
-  $('tilt').onclick = toggleTilt; onTiltChange(on => press($('tilt'), on));
+  $('shake').onclick = toggleShake; onShakeChange(on => press($('shake'), on));
   $('reset').onclick = () => { $('hue').value = $('hue').defaultValue; showHue(); store.set('hue', $('hue').value); resetLooks(); wake(); };
 }

@@ -12,6 +12,7 @@ export const cream = {n: 0, at: many(3), colours: many(3), joined: many(1, Uint8
 const speed = many(3), calm = many(), pulled = many(), tired = many(), was = many(3), slot = many(1, Int32Array), grid = Array.from({length: SLOTS}, () => []);
 const {at, colours, joined, still, loose} = cream; let moving = [], spare = 0; const spot = [0, 0, 0];
 export const solids = [];                                   // round things that it has to go round, each with at and r: the cherries
+export const shove = [0, 0];                                // the phone being shaken pushes at whatever moves: to the right, and up
 export const fingers = new Map();                           // for each: a line through the scene, as a place and a direction, and how much it has moved
 
 const key = (x, y, z) => ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0) % SLOTS, cell = v => Math.floor(v / CELL);
@@ -135,7 +136,7 @@ function slice(h, shifted, held) {
   }
   for (const i of moving) {
     const a = i * 3; was[a] = at[a]; was[a + 1] = at[a + 1]; was[a + 2] = at[a + 2]; touched[i] = 0; pulled[i] = Math.max(0, pulled[i] - h); if (i === held) continue;
-    speed[a + 1] -= GRAVITY * h; for (let k = 0; k < 3; k++) { speed[a + k] *= loose[i] ? slower : slow; at[a + k] += clamp(speed[a + k], -5, 5) * h; }
+    speed[a] += shove[0] * h; speed[a + 1] += (shove[1] - GRAVITY) * h; for (let k = 0; k < 3; k++) { speed[a + k] *= loose[i] ? slower : slow; at[a + k] += clamp(speed[a + k], -5, 5) * h; }
     for (const finger of fingers.values()) if (finger.pressed && push(i, finger, h)) stirred++;
   }
   squeeze();
@@ -162,6 +163,7 @@ export const near = (i, far, back) => around(at[i * 3], at[i * 3 + 1], at[i * 3 
 export function around(x, y, z, far, back, but = -1) {
   for (let p = cell(x - far); p <= cell(x + far); p++) for (let q = cell(y - far); q <= cell(y + far); q++) for (let r = cell(z - far); r <= cell(z + far); r++) for (const j of grid[key(p, q, r)]) { if (j === but) continue; const b = j * 3, dx = x - at[b], dy = y - at[b + 1], dz = z - at[b + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d < far && d > 1e-5) back(j, dx, dy, dz, d); }
 }
+export function rouse(most) { const some = Math.ceil(cream.n / most / 2) || 1; for (let i = Math.floor(Math.random() * some); i < cream.n && moving.length < most; i += some) if (loose[i]) wake(i); }          // sets loose ice cream going, but no more than most of it
 export function settle(i, place) { at.set(place, i * 3); shift(i); changed(i); }
 export function release(i) { if (!loose[i] && over(i)) { wake(i); loosen(i); } }          // drips off, if it has come over the edge
 export const busy = () => moving.length > 0;

@@ -1,12 +1,13 @@
 // The bowl of cherries and the jar of sprinkles at the front of the desk, and the fingers that take something from them
+import {shove} from './cream.js';
 import {cherries, drop, newCherry, share, startAt, stepCherries, ROUND} from './cherries.js';
 import {note} from './events.js';
 import {BOWL, JAR, NOZZLE} from './place.js';
 import {sprinkle, sprinkles, startSprinkles, stepSprinkles} from './sprinkles.js';
 
-export const jar = {at: [JAR.x, 0, JAR.z], tip: 0, to: null, shake: 0, by: null};       // tip: 0 standing to 1 upside down. to: where a finger wants it. by: which finger has it
+export const jar = {at: [JAR.x, 0, JAR.z], rock: 0, tip: 0, to: null, shake: 0, by: null};       // rock: how far it rocks from side to side. tip: 0 standing to 1 upside down. to: where a finger wants it. by: which finger has it
 const carrying = new Map(), HALF = JAR.high / 2;            // carrying: for each finger, a cherry or the jar
-let waiting = 0, auto = 0, tipping = 0;
+let waiting = 0, auto = 0, tipping = 0, rocking = 0;
 
 // How far back a thing is held: over the desk in front, and above the cones in line with them
 const backAt = y => { const t = Math.max(0, Math.min(1, (y - .35) / .75)); return BOWL.z * (1 - t) + .06 * t; };
@@ -42,11 +43,18 @@ function pour(dt, shifted) {
 export function stepToppings(dt, shifted, flowing) {
   const home = [JAR.x, 0, JAR.z], to = jar.to ? [jar.to[0], jar.to[1] - HALF, jar.to[2]] : home, far = Math.hypot(...to.map((v, k) => v - jar.at[k])), ease = 1 - Math.exp(-(jar.to ? 24 : 11) * dt), up = jar.to && jar.to[1] > .75 ? 1 : 0, moving = far > .002 || Math.abs(up - jar.tip) > .002;
   const was = far; for (let k = 0; k < 3; k++) jar.at[k] += (to[k] - jar.at[k]) * ease; jar.tip += (up - jar.tip) * (1 - Math.exp(-9 * dt)); if (!moving && !jar.to) { jar.at = home; jar.tip = 0; } else if (!jar.to && was > .04 && was * (1 - ease) <= .04) note('knock', .4, .4);
+  rocking += (-jar.rock * 260 - rocking * 9 + shove[0] * 1.2) * Math.min(dt, .02); jar.rock = Math.max(-.35, Math.min(.35, jar.rock + rocking * Math.min(dt, .02))); const rocks = Math.abs(jar.rock) + Math.abs(rocking) * .1 > .002; if (!rocks) jar.rock = rocking = 0;
   tipping = jar.tip * 2.75; pour(dt, shifted);
   for (const cherry of [...cherries]) if (!cherry.to && cherry.at[1] < .42 && Math.hypot(cherry.at[0] + shifted - BOWL.x, cherry.at[2] - BOWL.z) < BOWL.wide * .95) { drop(cherry); note('knock', .4, -.4); }          // back in the bowl
-  const rolling = stepCherries(dt, shifted, flowing), falling = stepSprinkles(dt, shifted, flowing); return moving || !!jar.to || auto > 0 || rolling || falling;
+  const rolling = stepCherries(dt, shifted, flowing), falling = stepSprinkles(dt, shifted, flowing); return moving || rocks || !!jar.to || auto > 0 || rolling || falling;
 }
-export const tiltOfJar = () => tipping;
+export const tiltOfJar = () => tipping + jar.rock;
+// The phone has been shaken. Whatever lies about loose hops, and the jar lets go of some if it is held upside down
+export function jolt(x, y, hard) {
+  const up = Math.min(1.9, .7 + hard * .6); for (const cherry of cherries) if (!cherry.to && cherry.on) { cherry.rest = false; cherry.calm = 0; cherry.on = ''; cherry.free = .12; cherry.speed[0] += x * .7; cherry.speed[1] = up * (.8 + Math.random() * .4); cherry.speed[2] += Math.random() * .4 - .2; }
+  for (const one of sprinkles) if (one.on === 'belt' || one.on === 'desk') { if (Math.random() < .6) { one.on = ''; one.speed = [x * .6 + Math.random() * .4 - .2, up * (.5 + Math.random() * .6), Math.random() * .4 - .2]; } }
+  rocking += (x || .5) * 1.4; jar.shake += hard * .25; note('rattle', Math.min(1, hard * .5), 0);
+}
 export function clear() { for (const cherry of [...cherries]) if (!cherry.to) drop(cherry); sprinkles.length = 0; }
 // For keep.js
 const short = list => list.map(v => Math.round(v * 100) / 100);

@@ -30,8 +30,8 @@
 .icon-arrow {
   --icon: url("../images/icons/arrow.svg");
 }
-.icon-tilt {
-  --icon: url("../images/icons/tilt.svg");
+.icon-shake {
+  --icon: url("../images/icons/shake.svg");
 }
 /* The sponge has colours of its own, so that a child can tell what it is */
 .icon-sponge {

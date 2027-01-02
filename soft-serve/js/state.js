@@ -5,5 +5,5 @@ export const settings = {
 };
 export const state = {
   view: null,                     // what frame.js made of the size of the window
-  tilting: false                  // the sensors are moving the light
+  shaking: false                  // the sensors are on, and can shake the scene
 };
