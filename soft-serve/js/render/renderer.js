@@ -1,13 +1,14 @@
 // Draws the machine, the cones, the desk and the wall: first from the light, for the shadows, then from the camera
 import {clamp} from '../config.js';
 import {settings} from '../state.js';
-import {materials, scoops} from '../looks.js';
-import {belt, row} from '../sim/belt.js';
+import {materials} from '../looks.js';
+import {belt} from '../sim/belt.js';
+import {perPixel} from '../frame.js';
 import {canvas, gl, loadShaders, buildPrograms} from './webgl.js';
-import {lightIn, slantOf} from './window.js';
+import {lightIn} from './window.js';
 import {load, sheet} from './meshes.js';
-import {FLAT, SHAPES, drawCone, drawParts} from './parts.js';
-import {creamAt, initCream, ropeInAir, sendCream} from './cream.js';
+import {FLAT, SHAPES, drawCones, drawParts} from './parts.js';
+import {inSight, initCream, sendCream} from './cream.js';
 
 export {loadShaders as loadAssets};
 const SHADOW = 1536, REACH = 3.3, FAR = 9;
@@ -27,27 +28,25 @@ export function initRenderer() {
   gl.enable(gl.DEPTH_TEST);
 }
 const linear = v => Math.pow(v, 2.2);
-function wallColour(hue) { const f = n => { const k = (n + hue / 30) % 12; return .40 - .19 * clamp(Math.min(k - 3, 9 - k), -1, 1); }; return [f(0), f(8), f(4)].map(linear); }
+function wallColour(hue) { const f = n => { const k = (n + hue / 30) % 12; return .66 - .24 * clamp(Math.min(k - 3, 9 - k), -1, 1); }; return [f(0), f(8), f(4)].map(linear); }
 
 // Everything there is, as [shape, matrix, look]
-function gather(look) {
+function gather(look, far) {
   const list = [], add = (shape, [x, y, z], look, own = FLAT) => list.push([shapes[shape], [own[0], own[1], own[2], 0, own[3], own[4], own[5], 0, own[6], own[7], own[8], 0, x, y, z, 1], look]);
-  drawParts(add, look); const cream = ([shape, model]) => list.push([shape, model, look.cream]);
-  for (const [x, swirl, size] of row()) { const turn = swirl?.turn || 0; drawCone(add, look, x, turn, size); if (swirl) creamAt(swirl, x, turn, size).forEach(cream); } ropeInAir().forEach(cream);
-  return list;
+  drawParts(add, look); drawCones(add, look, far); for (const part of inSight(belt.at, far)) list.push([part, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, belt.at, 0, 0, 1], look.cream]); return list;
 }
-const put = shape => { gl.bindVertexArray(shape.vao); gl.drawElements(gl.TRIANGLES, shape.count, gl.UNSIGNED_SHORT, 0); };
+const put = shape => { gl.bindVertexArray(shape.vao); gl.drawElements(gl.TRIANGLES, shape.count, shape.type || gl.UNSIGNED_SHORT, shape.first || 0); };
 
 export function draw(view) {
-  sendCream(belt.swirl, row().map(([, swirl]) => swirl).filter(Boolean)); const light = lightIn(view), SUN = sunView(light), look = materials(settings.look, settings.scoop); let {program, at} = programs.shadow;
-  const list = gather(look); gl.vertexAttrib3f(2, 1, 0, 0);
+  sendCream(); const light = lightIn(view), SUN = sunView(light), look = materials(settings.look, settings.scoop); let {program, at} = programs.shadow;
+  const list = gather(look, view.width / 2 * perPixel(view) * 1.1 + .6); gl.vertexAttrib3f(2, 1, 0, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, SHADOW, SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(program); gl.uniformMatrix4fv(at.sun, false, SUN);
   for (const [shape, model] of list) { gl.uniformMatrix4fv(at.model, false, model); put(shape); }
 
   ({program, at} = programs.shape);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(program);
-  gl.bindTexture(gl.TEXTURE_2D, map); gl.uniform1i(at.shadow, 0); gl.uniformMatrix4fv(at.sun, false, SUN); gl.uniformMatrix4fv(at.view, false, view.matrix); gl.uniform3fv(at.eye, view.at); gl.uniform3fv(at.wall, wallColour(settings.hue)); gl.uniformMatrix3fv(at.scoops, false, scoops(settings.scoop).flat()); gl.uniform3fv(at.light, light); gl.uniform2fv(at.slant, slantOf(light));
-  for (const [shape, model, {tint, metal, rough, kind = 0}] of list) { gl.uniform1i(at.what, kind); gl.uniformMatrix4fv(at.model, false, model); gl.uniform3fv(at.tint, tint); gl.uniform1f(at.metal, metal); gl.uniform1f(at.rough, rough); put(shape); }
+  gl.bindTexture(gl.TEXTURE_2D, map); gl.uniform1i(at.shadow, 0); gl.uniformMatrix4fv(at.sun, false, SUN); gl.uniformMatrix4fv(at.view, false, view.matrix); gl.uniform3fv(at.eye, view.at); gl.uniform3fv(at.wall, wallColour(settings.hue)); gl.uniform3fv(at.light, light);
+  for (const [shape, model, {tint, shine, kind = 0}] of list) { gl.uniform1i(at.what, kind); gl.uniformMatrix4fv(at.model, false, model); gl.uniform3fv(at.tint, tint); gl.uniform1f(at.shine, shine); put(shape); }
   gl.uniform1i(at.what, 1); gl.uniformMatrix4fv(at.model, false, [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 24.5, 1]); put(shapes.sheet);
   gl.uniform1i(at.what, 2); gl.uniformMatrix4fv(at.model, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 30, -5.5, 1]); put(shapes.sheet);
 }

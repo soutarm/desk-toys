@@ -1,5 +1,6 @@
 // The colours in Settings: of the machine, and of what it pours
 import {LOOKS, SCOOPS} from '../looks.js';
+import {nozzle} from '../sim/pour.js';
 import {settings} from '../state.js';
 import {store} from '../storage.js';
 import {$, wake} from './menus.js';
@@ -23,7 +24,7 @@ function picker(box, label, key, list, paint, then = () => { }) {
 }
 let chooseLook, chooseScoop;
 export function initLookPicker() {
-  const buttons = [...document.querySelectorAll('#levers button')], nameLevers = () => SCOOPS[settings.scoop].each.forEach(([name], i) => { buttons[i].textContent = 'Pour ' + name.toLowerCase(); });
+  const buttons = [...document.querySelectorAll('#levers button')], nameLevers = () => { nozzle.set = settings.scoop; SCOOPS[settings.scoop].each.forEach(([name], i) => { buttons[i].textContent = 'Pour ' + name.toLowerCase(); }); };
   chooseScoop = picker('scoops', 'scoop-name', 'scoop', SCOOPS, ({each: [[, a], [, b], [, c]]}) => `conic-gradient(${a} 0 33.3%, ${b} 0 66.6%, ${c} 0)`, nameLevers);
   chooseLook = picker('looks', 'look-name', 'look', LOOKS, ({body, trim}) => `linear-gradient(135deg, ${body} 62%, ${trim} 0)`);
 }

@@ -8,7 +8,7 @@ import {initLookPicker, resetLooks} from './look-picker.js';
 const HUES = ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Mint', 'Cyan', 'Blue', 'Indigo', 'Purple', 'Magenta', 'Pink'];
 
 function showHue() {
-  settings.hue = +$('hue').value; const colour = `hsl(${settings.hue} 45% 45%)`;
+  settings.hue = +$('hue').value; const colour = `hsl(${settings.hue} 60% 66%)`;
   $('hue').style.setProperty('--c', colour); $('hue').nextElementSibling.style.setProperty('--c', colour); $('hue').setAttribute('aria-valuetext', HUES[Math.round(settings.hue / 30) % 12]);
 }
 

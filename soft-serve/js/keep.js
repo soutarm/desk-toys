@@ -1,14 +1,18 @@
-// Remembers the cones between visits: the one under the nozzle and the last few that were made. Each is kept as how its rope was laid, and built again from that.
+// Remembers everything on the belt and the desk between visits, as a few numbers for each bead
+import {SCOOPS} from './looks.js';
 import {store} from './storage.js';
-import {KEEP, belt} from './sim/belt.js';
-import {pack, unpack} from './sim/swirl.js';
+import {belt} from './sim/belt.js';
+import {MOST, cream, rebuild} from './sim/cream.js';
 
 let kept = '';
-export function keepCones() {
-  const all = JSON.stringify({now: pack(belt.swirl), made: [...belt.left, ...belt.right].slice(0, KEEP).map(pack), left: belt.left.length}); if (all !== kept) store.write('cones', kept = all);
+export function keepCream() {
+  const {n, at, colours, joined, still} = cream, list = []; for (let i = 0; i < n; i++) { const a = i * 3; list.push(Math.round(at[a] * 100), Math.round(at[a + 1] * 100), Math.round(at[a + 2] * 100), Math.round(colours[a] * 20) * 441 + Math.round(colours[a + 1] * 20) * 21 + Math.round(colours[a + 2] * 20), joined[i] + 2 * still[i] + 8 * cream.set[i]); }
+  const all = JSON.stringify({belt: Math.round(belt.to * 1000) / 1000, list}); if (all !== kept) store.write('cream', kept = all);
 }
 export function bringBack() {
   try {
-    const {now, made, left} = JSON.parse(store.read('cones')), all = made.slice(0, KEEP).map(unpack); belt.swirl = unpack(now); belt.left = all.slice(0, left); belt.right = all.slice(left);
-  } catch { }                                       // nothing kept, or nothing that makes sense: start with an empty cone
+    const {belt: to, list} = JSON.parse(store.read('cream')), n = list.length / 5; if (n > MOST || n % 1 || !list.every(Number.isFinite) || !Number.isFinite(to)) return;
+    for (let i = 0; i < n; i++) { const [x, y, z, c, how] = list.slice(i * 5, i * 5 + 5); cream.at.set([x / 100, y / 100, z / 100], i * 3); cream.colours.set([Math.floor(c / 441) / 20, Math.floor(c / 21) % 21 / 20, c % 21 / 20], i * 3); cream.joined[i] = i ? how % 2 : 0; cream.still[i] = Math.min(2, how >> 1 & 3); cream.set[i] = (how >> 3) % SCOOPS.length; }
+    cream.n = n; belt.at = belt.to = to; rebuild();
+  } catch { }                                       // nothing kept, or nothing that makes sense: start clean
 }

@@ -9,4 +9,3 @@ export function lightIn({right, up, eye}) {
   const [a, b, c] = [0, 1, 2].map(i => right[i] * x + up[i] * y + eye[i] * z), light = [clamp(a, -.8, .8), Math.max(b, .5), Math.max(c, .28)], long = Math.hypot(...light);
   return light.map(v => v / long);
 }
-export const slantOf = light => [0, 1].map(i => clamp(light[i] / light[2] - WINDOW[i] / WINDOW[2], -1.5, 1.5));

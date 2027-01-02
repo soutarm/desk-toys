@@ -1,6 +1,6 @@
 // The clicks and snaps. Runs on the browser's own sound thread, so it stands alone: speaker.js sends it a few numbers every frame.
 //   events: what has just happened, each with a kind from the list below, hard (0 to 1) and at (-1 left to 1 right).
-//   pour: how fast it is coming out. laying: it is landing. belt: how fast the belt is going. Each 0 to 1.
+//   pour: how fast it is coming out. laying: it is landing. belt: how fast the belt is going. stir: fingers in the cream. Each 0 to 1.
 const TAU = Math.PI * 2;
 let seed = 2463534242;
 const noise = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 2147483648 - 1; };       // -1 to 1
@@ -50,7 +50,7 @@ const KINDS = {
 export class Voice {
   constructor(rate) {
     this.rate = rate; this.rings = new Rings(rate, 64); this.ticks = Array.from({length: 8}, () => ({loud: 0, filter: new Filter(rate, 2000, .9)})); this.next = 0; this.pink = new Pink();
-    this.want = {pour: 0, laying: 0, belt: 0}; this.now = {...this.want}; this.turn = 0; this.motor = new Filter(rate, 420, .8); this.cream = new Filter(rate, 620, 1.1); this.soft = new Filter(rate, 1500, .7); this.rub = new Filter(rate, 480, .9); this.fold = .5; this.foldTo = .5; this.foldFor = 0;
+    this.want = {pour: 0, laying: 0, belt: 0, stir: 0}; this.now = {...this.want}; this.turn = 0; this.motor = new Filter(rate, 420, .8); this.cream = new Filter(rate, 620, 1.1); this.soft = new Filter(rate, 1500, .7); this.rub = new Filter(rate, 480, .9); this.squish = new Filter(rate, 900, 1.6); this.fold = .5; this.foldTo = .5; this.foldFor = 0;
   }
   hear({events = [], ...levels}) {
     for (const k in this.want) if (k in levels) this.want[k] = levels[k];
@@ -66,10 +66,11 @@ export class Voice {
     for (const k in want) now[k] += (want[k] - now[k]) * Math.min(1, time * (want[k] > now[k] ? 12 : 7));
     // the cream is thick and wet: a low soft noise that swells and sinks as it folds over itself. Under it a small motor.
     if ((this.foldFor -= time) < 0) { this.foldFor = .09 + .16 * chance(); this.foldTo = chance(); } this.fold += (this.foldTo - this.fold) * Math.min(1, time * 11);
-    this.cream.tune(430 + 380 * this.fold, 1.3); const wet = now.pour * (.10 + .2 * this.fold) * (.55 + .45 * now.laying), hum = .012 * now.pour, spin = (98 + 14 * now.pour) / rate, rub = .2 * now.belt;
+    this.cream.tune(430 + 380 * this.fold, 1.3); this.squish.tune(620 + 900 * this.fold, 1.7); const wet = now.pour * (.10 + .2 * this.fold) * (.55 + .45 * now.laying), hum = .012 * now.pour, spin = (98 + 14 * now.pour) / rate, rub = .2 * now.belt, squish = now.stir * (.12 + .4 * this.fold);
     for (let i = 0; i < n; i++) {
       let s = 0; for (const t of this.ticks) if (t.loud > 1e-4) { t.filter.run(noise() * t.loud); s += t.filter.band; t.loud *= t.die; }
       if (wet > .0005) { const x = this.pink.next(); this.cream.run(x); this.soft.run(this.cream.band); s += this.soft.low * wet; this.turn = (this.turn + spin) % 1; this.motor.run(this.turn * 2 - 1); s += this.motor.low * hum; }
+      if (squish > .0005) { this.squish.run(this.pink.next()); s += this.squish.band * squish; }
       if (rub > .0005) { this.rub.run(this.pink.next()); s += this.rub.band * rub; }
       left[i] = Math.tanh(left[i] + s); right[i] = Math.tanh(right[i] + s);
     }

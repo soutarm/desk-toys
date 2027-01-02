@@ -2,17 +2,17 @@
 import {clamp} from './config.js';
 import {settings, state} from './state.js';
 import {lookAt} from './frame.js';
-import {belt} from './sim/belt.js';
 import {step} from './sim/machine.js';
-import {bringBack, keepCones} from './keep.js';
-import {takeEvents} from './sim/events.js';
+import {bringBack, keepCream} from './keep.js';
+import {wipe} from './sim/cream.js';
+import {note, takeEvents} from './sim/events.js';
 import {canvas, gl} from './render/webgl.js';
 import {loadAssets, initRenderer, draw} from './render/renderer.js';
 import {initTouch} from './input/touch.js';
 import {follow, lightFrom} from './input/light.js';
 import {initMotion} from './input/motion.js';
 import {buzz} from './input/buzz.js';
-import {$, initMenus, openSheet, showSheet} from './ui/menus.js';
+import {$, initMenus, openSheet, showSheet, wake} from './ui/menus.js';
 import {initFullscreen} from './ui/fullscreen.js';
 import {initSettings} from './ui/settings.js';
 import {initSound} from './ui/sound.js';
@@ -21,7 +21,7 @@ import {did, startHint} from './ui/hint.js';
 import {say} from './ui/messages.js';
 import {hideLoader} from './ui/loader.js';
 
-let last = 0, drawn = '', request = 0, seen = 0, wasBusy = false;
+let last = 0, drawn = '', request = 0, wasBusy = false;
 
 function fit() {
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
@@ -36,8 +36,8 @@ function frame(now) {
   if (!fit()) return;
   follow(dt, state.tilting);
   const busy = step(dt), events = takeEvents(); if (events.length) buzz(events); listen(events);
-  if (events.some(({kind}) => kind === 'dock' || kind === 'plop')) did(events.some(({kind}) => kind === 'dock') ? 'swipe' : 'pour');
-  if (belt.changed !== seen || wasBusy && !busy) { seen = belt.changed; keepCones(); } wasBusy = busy;
+  if (events.some(({kind}) => kind === 'dock')) did('swipe'); else if (events.some(({kind}) => kind === 'pull')) did('pour');
+  if (wasBusy && !busy) keepCream(); wasBusy = busy;
   // nothing is drawn while nothing moves, which saves the battery
   const looks = [settings.look, settings.scoop, settings.hue, ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join(); if (!busy && looks === drawn) return;
   draw(state.view); drawn = busy ? '' : looks;
@@ -50,7 +50,7 @@ function watch() {
 }
 
 async function start() {
-  initMenus(); initFullscreen(); initSettings(); initSound();
+  initMenus(); $('wipe').onclick = () => { wipe(); note('roll', 1, 0); drawn = ''; keepCream(); wake(); }; initFullscreen(); initSettings(); initSound();
   initTouch(() => { if (openSheet()) showSheet(); });                  // touching the machine puts any menu away
   if (!gl) { hideLoader(); return say('This browser cannot draw the machine because WebGL 2 is off.', 60000); }
   initMotion();
@@ -58,7 +58,7 @@ async function start() {
   canvas.addEventListener('webglcontextrestored', () => { initRenderer(); drawn = ''; });
   try { await loadAssets(); }
   catch { hideLoader(); return say('Some of the machine did not load. Check your connection, then reload the page.', 60000); }
-  bringBack(); addEventListener('pagehide', keepCones); initRenderer(); last = performance.now(); frame(last); hideLoader(); startHint();
+  bringBack(); addEventListener('pagehide', keepCream); initRenderer(); last = performance.now(); frame(last); hideLoader(); startHint();
   document.addEventListener('visibilitychange', watch); watch();
 }
 start();

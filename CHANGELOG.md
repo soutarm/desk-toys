@@ -1,5 +1,14 @@
 # Changes
 
+## 1.2.0 (2 January 2027)
+
+- **Soft Serve, made again for making a mess.** The ice cream is thick and sticky. Push it aside as it falls, smear it, drag it off the cone, or pour until it runs over.
+- Much closer up, in bright cartoon colours.
+- Tap a lever and it stays open, so that both hands are free.
+- The belt remembers about 25 cones, with any mess. A brush cleans it all up.
+- New ice cream colours only change what is poured next.
+- The desk shows an ice cream.
+
 ## 1.1.0 (2 January 2027)
 
 - **New toy: Soft Serve.** A toy ice cream machine. Hold a lever to pour its colour, or two or three for a twist. Push the belt to the right for a fresh cone, or to the left to bring one back. The last three are remembered.

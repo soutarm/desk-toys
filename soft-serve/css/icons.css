@@ -15,6 +15,9 @@
 .icon-cog {
   --icon: url("../images/icons/cog.svg");
 }
+.icon-wipe {
+  --icon: url("../images/icons/wipe.svg");
+}
 .icon-expand {
   --icon: url("../images/icons/expand.svg");
 }

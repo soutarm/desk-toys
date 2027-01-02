@@ -1,21 +1,21 @@
 // Colours to choose from: the machine, and the three that it pours
 export const LOOKS = [
-  {name: 'Sunshine', body: '#ffcb3d', trim: '#fffaf0', belt: '#3b4a66'},
+  {name: 'Sunshine', body: '#ffc93b', trim: '#ffffff', belt: '#4a5bb0'},
   {name: 'Mint', body: '#7fd9c0', trim: '#fff6e6', belt: '#2b4a56'},
   {name: 'Bubblegum', body: '#ff9cc0', trim: '#fff3f8', belt: '#5a3557'},
   {name: 'Sky', body: '#6db8f2', trim: '#ffffff', belt: '#26406b'},
   {name: 'Cherry', body: '#ef4b52', trim: '#fff6ee', belt: '#3c2530'}
 ];
 export const SCOOPS = [
-  {name: 'Classic', each: [['Vanilla', '#fff0cd'], ['Strawberry', '#ff8fb0'], ['Chocolate', '#74422a']]},
+  {name: 'Classic', each: [['Vanilla', '#fff3d6'], ['Strawberry', '#ff86b3'], ['Chocolate', '#8a4b2c']]},
   {name: 'Fruit', each: [['Mango', '#ffb02e'], ['Raspberry', '#e8365f'], ['Blueberry', '#6d6fe0']]},
   {name: 'Party', each: [['Blue', '#4fc3f7'], ['Lime', '#a4e04a'], ['Grape', '#a863ea']]},
   {name: 'Mint', each: [['Mint', '#9ff0d0'], ['Cream', '#fffaf0'], ['Cocoa', '#5d3524']]},
   {name: 'Sunset', each: [['Lemon', '#ffe75a'], ['Orange', '#ff8a2a'], ['Watermelon', '#ff4d6d']]}
 ];
-const linear = hex => [1, 3, 5].map(i => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2)), plastic = (hex, rough = .12) => ({tint: linear(hex), metal: 0, rough});
+const linear = hex => [1, 3, 5].map(i => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2)), plastic = (hex, shine = .8) => ({tint: linear(hex), shine});
 export const scoops = i => SCOOPS[i].each.map(([, colour]) => linear(colour));
 export const materials = (look, scoop) => ({
-  body: plastic(LOOKS[look].body, .18), trim: plastic(LOOKS[look].trim, .14), belt: plastic(LOOKS[look].belt, .45), dark: plastic('#26303d', .2), steel: plastic('#c3cdd8', .06),
-  cone: {tint: linear('#e9a655'), metal: 0, rough: .5, kind: 3}, knobs: SCOOPS[scoop].each.map(([, colour]) => plastic(colour, .08)), cream: {tint: [1, 1, 1], metal: 0, rough: .34, kind: 4}
+  body: plastic(LOOKS[look].body, .6), trim: plastic(LOOKS[look].trim, .5), belt: plastic(LOOKS[look].belt, .1), dark: plastic('#33406b', .3), steel: plastic('#b9c6e6', .9),
+  cone: {tint: linear('#f4b25c'), shine: .1, kind: 3}, knobs: SCOOPS[scoop].each.map(([, colour]) => plastic(colour, 1)), cream: {tint: [1, 1, 1], shine: .5, kind: 4}
 });

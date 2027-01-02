@@ -1,8 +1,8 @@
 # Soft Serve
 
-A toy ice cream machine. Hold a lever to pour its colour, and two or three together for a twist. The cone turns on its stand, so the swirl winds itself. Pull a lever further down to pour faster.
+A toy ice cream machine to make a mess with. Hold a lever to pour its colour, two or three together for a twist, or tap one and it stays open. Push the falling ice cream aside, and smear or drag what has landed. Push the belt along for a fresh cone. Everything that has been made stays on it, and the brush cleans it all up.
 
-Empty cones wait on the left of the belt. Swipe to the right and the one you have made moves along while an empty one takes its place. Swipe to the left to bring the last one back and add to it. The last three are remembered, also between visits. With a keyboard, 1, 2 and 3 are the levers and the left and right arrows move the belt.
+With a keyboard, 1, 2 and 3 are the levers and the left and right arrows move the belt.
 
 ```
 index.html          the page and its menus
@@ -11,22 +11,20 @@ js/
   main.js           starts everything and runs the loop
   frame.js          where the machine is seen from
   looks.js          the colours of the machine, and of what it pours
-  keep.js           remembers the cones between visits
+  keep.js           remembers the ice cream between visits
   state.js  config.js  device.js  storage.js  watch.js
-  sim/              levers.js, pour.js (the nozzle and what is falling), swirl.js (what has landed), belt.js, and machine.js, which runs them
+  sim/              cream.js (the ice cream), pour.js (the nozzle), levers.js, belt.js, place.js (what is solid), and machine.js, which runs them
   render/           parts.js says what the machine is made of, meshes.js makes the shapes, cream.js the ice cream, renderer.js draws them
   sound/  input/  ui/
-shaders/
+shaders/            flat cartoon colours with one step into shade
 images/
 tests/
 ```
 
-## How the swirl is made
+## The ice cream
 
-`sim/swirl.js` lays down a rope, a ring of corners at a time. It fills the top of the cone, then winds upwards and inwards. What comes out of the nozzle takes a moment to land, so when a lever is let go there is still a little to come, and that last piece is drawn in to a point. Each corner keeps how much of each of the three colours it is, which makes the stripes.
+It is a rope of beads. Each holds on to the one before, falls slowly, is kept apart from the others, and sticks where it lands. Nothing about the swirl is drawn by hand: the nozzle goes round in a circle that gets smaller as the pile grows, and the rope does the rest. So a finger in the way, a moving belt or too much of it makes a mess by itself.
 
-Only new rings are sent to be drawn. A cone is kept as nine numbers for each ring, and built again from those.
+A bead that has come to rest costs nothing until a finger touches it or the rope pulls at it. There can be `MOST` of them, about 25 big cones. After that the oldest go.
 
-## Changing it
-
-`WIDE`, `TALL` and `THICK` in `sim/swirl.js` set the shape. If it gets taller, `NOZZLE` in `sim/pour.js` has to go up with it, and the tests say so. New colours go in `looks.js`.
+Places are kept along the belt, so that whatever lies on it moves with it. What has fallen on the desk stays there.

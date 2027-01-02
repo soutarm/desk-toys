@@ -1,4 +1,4 @@
-// The three levers. Each opens one colour for as long as it is held, and springs back. Pull one further down and it pours faster.
+// The three levers. Each opens one colour for as long as it is held, and springs back. A quick tap leaves it open. Pull one further down and it pours faster.
 import {clamp} from '../config.js';
 import {spring} from './ease.js';
 import {note} from './events.js';
@@ -11,6 +11,7 @@ const held = new Map();                             // for each finger, its leve
 export function press(i, id = 0) { held.set(id, {i, to: HALF}); }
 export function pull(further, id = 0) { const finger = held.get(id); if (finger) finger.to = clamp(HALF + further, 0, 1); }      // further: how far the finger has moved down since, out of 1
 export function release(id = 0) { held.delete(id); }
+export function stay(i) { const id = 'stay' + i; if (held.has(id)) held.delete(id); else press(i, id); }            // a tap leaves it down, until the next one
 export const releaseAll = () => held.clear();
 export const isHeld = i => [...held.values()].some(finger => finger.i === i);
 

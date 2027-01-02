@@ -1,44 +1,25 @@
-// What comes out of the nozzle. It falls for a moment before it lands, so what lands now is what came out a little while ago, and letting go leaves a last piece in the air.
+// What comes out of the nozzle. The nozzle goes round in a circle as it pours, so that left alone it winds a swirl: first filling the cone, then going up and in to a point.
 import {clamp} from '../config.js';
-import {note} from './events.js';
+import {LINK, add, cream, pileAt} from './cream.js';
 import {pouring} from './levers.js';
-import {THICK, begin, finish, lay} from './swirl.js';
+import {EDGE, NOZZLE, STEP} from './place.js';
 
-export const NOZZLE = 2.6, EDGE = 1.26, TOP = .29;   // how high the end of the nozzle, the edge of the cone and the top of the belt are
-export const SIDE = .7;                             // the side of the cone it lands on, as seen from above
-const FALL = 3.2, SPEED = 1.2;                      // how fast it falls, and how fast the rope is laid at full flow
-const past = [];                                    // [time, flow, shares]: what was coming out at each moment
-export const cone = {turn: 0, spin: 0};             // how the one under the nozzle is turned
-let clock = 0, flow = 0, shares = [1, 0, 0], stopped = 0;
-
-export const falling = () => past.some(([, flow]) => flow > 0);
+const FAST = 1.65, WIDE = .3, TALL = .72, FILL = 8;       // FAST: how fast it comes out. WIDE, TALL: the swirl. FILL: how many beads fill the cone
+export const nozzle = {x: 0, z: 0, out: 0, turn: 0, set: 0};        // where its end is now, and which three colours it pours
+let flow = 0, shares = [1, 0, 0], held = -1, down = 0, gone = 0;
 export const flowing = () => flow;
-function wasAt(time) { let now = past[0]; for (const then of past) { if (then[0] > time) break; now = then; } return now && time >= past[0][0] ? now : [time, 0, shares]; }
-export const landing = swirl => { const out = swirl.laying ? swirl.out : 0; return [Math.cos(SIDE) * out, EDGE + swirl.high + THICK * .4, Math.sin(SIDE) * out]; };
 
-// The rope in the air, as [how far down, how thick, colours] from the nozzle to where it lands
-export function strand(swirl, n) {
-  const long = NOZZLE - landing(swirl)[1];
-  return Array.from({length: n}, (_, i) => { const down = long * i / (n - 1), [, flow, shares] = wasAt(clock - down / FALL); return [down / long, flow > 0 ? .088 + .016 * flow - .02 * down / long : 0, shares]; });
+// moved: how far the belt has been moved, so that what is under the nozzle is at -moved along it. Returns the bead that is still in the nozzle
+export function step(dt, moved) {
+  const open = pouring(), most = Math.max(...open), total = open[0] + open[1] + open[2], before = flow; flow = most > .03 ? clamp(most * 1.15, .25, 1) : 0;
+  if (gone !== cream.dropped) { held = held < 0 ? -1 : held - (cream.dropped - gone); gone = cream.dropped; }
+  const along = -moved, slot = Math.round(along / STEP) * STEP, over = Math.abs(along - slot) < .3, {high, count} = pileAt(along, .42, EDGE - .15), up = Math.max(0, high - EDGE);
+  const round = !over ? .1 : count < FILL ? .19 : up < TALL ? WIDE * Math.pow(1 - Math.pow(up / TALL, 1.5), .8) + .02 : .56; nozzle.out += (round - nozzle.out) * Math.min(1, dt * 7);
+  if (flow) nozzle.turn += dt * flow * FAST / Math.max(nozzle.out, .1);
+  nozzle.x = Math.cos(nozzle.turn) * nozzle.out; nozzle.z = Math.sin(nozzle.turn) * nozzle.out;
+  if (!flow) { held = -1; return -1; }
+  const t = before ? 1 - Math.exp(-dt * 14) : 1; shares = shares.map((was, i) => was + (open[i] / total - was) * t);
+  if (!before) { held = add(along + nozzle.x, NOZZLE, nozzle.z, shares, true, nozzle.set); down = 0; }
+  down += dt * FAST * flow; while (down >= LINK) { down -= LINK; held = add(along + nozzle.x, NOZZLE, nozzle.z, shares, false, nozzle.set); }
+  cream.at[held * 3] = along + nozzle.x; cream.at[held * 3 + 1] = NOZZLE - down; cream.at[held * 3 + 2] = nozzle.z; return held;
 }
-
-// ready: there is a cone under the nozzle
-export function step(dt, swirl, ready) {
-  clock += dt; const open = pouring(), most = Math.max(...open), total = open[0] + open[1] + open[2], before = flow;
-  flow = ready && !swirl.full ? clamp(most * 1.15, 0, 1) : 0; if (flow < .03) flow = 0;
-  if (flow) { const t = before ? 1 - Math.exp(-dt * 14) : 1; shares = shares.map((was, i) => was + (open[i] / total - was) * t); }
-  if (before && !flow) stopped = clock;
-  past.push([clock, flow, shares]);
-  const long = NOZZLE - landing(swirl)[1], time = clock - long / FALL; while (past.length > 2 && past[1][0] < time - .1) past.shift();
-
-  const [, landed, colours] = wasAt(time);
-  if (landed > 0 && ready) {
-    if (!swirl.laying) { begin(swirl, SIDE - cone.turn); note('plop', swirl.rings ? .5 : 1, 0); }
-    const round = lay(swirl, landed * SPEED * dt, colours, flow ? Infinity : Math.max(0, stopped - time) * landed * SPEED); cone.turn -= round; cone.spin = -round / dt;
-  } else {
-    if (swirl.laying) finish(swirl);
-    cone.spin *= Math.exp(-dt * 2.6); if (Math.abs(cone.spin) < .02) cone.spin = 0; cone.turn += cone.spin * dt;            // it runs on for a moment
-  }
-  return flow > 0 || falling() || cone.spin !== 0;
-}
-export function clear() { past.length = 0; flow = 0; }
