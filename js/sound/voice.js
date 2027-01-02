@@ -91,8 +91,10 @@ const rooster = (top = 1000 + 900 * Math.random()) => ({size: .155, breath: .25,
 const OWL = {size: .105, breath: .5, shake: .006, rasp: 0, mouth: [[440, 260, 1], [900, 200, .14]], song: [
   [0, 400, 0], [.1, 446, .95], [.38, 438, .85], [.58, 398, 0], [1.08, 405, 0], [1.16, 440, .9], [1.32, 434, .75], [1.44, 405, 0], [1.56, 405, 0], [1.65, 444, 1], [1.9, 434, .85], [2.16, 388, 0]]};
 
-// One to a bar: what the bass plays, and the soft notes held under everything
-const CHORDS = [[53, [57, 60, 64]], [52, [55, 60, 64]], [50, [57, 60, 65]], [57, [55, 60, 64]], [53, [57, 60, 64]], [52, [55, 60, 64]], [55, [55, 60, 62]], [48, [55, 60, 64]]];
+// One to a bar: the two notes the bass plays, and the soft notes held under everything
+const CHORDS = [[[53, 60], [57, 60, 64]], [[52, 55], [55, 60, 64]], [[50, 57], [57, 60, 65]], [[57, 52], [55, 60, 64]], [[53, 60], [57, 60, 64]], [[52, 55], [55, 60, 64]], [[55, 50], [55, 60, 62]], [[48, 55], [55, 60, 64]]];
+// The same every bar: boom, ba-doom. [which sixteenth, which of the two notes, how loud]
+const GROOVE = [[0, 0, .29], [6, 0, .19], [8, 1, .24]];
 const SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];       // the tune, kept mostly above the notes that the name and the buttons play
 const RHYTHMS = [[0, 3, 6, 10], [0, 4, 6, 12], [2, 4, 8, 11], [0, 6, 8, 14], [0, 2, 4, 10], [0, 6, 12]], ENDS = [[0, 8], [0, 4], [0]];       // in sixteenths of a bar
 // Things in the room. thump: wood on wood, lower for something heavier
@@ -141,7 +143,7 @@ export class Voice {
       const side = (note.at / SCALE.length - .5) * .7, loud = .115 * note.loud; this.at(loose(), () => this.thumb(key, loud, side));
       if (s % 8 === 0) this.at(loose() + .02, () => this.thumb(SCALE[Math.max(0, note.at - 2)], loud * .6, -side));
     }
-    if (plays('bass') && (s === 0 || s === 10 && bar % 2 || s === 6 && bar === 3)) this.at(0, () => this.bloop(s === 10 ? bass + 7 : bass, .3, -.1));
+    if (plays('bass')) for (const [when, which, loud] of GROOVE) if (when === s) this.at(0, () => this.bloop(bass[which], loud, -.1));
     if (plays('percussion') && s % 4 === 0) this.at(0, () => this.tick(.022 * (s % 8 ? 1 : .75), s % 8 ? .55 : -.55, s % 8 ? 1 : .94));        // there, and back
     if (plays('percussion') && s % 4 === 2) this.at(late, () => this.sand.puff(.05 * (.7 + .3 * chance()), 90, 26));
     if (plays('percussion') && s % 8 === 4) this.at(0, () => this.sand.puff(.085, 60, 15));
