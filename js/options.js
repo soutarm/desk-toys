@@ -7,7 +7,7 @@ const read = key => { try { return localStorage.getItem(key); } catch { return n
 const choice = (key, otherwise) => { const saved = read('desk-' + key); return saved === null ? otherwise : saved === '1'; };
 const before = ['tank', 'lava', 'zen', 'cradle', 'fidget'].some(toy => read(toy + '-sound') === '1');        // each toy used to have a Sound button of its own
 const app = window.DeskToysApp, canBuzz = !!app?.feel || typeof navigator.vibrate === 'function' && matchMedia('(pointer:coarse)').matches;
-const buzz = (long, strong) => { if (!canBuzz || !on.buzz) return; if (app?.feel) app.feel(long + '', Math.round(255 * strong) + ''); else navigator.vibrate(long); };
+export const buzz = (long, strong) => { if (!canBuzz || !on.buzz) return; if (app?.feel) app.feel(long + '', Math.round(255 * strong) + ''); else navigator.vibrate(long); };
 
 const on = {sound: choice('sound', before), music: choice('music', true), buzz: choice('buzz', true)};
 const press = (button, pressed) => button.setAttribute('aria-pressed', pressed);
@@ -54,6 +54,6 @@ $('toys').addEventListener('click', e => {
   const link = e.target.closest('a'); if (!link || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   buzz(14, .4); if (listening()) tell({play: link.getAttribute('href').replace('/', ''), music: 0});
 });
-addEventListener('click', e => { if (e.target.closest('button') && listening()) tell({play: 'button'}); });
+addEventListener('click', e => { if (e.target.closest('button:not(.plaything)') && listening()) tell({play: 'button'}); });
 addEventListener('pageshow', e => { if (e.persisted) follow(); });                                            // back from a toy, as it was left
 follow();

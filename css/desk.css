@@ -15,7 +15,7 @@ body {
   height: 100svh;
   margin: 0;
   overflow: hidden;
-  background: #7fdcc0 radial-gradient(circle, #6bcfb1 calc(6 * var(--u)), transparent calc(6.5 * var(--u))) 0 0 /
+  background: var(--wall) radial-gradient(circle, var(--dots) calc(6 * var(--u)), transparent calc(6.5 * var(--u))) 0 0 /
     calc(112 * var(--u)) calc(112 * var(--u));
   color: var(--ink);
   font: 800 calc(17 * var(--u)) / 1.25 Nunito, system-ui, sans-serif;
@@ -23,14 +23,11 @@ body {
 html {
   height: 100%;
   overflow: hidden;
-  background: #7fdcc0;
+  background: var(--wall);
 }
 body > * {
   position: absolute;
   font-size: calc(17 * var(--u));
-}
-body > img {
-  height: auto;
 }
 h1 {
   margin: 0;
@@ -50,23 +47,22 @@ header p {
   top: calc(76 * var(--u));
   width: calc(146 * var(--u));
   margin: 0;
+  color: var(--words);
   transform: rotate(3deg);
 }
 #window {
   right: calc(18 * var(--u));
   top: calc(180 * var(--u) + var(--t));
-  width: calc(160 * var(--u));
 }
 #shelf {
   left: calc(24 * var(--u));
   top: calc(212 * var(--u) + var(--t));
-  width: calc(150 * var(--u));
 }
 #desk {
   inset: auto 0 0;
   height: var(--desk);
-  border-top: calc(16 * var(--u)) solid #ffd38a;
-  background: linear-gradient(to top, #e08a2c var(--front), transparent 0) #ffb84d;
+  border-top: calc(16 * var(--u)) solid var(--rim);
+  background: linear-gradient(to top, var(--side) var(--front), transparent 0) var(--desktop);
 }
 /* the drawer */
 #desk::before,
@@ -81,14 +77,14 @@ header p {
   bottom: 0;
   width: calc(154 * var(--u));
   border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
-  background: #c97420;
+  background: var(--drawer);
 }
 #desk::after {
   top: calc(100% - var(--front) + 22 * var(--u));
   width: calc(50 * var(--u));
   height: calc(12 * var(--u));
   border-radius: calc(6 * var(--u));
-  background: #ffd38a;
+  background: var(--rim);
 }
 #mug {
   right: calc(1 * var(--u));
@@ -133,7 +129,6 @@ header p {
   #shelf {
     left: calc((100cqw - 1000 * var(--u)) / 2 + 584 * var(--u));
     top: calc(64 * var(--u) + var(--t));
-    width: calc(130 * var(--u));
   }
   #mug {
     right: auto;

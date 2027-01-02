@@ -33,7 +33,7 @@ The drawers on the desk (`js/apps.js`) offer the Android app, the iPhone app, wh
 3. Give it a home button that links back to `../`.
 4. Make its sounds in `js/sound/voice.js`, from what is happening in the toy, not from recordings. Sound stays off until someone turns it on, on the desk.
 5. Copy `js/turn.js`, `css/turn.css` and `js/desk.js` from another toy, and measure against the page (`cqw`, `cqh`, `@container page`), never the window.
-5. Show a loading screen from the first moment, as `css/loader.css` and `js/ui/loader.js` do in each toy. Load only what the first picture needs, and the rest afterwards.
+6. Show a loading screen from the first moment, as `css/loader.css` and `js/ui/loader.js` do in each toy. Load only what the first picture needs, and the rest afterwards.
 
 ## What the toys share
 
@@ -42,3 +42,7 @@ Toys never use each other's files, but some things are the same everywhere:
 - **Options**, on the desk (`js/options.js`): sound, music, volume, buzz and auto rotate. They are kept in the browser under names that start with `desk-`, and `js/desk.js` in each toy reads them.
 - **Turning.** `js/turn.js` and `css/turn.css` feel how the phone is held and turn the whole page to suit, even when the phone's own auto rotate is off. If the phone turns the page itself, they leave it to. Every copy must be the same, and `npm test` checks.
 - **Music.** `js/sound/voice.js` makes up a tune as it goes along. The toys are the band: the lamp is the bass, the cradle keeps time, sand brushes along, the fidget block fills the gaps and a wave comes in now and then.
+
+## The room
+
+The things around the toys can be played with too (`js/room/`, `css/room.css`): the window turns day to night, the books and the plant move along the shelf, and the mug, the pencil and the letters of the name each do something. Each picture is a file of its own in `images/desk/`.

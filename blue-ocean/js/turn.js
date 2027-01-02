@@ -18,7 +18,8 @@
   function show(fades) {
     const turn = on ? (side - screenSide() + 360) % 360 : 0; if (turn === +(root.dataset.turn || 0)) return;
     if (turn) root.dataset.turn = turn; else delete root.dataset.turn;
-    if (fades) document.body?.animate?.([{opacity: 0}, {opacity: 1}], 220);
+    // a page that redraws itself on the spot has nothing to hide, and says so
+    if (fades && dispatchEvent(new Event('desk-turn', {cancelable: true}))) document.body?.animate?.([{opacity: 0}, {opacity: 1}], 220);
   }
   const learn = what => { wait = what; write('sessionStorage', 'desk-waits', what); };
 

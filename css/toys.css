@@ -14,6 +14,13 @@ main {
   padding: 0 calc((100cqw - 390 * var(--u)) / 2) 0 calc((100cqw - 390 * var(--u)) / 2 + 14 * var(--u));
   list-style: none;
 }
+main,
+#toys {
+  pointer-events: none; /* their empty parts lie over the mug and the pencil */
+}
+#toys li {
+  pointer-events: auto;
+}
 #toys a {
   display: block;
   color: inherit;

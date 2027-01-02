@@ -9,14 +9,15 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="images/favicon-48.png" sizes="48x48" type="image/png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <script src="js/turn.js?v=53f8bcd8"></script>
+  <script src="js/turn.js?v=f715c3a1"></script>
   <link rel="stylesheet" href="css/turn.css?v=7f9fe49b">
   <link rel="stylesheet" href="css/fonts.css?v=36ac5a7e">
-  <link rel="stylesheet" href="css/desk.css?v=04a46904">
-  <link rel="stylesheet" href="css/toys.css?v=ac13ead3">
+  <link rel="stylesheet" href="css/desk.css?v=35172a77">
+  <link rel="stylesheet" href="css/toys.css?v=ceda0082">
   <link rel="stylesheet" href="css/picked.css?v=a5c3b082">
+  <link rel="stylesheet" href="css/room.css?v=064bae51">
   <link rel="stylesheet" href="css/options.css?v=34d479d6">
-  <link rel="stylesheet" href="css/apps.css?v=24558427">
+  <link rel="stylesheet" href="css/apps.css?v=852bfc9a">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Desk Toys">
@@ -24,11 +25,16 @@
   <script src="js/apps.js?v=0c2e5be6" defer></script>
   <!-- Written by tools/stamp.js. Do not edit by hand. -->
   <script type="importmap">{"imports": {
-    "./js/options.js": "./js/options.js?v=c01514c2",
+    "./js/main.js": "./js/main.js?v=75733cd4",
+    "./js/options.js": "./js/options.js?v=25d70530",
+    "./js/room/shelf.js": "./js/room/shelf.js?v=4d0bcbdd",
+    "./js/room/things.js": "./js/room/things.js?v=681b3743",
+    "./js/room/touch.js": "./js/room/touch.js?v=abb70411",
+    "./js/room/window.js": "./js/room/window.js?v=a590177f",
     "./js/sound/speaker.js": "./js/sound/speaker.js?v=2c2ff4c0",
-    "./js/sound/voice.js": "./js/sound/voice.js?v=94786201"
+    "./js/sound/voice.js": "./js/sound/voice.js?v=3e4a0087"
   }}</script>
-  <script type="module" src="js/options.js?v=c01514c2"></script>
+  <script type="module" src="js/main.js?v=75733cd4"></script>
   <!-- end of stamp -->
 </head>
 <body>
@@ -37,12 +43,28 @@
     <p>Pick one up and have a play</p>
   </header>
 
-  <!-- things that are only there to look at -->
-  <img id="window" src="images/desk/window.svg" width="160" height="164" alt="">
-  <img id="shelf" src="images/desk/shelf.svg" width="150" height="120" alt="">
+  <!-- Things in the room to play with. js/room/ works them. -->
+  <button id="window" class="plaything" aria-label="Night outside the window" aria-pressed="false">
+    <span id="pane">
+      <img class="stars" src="images/desk/stars.svg" width="118" height="80" alt="">
+      <img class="moon" src="images/desk/moon.svg" width="42" height="42" alt="">
+      <img class="sun" src="images/desk/sun.svg" width="42" height="42" alt="">
+      <img class="cloud" src="images/desk/cloud.svg" width="60" height="38" alt="">
+      <img class="hills" src="images/desk/hills.svg" width="118" height="40" alt="">
+    </span>
+    <img src="images/desk/window-frame.svg" width="160" height="164" alt="">
+  </button>
+  <div id="shelf" role="group" aria-label="Shelf. The arrow keys move things along it.">
+    <img src="images/desk/shelf.svg" width="150" height="36" alt="">
+    <button id="pink" class="thing plaything" data-high="62" style="--width: 20" aria-label="Pink book"><img src="images/desk/book-pink.svg" width="20" height="62" alt=""></button>
+    <button id="blue" class="thing plaything" data-high="70" style="--width: 16" aria-label="Blue book"><img src="images/desk/book-blue.svg" width="16" height="70" alt=""></button>
+    <button id="purple" class="thing plaything" data-high="50" style="--width: 13" aria-label="Purple book"><img src="images/desk/book-purple.svg" width="13" height="50" alt=""></button>
+    <button id="yellow" class="thing plaything" data-high="56" style="--width: 22" aria-label="Yellow book"><img src="images/desk/book-yellow.svg" width="22" height="56" alt=""></button>
+    <button id="plant" class="thing plaything" data-high="88" style="--width: 46" aria-label="Plant"><img src="images/desk/plant.svg" width="46" height="88" alt=""><img class="flower" src="images/desk/flower.svg" width="18" height="18" alt=""><img class="flower" src="images/desk/flower.svg" width="18" height="18" alt=""><img class="flower" src="images/desk/flower.svg" width="18" height="18" alt=""></button>
+  </div>
   <div id="desk"></div>
-  <img id="mug" src="images/desk/mug.svg" width="76" height="106" alt="">
-  <img id="pencil" src="images/desk/pencil.svg" width="118" height="14" alt="">
+  <button id="mug" class="plaything" aria-label="Mug"><img class="steam" src="images/desk/steam.svg" width="34" height="36" alt=""><img class="cup" src="images/desk/mug.svg" width="76" height="64" alt=""></button>
+  <button id="pencil" class="plaything" aria-label="Pencil"><img src="images/desk/pencil.svg" width="118" height="14" alt=""></button>
 
   <!-- One list item for each toy: its folder, picture and name -->
   <main>

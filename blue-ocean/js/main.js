@@ -92,6 +92,8 @@ async function start() {
   try { await loadAssets(); }
   catch { hideLoader(); return say('Some of the toy did not load. Check your connection, then reload the page.', 60000); }
   initRenderer(); resizeRenderer();
+  // painting the scenery takes a moment, so do it before the turned page is first seen, not after
+  addEventListener('desk-turn', e => { if (gl.isContextLost()) return; e.preventDefault(); fit(); draw(performance.now() / 1000); document.getElementById('controls').animate([{opacity: 0}, {opacity: 1}], 250); });
   frame(performance.now()); hideLoader(); startHint(); loadTheRest();
 }
 start();

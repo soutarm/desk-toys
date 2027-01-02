@@ -1,0 +1,376 @@
+/* The things in the room that can be played with, and what night does to all of it. js/room/ works them. */
+@property --wall {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7fdcc0;
+}
+@property --dots {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6bcfb1;
+}
+@property --desktop {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffb84d;
+}
+@property --rim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffd38a;
+}
+@property --side {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e08a2c;
+}
+@property --drawer {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b8651a;
+}
+@property --words {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #17325c;
+}
+:root {
+  --dusk: 1.4s;
+  --dim: 1;
+  transition:
+    --wall var(--dusk),
+    --dots var(--dusk),
+    --desktop var(--dusk),
+    --rim var(--dusk),
+    --side var(--dusk),
+    --drawer var(--dusk),
+    --words var(--dusk);
+}
+:root.night {
+  --wall: #2c4273;
+  --dots: #344d83;
+  --desktop: #a56a42;
+  --rim: #c58a5c;
+  --side: #84502c;
+  --drawer: #653a1c;
+  --words: #dfe8ff;
+  --dim: 0.78;
+}
+#toys img,
+#shelf,
+#mug,
+#pencil,
+#window > img {
+  filter: brightness(var(--dim));
+  transition: filter var(--dusk);
+}
+/* the lamp is the light in the room */
+#toys {
+  isolation: isolate; /* so that its light falls behind the other toys */
+}
+#toys li:nth-child(2) {
+  position: relative;
+}
+#toys li:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 40%;
+  width: calc(330 * var(--u));
+  height: calc(330 * var(--u));
+  margin: calc(-165 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff8fe0b3, #b06cff66 40%, transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dusk);
+}
+.night #toys li:nth-child(2)::before {
+  opacity: 1;
+}
+.night #toys li:nth-child(2) img {
+  filter: brightness(1.12);
+}
+
+.plaything {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.plaything:focus-visible {
+  outline: 3px solid var(--words);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.plaything img {
+  display: block;
+  pointer-events: none;
+}
+
+/* the window */
+#window {
+  height: calc(var(--wide) * 164 / 160);
+  --wide: calc(160 * var(--u));
+  --w: calc(var(--wide) / 160);
+  width: var(--wide);
+}
+#window > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#pane {
+  position: absolute;
+  left: calc(21 * var(--w));
+  top: calc(11 * var(--w));
+  width: calc(118 * var(--w));
+  height: calc(134 * var(--w));
+  border-radius: calc(8 * var(--w));
+  overflow: hidden;
+  background: linear-gradient(#5cc4f5, #a6e2ff);
+}
+#pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#111c47, #3d3f86 70%, #7a5f9c);
+  opacity: 0;
+  transition: opacity var(--dusk);
+}
+.night #pane::before {
+  opacity: 1;
+}
+#pane img {
+  position: absolute;
+  height: auto;
+  transition:
+    transform var(--dusk) cubic-bezier(0.5, 0, 0.3, 1),
+    opacity var(--dusk),
+    filter var(--dusk);
+}
+#pane .sun,
+#pane .moon {
+  left: calc(64 * var(--w));
+  top: calc(12 * var(--w));
+  width: calc(42 * var(--w));
+}
+#pane .moon {
+  transform: translate(calc(-60 * var(--w)), calc(120 * var(--w)));
+}
+#pane .stars {
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+#pane .cloud {
+  left: calc(10 * var(--w));
+  top: calc(43 * var(--w));
+  width: calc(60 * var(--w));
+  animation: drift 14s ease-in-out infinite;
+}
+#pane .hills {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+.night #pane .sun {
+  transform: translate(calc(40 * var(--w)), calc(120 * var(--w)));
+}
+.night #pane .moon {
+  transform: none;
+}
+.night #pane .stars {
+  opacity: 1;
+}
+.night #pane .cloud {
+  opacity: 0.25;
+}
+.night #pane .hills {
+  filter: brightness(0.45) saturate(0.8);
+}
+@keyframes drift {
+  0%,
+  100% {
+    translate: calc(-8 * var(--w)) 0;
+  }
+  50% {
+    translate: calc(14 * var(--w)) 0;
+  }
+}
+
+/* the shelf: each thing stands at --x, in units of the shelf, which is 150 wide */
+#shelf {
+  --s: calc(var(--wide) / 150);
+  --wide: calc(150 * var(--u));
+  width: var(--wide);
+  height: calc(120 * var(--s));
+}
+#shelf > img {
+  position: absolute;
+  left: 0;
+  top: calc(84 * var(--s));
+  width: 100%;
+}
+.thing {
+  position: absolute;
+  left: 0;
+  bottom: calc(36 * var(--s));
+  width: calc(var(--width) * var(--s));
+  touch-action: none;
+  cursor: grab;
+  transform-origin: 0 100%;
+  transform: translate(calc(var(--x) * var(--s)), calc(var(--y, 0) * var(--s))) rotate(var(--lean, 0deg));
+  transition: transform 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.thing > img:first-child {
+  width: 100%;
+  height: auto;
+}
+.thing::after {
+  content: "";
+  position: absolute;
+  inset: calc(-6 * var(--s)) -1px 0; /* thin books are hard to catch */
+}
+.thing.held {
+  z-index: 2;
+  cursor: grabbing;
+  transition: none;
+}
+.thing.tipped img {
+  animation: tip 0.5s ease-in-out;
+  transform-origin: 50% 100%;
+}
+@keyframes tip {
+  35% {
+    transform: translateY(-16%) rotate(7deg);
+  }
+  65% {
+    transform: translateY(-16%) rotate(-5deg);
+  }
+}
+.flower {
+  position: absolute;
+  width: calc(17 * var(--s));
+  height: auto;
+  scale: 0;
+  transition: scale 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.flower.open {
+  scale: 1;
+}
+.flower:nth-of-type(2) {
+  left: -4%;
+  top: 22%;
+}
+.flower:nth-of-type(3) {
+  left: 68%;
+  top: 20%;
+  filter: hue-rotate(50deg);
+}
+.flower:nth-of-type(4) {
+  left: 32%;
+  top: 2%;
+  filter: hue-rotate(-60deg);
+}
+
+/* the mug and the pencil */
+#mug {
+  height: calc(106 * var(--u) * 72 / 76);
+}
+#mug img {
+  position: absolute;
+  height: auto;
+}
+#mug .cup {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  transform-origin: 32% 100%;
+}
+#mug .steam {
+  left: 10%;
+  top: 2%;
+  width: 45%;
+}
+#mug.clinked .cup {
+  animation: clink 0.5s;
+}
+@keyframes clink {
+  20% {
+    transform: rotate(-9deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+.puff {
+  position: absolute;
+  left: 30%;
+  top: 34%;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: none;
+}
+#pencil::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+
+/* each letter of the name */
+h1 span {
+  display: inline-block;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+h1 .hop {
+  animation: hop 0.45s;
+}
+@keyframes hop {
+  30% {
+    transform: translateY(-22%) scale(1.06, 1.1) rotate(-4deg);
+  }
+  65% {
+    transform: translateY(4%) scale(1.06, 0.9);
+  }
+}
+@container page (min-aspect-ratio: 1/1) {
+  #shelf {
+    --wide: calc(130 * var(--u));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dusk: 0.2s;
+  }
+  .thing,
+  #pane .cloud,
+  .thing.tipped img,
+  #mug.clinked .cup,
+  h1 .hop {
+    animation: none;
+    transition-duration: 0.01s;
+  }
+}
+#pencil img {
+  width: 100%;
+  height: auto;
+}
