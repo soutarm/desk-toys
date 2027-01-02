@@ -6,7 +6,7 @@ import {scoops} from '../looks.js';
 import {EDGE, NOZZLE, STEP, outOf} from './place.js';
 
 export const MOST = 3400, THICK = .128, LINK = .08;          // MOST: beads. LINK: from one to the next
-const APART = .18, GRAVITY = 9, DRAG = 5.1, SLICE = 1 / 120, CELL = .28, SLOTS = 8192, LOOSE = 1.9, SNAP = 2.7, SHORT = 7, NEAR = .155, CLING = .235, PULL = .0011, THICKNESS = 11, SLOW = 5, DROP = 400;       // APART: how close two parts of the rope can lie. LOOSE, SNAP: how far it can be drawn out before it pulls, and before it breaks. SHORT: a shorter piece than this is a lump. NEAR: how close loose ones lie. CLING, PULL: how far apart they still draw together, and how hard. THICKNESS: how much they drag each other along. SLOW: how much holds them back as they fall.
+const APART = .18, GRAVITY = 9, DRAG = 5.1, SLICE = 1 / 120, CELL = .28, SLOTS = 8192, LOOSE = 1.9, SNAP = 2.7, SHORT = 7, NEAR = .155, CLING = .26, PULL = .002, THICKNESS = 30, SLOW = 5, DROP = 400;       // APART: how close two parts of the rope can lie. LOOSE, SNAP: how far it can be drawn out before it pulls, and before it breaks. SHORT: a shorter piece than this is a lump. NEAR: how close loose ones lie. CLING, PULL: how far apart they still draw together, and how hard. THICKNESS: how much they drag each other along. SLOW: how much holds them back as they fall.
 const many = (k = 1, Kind = Float32Array) => new Kind(MOST * k);
 export const cream = {n: 0, at: many(3), colours: many(3), joined: many(1, Uint8Array), still: many(1, Uint8Array), set: many(1, Uint8Array), loose: many(1, Uint8Array), from: Infinity, to: -1, dropped: 0};       // joined: to the one before. still: 0 moving, 1 resting, 2 resting on the desk. set: which three colours it was poured in, and colours: how much of each, or the colour itself once it is loose. from, to: which have changed since they were last drawn
 const speed = many(3), calm = many(), pulled = many(), tired = many(), was = many(3), slot = many(1, Int32Array), grid = Array.from({length: SLOTS}, () => []);
@@ -109,7 +109,7 @@ function dragAlong(h) {                                     // each takes on the
   for (const i of moving) sum[i * 4] = sum[i * 4 + 1] = sum[i * 4 + 2] = sum[i * 4 + 3] = 0;
   for (let n = 0; n < pairs; n++) {
     const i = one[n], j = two[n], a = i * 3, b = j * 3, dx = at[a] - at[b], dy = at[a + 1] - at[b + 1], dz = at[a + 2] - at[b + 2], d2 = dx * dx + dy * dy + dz * dz; if (still[i] || d2 > CLING * CLING) continue; const much = 1 - Math.sqrt(d2) / CLING, rest = still[j], m = i * 4, k = j * 4;
-    sum[m + 3] += rest ? much * .3 : much; if (rest) { if (loose[j] && pulled[i] > .05 && Math.hypot(speed[a], speed[a + 1], speed[a + 2]) > .12) { wake(j); pulled[j] = pulled[i] * .78; sum[k] = sum[k + 1] = sum[k + 2] = sum[k + 3] = 0; } continue; }
+    sum[m + 3] += rest ? much * .3 : much; if (rest) { if (loose[j] && pulled[i] > .05 && Math.hypot(speed[a], speed[a + 1], speed[a + 2]) > .12) { wake(j); pulled[j] = pulled[i] * .9; sum[k] = sum[k + 1] = sum[k + 2] = sum[k + 3] = 0; } continue; }
     sum[m] += speed[b] * much; sum[m + 1] += speed[b + 1] * much; sum[m + 2] += speed[b + 2] * much; if (loose[j]) { sum[k] += speed[a] * much; sum[k + 1] += speed[a + 1] * much; sum[k + 2] += speed[a + 2] * much; sum[k + 3] += much; }
   }
   for (const i of moving) { const all = sum[i * 4 + 3], a = i * 3; if (!loose[i] || !(all > 0)) continue; const t = 1 - Math.exp(-THICKNESS * all * h); for (let k = 0; k < 3; k++) speed[a + k] += (sum[i * 4 + k] / all - speed[a + k]) * t; }
@@ -141,7 +141,7 @@ function slice(h, shifted, held) {
   let some = false;
   for (const i of moving) {
     const a = i * 3; if (i === held) { at[a] = was[a]; at[a + 1] = was[a + 1]; at[a + 2] = was[a + 2]; continue; }
-    const soft = loose[i], grip = touched[i] > 1 ? Math.exp(-(soft ? 13 : 45) * h) : touched[i] ? Math.exp(-7 * h) : 1, most = pulled[i] ? 5 : soft ? 2 : 1.9; let fast = 0;            // it is too thick to be thrown
+    const soft = loose[i], grip = touched[i] > 1 ? Math.exp(-(soft ? 20 : 45) * h) : touched[i] ? Math.exp(-7 * h) : 1, most = pulled[i] ? 5 : soft ? 2 : 1.9; let fast = 0;            // it is too thick to be thrown
     for (let k = 0; k < 3; k++) { const v = clamp((at[a + k] - was[a + k]) / h, -most, most) * grip; speed[a + k] = v; fast += v * v; }
     tired[i] = pulled[i] ? 0 : tired[i] + h;
     if (!pulled[i] && fast < (soft ? .003 : touched[i] ? .12 : .03) * (1 + tired[i] * tired[i])) { calm[i] += h;           // one that hangs between others comes to rest as well. The longer it has been moving, the sooner it gives up.

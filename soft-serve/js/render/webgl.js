@@ -5,8 +5,8 @@ export const canvas = document.getElementById('machine');
 export const gl = canvas.getContext('webgl2', {alpha: false, antialias: true, powerPreference: 'high-performance'});
 
 // Shaders live in their own files, fetched once at the start
-const PAIRS = {shape: ['shape.vert', 'shape.frag'], shadow: ['shadow.vert', 'shadow.frag'], blob: ['blob.vert', 'shape.frag'], blobShadow: ['blob-shadow.vert', 'shadow.frag'], drop: ['drop.vert', 'drop.frag'], wax: ['wax.vert', 'wax.frag']};
-const LIGHT = 'light.glsl', IN_LIGHT = ['shape.frag', 'wax.frag'], SAME = '#define NEARER 7.\n#define MIDDLE .6\n';          // NEARER: how much more the nearest counts, in drop.frag and wax.frag. MIDDLE: a distance half way, to keep the numbers small
+const PAIRS = {shape: ['shape.vert', 'shape.frag'], shadow: ['shadow.vert', 'shadow.frag'], blob: ['blob.vert', 'shape.frag'], blobShadow: ['blob-shadow.vert', 'shadow.frag'], near: ['drop.vert', 'near.frag'], drop: ['drop.vert', 'drop.frag'], melt: ['wax.vert', 'melt.frag'], wax: ['wax.vert', 'wax.frag']};
+const LIGHT = 'light.glsl', IN_LIGHT = ['shape.frag', 'wax.frag'], SAME = '#define NEARER 7.\n';          // NEARER: how much more the nearest counts, in the shaders that melt the ice cream
 const sources = {};
 
 export async function loadShaders() {

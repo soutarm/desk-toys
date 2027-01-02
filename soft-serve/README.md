@@ -27,7 +27,7 @@ It is a rope of beads. Each holds on to the one before, falls slowly, is kept ap
 
 Where a finger gets at it, or where it slips off the cone, the rope breaks. Those beads are then loose, and move like the wax in the lava lamp, but in smaller blobs and faster: they give way slowly when squeezed, draw together a little, and take on the pace of their neighbours, so nothing springs about. `NEAR`, `CLING`, `PULL`, `THICKNESS` and `SLOW` in `js/sim/cream.js` set how that feels. After any disturbance, whatever rests on nothing starts to fall again.
 
-`js/render/lumps.js` draws them as one surface. Each bead is added to a small picture of colour, nearness and amount (`drop.frag`), and a smooth skin is made of that (`wax.frag`). A browser that cannot do this shows plain balls.
+`js/render/lumps.js` draws them as one surface. In small pictures of its own it finds the nearest bead at each point (`near.frag`), adds up the beads around that (`drop.frag`) and makes a smooth skin of them (`melt.frag`), which `wax.frag` then puts in the scene. A browser that cannot do this shows plain balls.
 
 A bead that has come to rest costs nothing until a finger touches it or the rope pulls at it. There can be `MOST` of them, about 25 big cones. After that the oldest go.
 

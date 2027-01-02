@@ -1,5 +1,10 @@
 # Changes
 
+## 1.5.1 (2 January 2027)
+
+- Soft Serve's ice cream is stickier. It stretches and clings together more, and breaks into fewer pieces.
+- Fixed: dark red edges on ice cream at the back of the table, seen on some phones.
+
 ## 1.5.0 (2 January 2027)
 
 - **Soft Serve's ice cream melts like the wax in the lava lamp**, only in smaller blobs and faster. Broken pieces run together into one smooth, marbled mass, stretch before they part, and drip and pool instead of wobbling like jelly.
