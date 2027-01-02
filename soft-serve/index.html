@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Soft Serve</title>
+  <meta name="description" content="A toy ice cream machine. Hold a lever to pour a swirl, and swipe for a fresh cone.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="js/turn.js?v=b3339b64"></script>
+  <link rel="stylesheet" href="css/turn.css?v=b3339b64">
+  <link rel="stylesheet" href="css/loader.css?v=b3339b64">
+  <!-- Written by tools/stamp.js. Do not edit by hand. -->
+  <script type="importmap">{"imports": {
+    "./js/config.js": "./js/config.js?v=b3339b64",
+    "./js/desk.js": "./js/desk.js?v=b3339b64",
+    "./js/device.js": "./js/device.js?v=b3339b64",
+    "./js/frame.js": "./js/frame.js?v=b3339b64",
+    "./js/input/buzz.js": "./js/input/buzz.js?v=b3339b64",
+    "./js/input/feel.js": "./js/input/feel.js?v=b3339b64",
+    "./js/input/light.js": "./js/input/light.js?v=b3339b64",
+    "./js/input/motion.js": "./js/input/motion.js?v=b3339b64",
+    "./js/input/touch.js": "./js/input/touch.js?v=b3339b64",
+    "./js/looks.js": "./js/looks.js?v=b3339b64",
+    "./js/render/cream.js": "./js/render/cream.js?v=b3339b64",
+    "./js/render/meshes.js": "./js/render/meshes.js?v=b3339b64",
+    "./js/render/parts.js": "./js/render/parts.js?v=b3339b64",
+    "./js/render/renderer.js": "./js/render/renderer.js?v=b3339b64",
+    "./js/render/webgl.js": "./js/render/webgl.js?v=b3339b64",
+    "./js/render/window.js": "./js/render/window.js?v=b3339b64",
+    "./js/sim/belt.js": "./js/sim/belt.js?v=b3339b64",
+    "./js/sim/ease.js": "./js/sim/ease.js?v=b3339b64",
+    "./js/sim/events.js": "./js/sim/events.js?v=b3339b64",
+    "./js/sim/levers.js": "./js/sim/levers.js?v=b3339b64",
+    "./js/sim/machine.js": "./js/sim/machine.js?v=b3339b64",
+    "./js/sim/pour.js": "./js/sim/pour.js?v=b3339b64",
+    "./js/sim/swirl.js": "./js/sim/swirl.js?v=b3339b64",
+    "./js/sound/listen.js": "./js/sound/listen.js?v=b3339b64",
+    "./js/sound/speaker.js": "./js/sound/speaker.js?v=b3339b64",
+    "./js/state.js": "./js/state.js?v=b3339b64",
+    "./js/storage.js": "./js/storage.js?v=b3339b64",
+    "./js/ui/fullscreen.js": "./js/ui/fullscreen.js?v=b3339b64",
+    "./js/ui/hint.js": "./js/ui/hint.js?v=b3339b64",
+    "./js/ui/loader.js": "./js/ui/loader.js?v=b3339b64",
+    "./js/ui/look-picker.js": "./js/ui/look-picker.js?v=b3339b64",
+    "./js/ui/menus.js": "./js/ui/menus.js?v=b3339b64",
+    "./js/ui/messages.js": "./js/ui/messages.js?v=b3339b64",
+    "./js/ui/settings.js": "./js/ui/settings.js?v=b3339b64",
+    "./js/ui/sliders.js": "./js/ui/sliders.js?v=b3339b64",
+    "./js/ui/sound.js": "./js/ui/sound.js?v=b3339b64"
+  }}</script>
+  <link rel="modulepreload" href="js/config.js?v=b3339b64">
+  <link rel="modulepreload" href="js/desk.js?v=b3339b64">
+  <link rel="modulepreload" href="js/device.js?v=b3339b64">
+  <link rel="modulepreload" href="js/frame.js?v=b3339b64">
+  <link rel="modulepreload" href="js/input/buzz.js?v=b3339b64">
+  <link rel="modulepreload" href="js/input/feel.js?v=b3339b64">
+  <link rel="modulepreload" href="js/input/light.js?v=b3339b64">
+  <link rel="modulepreload" href="js/input/motion.js?v=b3339b64">
+  <link rel="modulepreload" href="js/input/touch.js?v=b3339b64">
+  <link rel="modulepreload" href="js/looks.js?v=b3339b64">
+  <link rel="modulepreload" href="js/render/cream.js?v=b3339b64">
+  <link rel="modulepreload" href="js/render/meshes.js?v=b3339b64">
+  <link rel="modulepreload" href="js/render/parts.js?v=b3339b64">
+  <link rel="modulepreload" href="js/render/renderer.js?v=b3339b64">
+  <link rel="modulepreload" href="js/render/webgl.js?v=b3339b64">
+  <link rel="modulepreload" href="js/render/window.js?v=b3339b64">
+  <link rel="modulepreload" href="js/sim/belt.js?v=b3339b64">
+  <link rel="modulepreload" href="js/sim/ease.js?v=b3339b64">
+  <link rel="modulepreload" href="js/sim/events.js?v=b3339b64">
+  <link rel="modulepreload" href="js/sim/levers.js?v=b3339b64">
+  <link rel="modulepreload" href="js/sim/machine.js?v=b3339b64">
+  <link rel="modulepreload" href="js/sim/pour.js?v=b3339b64">
+  <link rel="modulepreload" href="js/sim/swirl.js?v=b3339b64">
+  <link rel="modulepreload" href="js/sound/listen.js?v=b3339b64">
+  <link rel="modulepreload" href="js/sound/speaker.js?v=b3339b64">
+  <link rel="modulepreload" href="js/state.js?v=b3339b64">
+  <link rel="modulepreload" href="js/storage.js?v=b3339b64">
+  <link rel="modulepreload" href="js/ui/fullscreen.js?v=b3339b64">
+  <link rel="modulepreload" href="js/ui/hint.js?v=b3339b64">
+  <link rel="modulepreload" href="js/ui/loader.js?v=b3339b64">
+  <link rel="modulepreload" href="js/ui/look-picker.js?v=b3339b64">
+  <link rel="modulepreload" href="js/ui/menus.js?v=b3339b64">
+  <link rel="modulepreload" href="js/ui/messages.js?v=b3339b64">
+  <link rel="modulepreload" href="js/ui/settings.js?v=b3339b64">
+  <link rel="modulepreload" href="js/ui/sliders.js?v=b3339b64">
+  <link rel="modulepreload" href="js/ui/sound.js?v=b3339b64">
+  <link rel="preload" href="shaders/shadow.frag?v=b3339b64" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shadow.vert?v=b3339b64" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shape.frag?v=b3339b64" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shape.vert?v=b3339b64" as="fetch" crossorigin>
+  <script type="module" src="js/main.js?v=b3339b64"></script>
+  <!-- end of stamp -->
+</head>
+<body class="loading">
+  <!-- Goes once the first picture is drawn. The other styles come after it, so that it does not wait for them. -->
+  <div id="loader" role="status">
+    <div id="loader-art"><img src="images/loader.svg" width="72" height="104" alt=""></div>
+    <p>Chilling the ice cream</p>
+    <div id="loader-bar"><i></i></div>
+    <p id="loader-slow">Still loading. Slow connections can take a little longer.</p>
+  </div>
+  <script src="js/watch.js?v=b3339b64"></script>
+  <link rel="stylesheet" href="css/base.css?v=b3339b64">
+  <link rel="stylesheet" href="css/icons.css?v=b3339b64">
+  <link rel="stylesheet" href="css/controls.css?v=b3339b64">
+  <link rel="stylesheet" href="css/menus.css?v=b3339b64">
+  <link rel="stylesheet" href="css/messages.css?v=b3339b64">
+
+  <canvas id="machine" role="img" aria-label="A plastic ice cream machine with three levers, and a cone under its nozzle"></canvas>
+
+  <!-- First visit: how it works -->
+  <div id="hint" hidden>
+    <p id="hint-text" role="status"></p>
+  </div>
+
+  <div id="controls">
+    <a id="home" href="../" aria-label="All desk toys" title="All desk toys"><span class="icon icon-home"></span></a>
+    <div id="corner-buttons">
+      <button id="fullscreen" aria-label="Enter full screen" title="Full screen" hidden><span class="icon icon-expand"></span></button>
+    </div>
+
+    <!-- For a fresh cone without a touch screen. The arrow keys do the same. -->
+    <div id="arrows">
+      <button data-way="left" aria-label="Fresh cone, from the right"><span class="icon icon-arrow"></span></button>
+      <button data-way="right" aria-label="Fresh cone, from the left"><span class="icon icon-arrow"></span></button>
+    </div>
+    <!-- The levers, for the keyboard and screen readers. Only seen when the keyboard is on one. -->
+    <div id="levers"><button aria-pressed="false"></button><button aria-pressed="false"></button><button aria-pressed="false"></button></div>
+
+    <p id="message" role="status" hidden></p>
+    <button id="wake-sound" hidden><span class="icon icon-sound"></span>Tap to turn sound back on</button>
+
+    <section id="settings" class="sheet" aria-label="Settings" hidden>
+      <header>Settings<button class="close" aria-label="Close"><span class="icon icon-close"></span></button></header>
+      <div id="main-toggles">
+        <button id="tilt" aria-pressed="false"><span class="icon icon-tilt"></span>Tilt light</button>
+      </div>
+      <h3>Ice cream<span id="scoop-name"></span></h3>
+      <div id="scoops" class="swatches" role="radiogroup" aria-label="Ice cream"></div>
+      <h3>Machine<span id="look-name"></span></h3>
+      <div id="looks" class="swatches" role="radiogroup" aria-label="Machine"></div>
+      <label for="hue">Room colour<input id="hue" class="hue" type="range" min="0" max="359" value="262"><output for="hue"><i></i></output></label>
+      <div id="settings-actions">
+        <button id="reset">Reset</button>
+      </div>
+    </section>
+
+    <div id="menu-buttons">
+      <button id="settings-button" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings"><span class="icon icon-cog"></span></button>
+    </div>
+  </div>
+</body>
+</html>

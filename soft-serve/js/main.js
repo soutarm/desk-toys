@@ -1,0 +1,62 @@
+// Starts everything and runs the loop: move the machine, pour, then draw
+import {clamp} from './config.js';
+import {settings, state} from './state.js';
+import {halfAcross, lookAt} from './frame.js';
+import {belt} from './sim/belt.js';
+import {step} from './sim/machine.js';
+import {takeEvents} from './sim/events.js';
+import {canvas, gl} from './render/webgl.js';
+import {loadAssets, initRenderer, draw} from './render/renderer.js';
+import {initTouch} from './input/touch.js';
+import {follow, lightFrom} from './input/light.js';
+import {initMotion} from './input/motion.js';
+import {buzz} from './input/buzz.js';
+import {$, initMenus, openSheet, showSheet} from './ui/menus.js';
+import {initFullscreen} from './ui/fullscreen.js';
+import {initSettings} from './ui/settings.js';
+import {initSound} from './ui/sound.js';
+import {listen} from './sound/listen.js';
+import {did, startHint} from './ui/hint.js';
+import {say} from './ui/messages.js';
+import {hideLoader} from './ui/loader.js';
+
+let last = 0, drawn = '', request = 0;
+
+function fit() {
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
+  const sharp = Math.min(devicePixelRatio || 1, 2), wide = Math.round(w * sharp), high = Math.round(h * sharp);
+  if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; drawn = ''; }
+  state.view = lookAt(w, h); if (!belt.at) belt.far = halfAcross(state.view) + 1; return true;
+}
+function frame(now) {
+  request = requestAnimationFrame(frame);
+  if (gl.isContextLost()) return;
+  const dt = clamp((now - last) / 1000, .001, .05); last = now;
+  if (!fit()) return;
+  follow(dt, state.tilting);
+  const busy = step(dt), events = takeEvents(); if (events.length) buzz(events); listen(events);
+  if (events.some(({kind}) => kind === 'dock' || kind === 'plop')) did(events.some(({kind}) => kind === 'dock') ? 'swipe' : 'pour');
+  // nothing is drawn while nothing moves, which saves the battery
+  const looks = [settings.look, settings.scoop, settings.hue, ...lightFrom([1, 2, 3]).map(v => v.toFixed(2))].join(); if (!busy && looks === drawn) return;
+  draw(state.view); drawn = busy ? '' : looks;
+}
+
+// Nothing runs while the page is out of sight, and time does not jump when it comes back
+function watch() {
+  cancelAnimationFrame(request); request = 0;
+  if (!document.hidden) { last = performance.now(); request = requestAnimationFrame(frame); }
+}
+
+async function start() {
+  initMenus(); initFullscreen(); initSettings(); initSound();
+  initTouch(() => { if (openSheet()) showSheet(); });                  // touching the machine puts any menu away
+  if (!gl) { hideLoader(); return say('This browser cannot draw the machine because WebGL 2 is off.', 60000); }
+  initMotion();
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', () => { initRenderer(); drawn = ''; });
+  try { await loadAssets(); }
+  catch { hideLoader(); return say('Some of the machine did not load. Check your connection, then reload the page.', 60000); }
+  initRenderer(); last = performance.now(); frame(last); hideLoader(); startHint();
+  document.addEventListener('visibilitychange', watch); watch();
+}
+start();

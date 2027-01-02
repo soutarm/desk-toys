@@ -1,0 +1,114 @@
+/* Messages, and the first-visit hint */
+#message {
+  position: absolute;
+  box-shadow: 0 4px 18px #2a0a4038;
+  left: 50%;
+  top: 25%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+  width: max-content;
+  max-width: min(440px, calc(100% - 32px));
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+#message button {
+  display: block;
+  margin: 8px auto 3px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 22px;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--on);
+}
+@container page (max-height: 620px) {
+  #message {
+    max-width: min(440px, calc(100% - 136px - 2 * max(var(--l), var(--r)))); /* clear of the corner buttons */
+  }
+}
+/* With a menu open, a message keeps off it: at the top between the corner buttons, or beside the menu on a phone held sideways */
+body:has(.sheet:not([hidden])) #message {
+  top: calc(10px + var(--t)) !important;
+  max-width: min(440px, calc(100% - 136px - 2 * max(var(--l), var(--r))));
+  transform: translateX(-50%);
+}
+@container page (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  body:has(.sheet:not([hidden])) #message {
+    top: calc(72px + var(--t)) !important;
+    left: calc(14px + var(--l));
+    max-width: calc(100% - 466px - var(--l) - var(--r)); /* the menu, and the room around it */
+    transform: none;
+  }
+}
+/* sound is on, but the browser is waiting for a touch */
+#wake-sound {
+  position: absolute;
+  left: 50%;
+  top: calc(72px + var(--t));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 22px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 4px 18px #0005;
+  font-size: 15px;
+  font-weight: 600;
+  transform: translateX(-50%);
+  animation: beckon 1.4s ease-in-out infinite alternate;
+}
+#wake-sound[hidden] {
+  display: none;
+}
+@keyframes beckon {
+  to {
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+@container page (max-height: 460px) {
+  #wake-sound {
+    top: calc(14px + var(--t));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wake-sound {
+    animation: none;
+  }
+}
+#hint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+#hint.gone {
+  opacity: 0;
+}
+#hint-text {
+  position: absolute;
+  left: 50%;
+  top: calc(70px + var(--t)); /* above the machine */
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(330px, calc(100% - 32px));
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+  box-shadow: 0 4px 18px #2a0a4038;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
