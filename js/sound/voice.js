@@ -81,15 +81,14 @@ class Throat {                                  // one animal calling
     this.at %= TAU * 2; this.time += n / this.rate; if (this.time > song.at(-1)[0] + .05) this.call = null;
   }
 }
-// Cock-a-doodle-doo. The last one swoops up nearly an octave and hangs there
-const ROOSTER = {size: .14, breath: .25, shake: 0, rasp: .55, mouth: [[1500, 650, 1], [2900, 700, .55], [700, 400, .35]], song: [
+// Cock-a-doodle-doo. The last one swoops up and hangs there, and how high it gets is different each time
+const rooster = (top = 1000 + 900 * Math.random()) => ({size: .14, breath: .25, shake: 0, rasp: .55, mouth: [[1500, 650, 1], [2900, 700, .55], [700, 400, .35]], song: [
   [0, 420, 0], [.04, 540, .8], [.12, 600, .7], [.16, 560, 0], [.2, 580, 0], [.23, 640, .75], [.31, 660, .6], [.35, 640, .1],
   [.39, 760, .9], [.5, 800, .9], [.55, 660, .2], [.6, 700, .75], [.68, 680, .15], [.74, 700, .9],
-  [1.02, 1330, 1], [1.5, 1390, 1], [1.68, 1240, .75], [1.95, 760, 0]]};
-// Hoo. Hu-hu, hoooo
+  [1.02, top * .96, 1], [1.5, top, 1], [1.68, top * .9, .75], [1.95, top * .55, 0]]});
+// Hoo... hoo hoo
 const OWL = {size: .18, breath: .5, shake: .006, rasp: 0, mouth: [[440, 260, 1], [900, 200, .14]], song: [
-  [0, 400, 0], [.09, 440, .9], [.3, 436, .8], [.46, 400, 0], [.86, 410, 0], [.91, 430, .6], [.98, 420, .05], [1.03, 425, .05], [1.09, 440, .7], [1.17, 425, .1],
-  [1.24, 430, .15], [1.36, 462, 1], [1.75, 450, .85], [2.15, 392, 0]]};
+  [0, 400, 0], [.1, 446, .95], [.38, 438, .85], [.58, 398, 0], [1.08, 405, 0], [1.16, 440, .9], [1.32, 434, .75], [1.44, 405, 0], [1.56, 405, 0], [1.65, 444, 1], [1.9, 434, .85], [2.16, 388, 0]]};
 
 // One to a bar: what the bass plays, and the soft notes held under everything
 const CHORDS = [[53, [57, 60, 64]], [52, [55, 60, 64]], [50, [57, 60, 65]], [57, [55, 60, 64]], [53, [57, 60, 64]], [52, [55, 60, 64]], [55, [55, 60, 62]], [48, [55, 60, 64]]];
@@ -101,7 +100,7 @@ const PLAYERS = [{tune: .8}, {tune: 1, lamp: 1}, {tune: 1, lamp: 1, cradle: 1, s
 const thump = (voice, pitch, loud) => { voice.dry.add(pitch, 34, loud, 0, -.25, 50); voice.dry.add(pitch * 2.7, 70, loud * .35); voice.sand.puff(loud * .12, 200, 45); };
 const ROOM = {
   letter: (voice, note) => voice.thumb(72 + note, .26, note / 12 - .5),
-  night: voice => voice.throat.sing(OWL), day: voice => voice.throat.sing(ROOSTER),
+  night: voice => voice.throat.sing(OWL), day: voice => voice.throat.sing(rooster()),
   lift: voice => voice.sand.puff(.05, 120, 30), slide: voice => voice.dry.add(430, 60, .07),
   book: voice => thump(voice, 185, .34), pot: voice => { thump(voice, 150, .3); voice.dry.add(1240, 40, .09); },
   flower: (voice, note) => { voice.sand.puff(.06, 60, 14); voice.at(.05, () => voice.thumb([72, 76, 79][note - 1] || 72, .2)); }, leaves: voice => voice.sand.puff(.13, 50, 9),
