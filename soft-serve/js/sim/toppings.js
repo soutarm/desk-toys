@@ -1,6 +1,6 @@
 // The bowl of cherries and the jar of sprinkles at the front of the desk, and the fingers that take something from them
 import {shove} from './cream.js';
-import {cherries, drop, newCherry, share, startAt, stepCherries, ROUND} from './cherries.js';
+import {cherries, drop, newCherry, share, startAt, stepCherries, wake, ROUND} from './cherries.js';
 import {note} from './events.js';
 import {BOWL, JAR, NOZZLE} from './place.js';
 import {sprinkle, sprinkles, startSprinkles, stepSprinkles} from './sprinkles.js';
@@ -25,7 +25,7 @@ export function take(id, sight, shifted, least) {
   const thing = find(sight, shifted, least), [x, y, z] = placeOf(sight); if (!thing) return false;
   if (thing === 'jar') { jar.by = id; carrying.set(id, jar); jar.to = [x, y, z]; note('tick', 1, .5); return true; }
   if (thing === 'bowl') { carrying.set(id, newCherry([BOWL.x - shifted, .4, BOWL.z], [x - shifted, y, z])); note('pluck', 1, -.4); return true; }
-  carrying.set(id, thing); thing.to = [x - shifted, y, z]; thing.rest = false; note('pluck', .7, 0); return true;
+  carrying.set(id, thing); thing.to = [x - shifted, y, z]; wake(thing); note('pluck', .7, 0); return true;
 }
 export const holds = id => carrying.has(id);
 export function carry(id, sight, shifted) { const thing = carrying.get(id); if (!thing) return; const [x, y, z] = placeOf(sight); if (thing === jar) { jar.shake += Math.hypot(x - jar.to[0], y - jar.to[1]); jar.to = [x, y, z]; } else thing.to = [x - shifted, y, z]; }

@@ -1,5 +1,9 @@
 # Changes
 
+## 1.8.2 (2 January 2027)
+
+- Cherries that share a cone come to rest, instead of spinning on the spot.
+
 ## 1.8.1 (2 January 2027)
 
 - Soft Serve uses the room there is in landscape: the cherries and the sprinkles stand further apart, and the machine is wider, with more space between its levers.
