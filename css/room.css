@@ -221,6 +221,7 @@
   left: 0;
   top: calc(84 * var(--s));
   width: 100%;
+  height: auto;
 }
 .thing {
   position: absolute;
@@ -330,7 +331,7 @@
 
 /* the name: a colour and a note for each letter. The white edges all lie behind the letters, so they join into one outline. */
 h1 {
-  filter: drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) #0f244880);
+  filter: drop-shadow(0 0.05em 0.05em #0f244880);
 }
 .word span::before {
   content: attr(data-letter);
@@ -338,7 +339,7 @@ h1 {
   z-index: -1;
   inset: 0;
   color: #fff;
-  -webkit-text-stroke: calc(13 * var(--u)) #fff;
+  -webkit-text-stroke: 0.16em #fff;
   stroke-linejoin: round;
 }
 .word {
@@ -387,7 +388,10 @@ h1 {
 }
 @container page (min-aspect-ratio: 1/1) {
   #shelf {
-    --wide: calc(130 * var(--u));
+    --wide: calc(215 * var(--big));
+  }
+  #window {
+    --wide: calc(200 * var(--big));
   }
 }
 @media (prefers-reduced-motion: reduce) {
