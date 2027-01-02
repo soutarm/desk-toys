@@ -54,6 +54,5 @@ $('toys').addEventListener('click', e => {
   const link = e.target.closest('a'); if (!link || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   buzz(14, .4); if (listening()) tell({play: link.getAttribute('href').replace('/', ''), music: 0});
 });
-addEventListener('click', e => { if (e.target.closest('button:not(.plaything)') && listening()) tell({play: 'button'}); });
 addEventListener('pageshow', e => { if (e.persisted) follow(); });                                            // back from a toy, as it was left
 follow();

@@ -69,7 +69,6 @@ const PLAYERS = [{tune: .8}, {tune: 1, lamp: 1}, {tune: 1, lamp: 1, cradle: 1, s
 const thump = (voice, pitch, loud) => { voice.dry.add(pitch, 34, loud, 0, -.25, 50); voice.dry.add(pitch * 2.7, 70, loud * .35); voice.sand.puff(loud * .12, 200, 45); };
 const ROOM = {
   letter: (voice, note) => voice.thumb(72 + note, .26, note / 12 - .5),
-  button: voice => voice.thumb(72, .26),         // the same note as the first letter
   night: voice => [76, 72, 67, 64].forEach((note, i) => voice.at(i * .2, () => voice.thumb(note, .22 - i * .02, .3 - i * .2))),
   day: voice => [64, 67, 72, 76, 79].forEach((note, i) => voice.at(i * .11, () => voice.thumb(note, .2, i * .2 - .4))),
   lift: voice => voice.sand.puff(.05, 120, 30), slide: voice => voice.dry.add(430, 60, .07),
