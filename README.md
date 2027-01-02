@@ -45,4 +45,4 @@ Toys never use each other's files, but some things are the same everywhere:
 
 ## The room
 
-The things around the toys can be played with too (`js/room/`, `css/room.css`): the window turns day to night (an owl calls, and a light flickers on behind the name) and back again (a rooster), the books and the plant move along the shelf, and the mug and the pencil each do something, and the letters of the name play a scale. Each picture is a file of its own in `images/desk/`.
+The things around the toys can be played with too (`js/room/`, `css/room.css`): the window turns day to night (an owl calls, and a light flickers on behind the name) and back again (a rooster), the books and the plant move along the shelf, a press on a book turns its part of the music off or on (`mix.js`), and the mug and the pencil each do something, and the letters of the name play a scale. Each picture is a file of its own in `images/desk/`.

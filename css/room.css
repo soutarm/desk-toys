@@ -257,6 +257,34 @@
   animation: tip 0.5s ease-in-out;
   transform-origin: 50% 100%;
 }
+.thing > img:first-child {
+  transition:
+    transform 0.25s,
+    filter 0.25s;
+  transform-origin: 50% 100%;
+}
+/* a book whose part of the music is off, pushed to the back of the shelf */
+.thing.off > img:first-child {
+  transform: scale(0.87);
+  filter: brightness(0.55) saturate(0.6);
+}
+/* on the edge of the board */
+#shelf-label {
+  position: absolute;
+  top: calc(84 * var(--s));
+  width: 100%;
+  font-size: calc(10.5 * var(--s));
+  font-weight: 800;
+  line-height: calc(15 * var(--s));
+  text-align: center;
+  color: #4a1706;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+#shelf-label.shown {
+  opacity: 1;
+}
 @keyframes tip {
   35% {
     transform: translateY(-16%) rotate(7deg);

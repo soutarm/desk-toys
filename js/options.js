@@ -26,6 +26,7 @@ async function follow() {                       // makes the sound match
   setVolume($('volume').value / 100);
   try { await setSound(on.sound); if (on.sound) tell({music: on.music ? 1 : 0}); } catch { on.sound = false; show(); }
 }
+export const musicPlaying = () => on.sound && on.music && listening();
 function flip(what) { on[what] = !on[what]; write('desk-' + what, on[what] ? 1 : 0); return follow(); }
 
 $('volume').value = read('desk-volume') ?? $('volume').defaultValue;

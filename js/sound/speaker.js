@@ -1,10 +1,12 @@
 // Turns the sound on and off, and passes it news of the desk. The sound itself is made in voice.js.
 // Browsers only allow sound after a tap, on this page or on the one that led to it. Until then it waits, and onWaiting says so.
-let context, voice, volume, opening, on = false, loud = .6, told = false, tellWaiting = () => { };
+let context, voice, volume, opening, on = false, loud = .6, told = false, tellWaiting = () => { }, mix;
 
 export const canSound = !!(window.AudioContext && window.AudioWorkletNode);
 export const listening = () => on && !!voice && context.state === 'running';
 export const tell = news => voice.port.postMessage(news);
+
+export function setMix(off) { mix = off; if (voice) tell({off}); }       // the parts of the music that are turned off
 
 // Calls back with true when there should be sound but the browser is holding it back, and false once it plays
 export function onWaiting(call) { tellWaiting = call; }
@@ -20,7 +22,7 @@ async function open() {
   volume = new GainNode(context, {gain: 0});
   volume.connect(new DynamicsCompressorNode(context, {threshold: -9, knee: 6, ratio: 12, attack: .003, release: .2})).connect(context.destination);
   await context.audioWorklet.addModule(import.meta.resolve('./voice.js'));
-  voice = new AudioWorkletNode(context, 'voice', {numberOfInputs: 0, outputChannelCount: [2]}); voice.connect(volume);
+  voice = new AudioWorkletNode(context, 'voice', {numberOfInputs: 0, outputChannelCount: [2]}); voice.connect(volume); if (mix) tell({off: mix});
 }
 const fade = to => { volume.gain.cancelScheduledValues(context.currentTime); volume.gain.setTargetAtTime(to, context.currentTime, .08); };
 // Everything dies away gently. Leaving a page cuts its sound dead, so this is how long to wait first, in milliseconds.

@@ -1,4 +1,5 @@
-// The shelf: books and a plant that can be dragged into any order. A press without dragging tips a book out and back, or grows a flower.
+// The shelf: books and a plant that can be dragged into any order. A press without dragging tips a book out and back and turns its part of the music off or on (mix.js), or grows a flower.
+import {press} from './mix.js';
 import {$, again, happen, keep, moved} from './touch.js';
 
 const shelf = $('shelf'), WIDE = 150, EDGE = 9, GAP = 2, LEAN = 8 * Math.PI / 180;        // in units of the shelf, and how far the last book leans on the one before
@@ -22,7 +23,7 @@ function bloom() { [...$('plant').querySelectorAll('.flower')].forEach((flower, 
 
 function tap(thing) {
   again(thing, 'tipped');
-  if (isPlant(thing)) { flowers = (flowers + 1) % 4; bloom(); remember(); happen(flowers ? 'flower' : 'leaves', .2, {note: flowers}); } else happen('book', .3);
+  if (isPlant(thing)) { flowers = (flowers + 1) % 4; bloom(); remember(); happen(flowers ? 'flower' : 'leaves', .2, {note: flowers}); } else { happen('book', .3); press(thing); }
 }
 for (const thing of order) {
   thing.onpointerdown = e => {
