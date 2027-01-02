@@ -1,6 +1,6 @@
 // Options: the things that are the same for every toy. They are kept in the browser under names that start with desk-, and each toy reads them from there
 // (js/desk.js in its folder). Also plays the music, and the sound of each toy as it is picked up.
-import {canSound, listening, onWaiting, setSound, setVolume, tell} from './sound/speaker.js';
+import {GOODBYE, canSound, listening, onWaiting, sayGoodbye, setSound, setVolume, tell} from './sound/speaker.js';
 
 const $ = id => document.getElementById(id);
 const read = key => { try { return localStorage.getItem(key); } catch { return null; } }, write = (key, value) => { try { localStorage.setItem(key, value); } catch { } };
@@ -52,7 +52,8 @@ const touched = () => { if (waiting) follow(); };
 addEventListener('pointerup', touched, true); addEventListener('keyup', touched, true);
 $('toys').addEventListener('click', e => {
   const link = e.target.closest('a'); if (!link || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  buzz(14, .4); if (listening()) tell({play: link.getAttribute('href').replace('/', ''), music: 0});
+  buzz(14, .4); if (!listening()) return;
+  e.preventDefault(); tell({play: link.getAttribute('href').replace('/', '')}); sayGoodbye(); setTimeout(() => location.assign(link.href), GOODBYE);       // the music fades while the toy is picked up
 });
 addEventListener('pageshow', e => { if (e.persisted) follow(); });                                            // back from a toy, as it was left
 follow();

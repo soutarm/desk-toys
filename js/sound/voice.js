@@ -81,10 +81,11 @@ class Throat {                                  // one animal calling
     this.at %= TAU * 2; this.time += n / this.rate; if (this.time > song.at(-1)[0] + .05) this.call = null;
   }
 }
-// Cock-a-doodle-doo
+// Cock-a-doodle-doo. The last one swoops up nearly an octave and hangs there
 const ROOSTER = {size: .14, breath: .25, shake: 0, rasp: .55, mouth: [[1500, 650, 1], [2900, 700, .55], [700, 400, .35]], song: [
-  [0, 430, 0], [.04, 560, .8], [.13, 640, .7], [.17, 600, 0], [.2, 640, 0], [.23, 720, .75], [.31, 740, .6], [.35, 720, .1],
-  [.39, 800, .9], [.52, 880, .9], [.57, 760, .25], [.62, 820, .7], [.7, 800, .2], [.76, 860, 1], [.95, 960, 1], [1.25, 930, .95], [1.55, 760, .6], [1.78, 560, 0]]};
+  [0, 420, 0], [.04, 540, .8], [.12, 600, .7], [.16, 560, 0], [.2, 580, 0], [.23, 640, .75], [.31, 660, .6], [.35, 640, .1],
+  [.39, 760, .9], [.5, 800, .9], [.55, 660, .2], [.6, 700, .75], [.68, 680, .15], [.74, 700, .9],
+  [1.02, 1330, 1], [1.5, 1390, 1], [1.68, 1240, .75], [1.95, 760, 0]]};
 // Hoo. Hu-hu, hoooo
 const OWL = {size: .18, breath: .5, shake: .006, rasp: 0, mouth: [[440, 260, 1], [900, 200, .14]], song: [
   [0, 400, 0], [.09, 440, .9], [.3, 436, .8], [.46, 400, 0], [.86, 410, 0], [.91, 430, .6], [.98, 420, .05], [1.03, 425, .05], [1.09, 440, .7], [1.17, 425, .1],
@@ -138,7 +139,7 @@ export class Voice {
     if (s === 0) { this.pad ^= 1; this.pads[this.pad] = chord.map(note => ({turn: TAU * pitchOf(note) / this.rate, at: chance() * TAU, other: chance() * TAU, slow: .1 + .15 * chance()})); }
     for (const note of this.tune[bar]) if (note.step === s && chance() < .96) {
       let key = SCALE[note.at]; if (s === 0) key = SCALE.filter(k => chord.some(c => (c - k) % 12 === 0)).sort((p, q) => Math.abs(p - key) - Math.abs(q - key))[0] || key;       // starts each bar on a note of the chord
-      const side = (note.at / SCALE.length - .5) * .7, loud = .18 * note.loud * who.tune; this.at(loose(), () => this.thumb(key, loud, side));
+      const side = (note.at / SCALE.length - .5) * .7, loud = .115 * note.loud * who.tune; this.at(loose(), () => this.thumb(key, loud, side));
       if (who.pair && s % 8 === 0) this.at(loose() + .02, () => this.thumb(SCALE[Math.max(0, note.at - 2)], loud * .6, -side));
     }
     if (who.lamp && (s === 0 || s === 10 && bar % 2 || s === 6 && bar === 3)) this.at(0, () => this.bloop(s === 10 ? bass + 7 : bass, .3 * who.lamp, -.1));

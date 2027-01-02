@@ -22,7 +22,10 @@ async function open() {
   await context.audioWorklet.addModule(import.meta.resolve('./voice.js'));
   voice = new AudioWorkletNode(context, 'voice', {numberOfInputs: 0, outputChannelCount: [2]}); voice.connect(volume);
 }
-const fade = to => volume.gain.setTargetAtTime(to, context.currentTime, .08);
+const fade = to => { volume.gain.cancelScheduledValues(context.currentTime); volume.gain.setTargetAtTime(to, context.currentTime, .08); };
+// Everything dies away gently. Leaving a page cuts its sound dead, so this is how long to wait first, in milliseconds.
+export const GOODBYE = 800;
+export function sayGoodbye() { volume.gain.cancelScheduledValues(context.currentTime); volume.gain.setTargetAtTime(0, context.currentTime + .1, .17); }
 
 export async function setSound(wanted) {
   on = wanted;
