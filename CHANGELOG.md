@@ -1,5 +1,9 @@
 # Changes
 
+## 1.5.0 (2 January 2027)
+
+- **Soft Serve's ice cream melts like the wax in the lava lamp**, only in smaller blobs and faster. Broken pieces run together into one smooth, marbled mass, stretch before they part, and drip and pool instead of wobbling like jelly.
+
 ## 1.4.0 (2 January 2027)
 
 - **Soft Serve breaks up when you play with it.** Touch the ice cream and it comes apart in soft lumps that cling together, smear and mix their colours, instead of bending like a ribbon.

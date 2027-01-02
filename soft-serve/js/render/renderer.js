@@ -9,7 +9,7 @@ import {lightIn} from './window.js';
 import {load, sheet} from './meshes.js';
 import {FLAT, SHAPES, drawCones, drawParts} from './parts.js';
 import {inSight, initCream, sendCream} from './cream.js';
-import {initLumps, putLumps, sendLumps} from './lumps.js';
+import {initLumps, putBalls, putWax, sendLumps} from './lumps.js';
 
 export {loadShaders as loadAssets};
 const SHADOW = 1536, REACH = 3.3, FAR = 9;
@@ -43,7 +43,7 @@ export function draw(view) {
   const far = view.width / 2 * perPixel(view) * 1.1 + .6, list = gather(look, far); sendLumps(belt.at, far); gl.vertexAttrib3f(2, 1, 0, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, SHADOW, SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(program); gl.uniformMatrix4fv(at.sun, false, SUN);
   for (const [shape, model] of list) { gl.uniformMatrix4fv(at.model, false, model); put(shape); }
-  ({program, at} = programs.blobShadow); gl.useProgram(program); gl.uniformMatrix4fv(at.sun, false, SUN); gl.uniform1f(at.along, belt.at); putLumps();
+  ({program, at} = programs.blobShadow); gl.useProgram(program); gl.uniformMatrix4fv(at.sun, false, SUN); gl.uniform1f(at.along, belt.at); putBalls();
 
   const scene = ({program, at}) => { gl.useProgram(program); gl.uniform1i(at.shadow, 0); gl.uniformMatrix4fv(at.sun, false, SUN); gl.uniformMatrix4fv(at.view, false, view.matrix); gl.uniform3fv(at.eye, view.at); gl.uniform3fv(at.wall, wallColour(settings.hue)); gl.uniform3fv(at.light, light); };
   ({program, at} = programs.shape);
@@ -51,5 +51,6 @@ export function draw(view) {
   for (const [shape, model, {tint, shine, kind = 0}] of list) { gl.uniform1i(at.what, kind); gl.uniformMatrix4fv(at.model, false, model); gl.uniform3fv(at.tint, tint); gl.uniform1f(at.shine, shine); put(shape); }
   gl.uniform1i(at.what, 1); gl.uniformMatrix4fv(at.model, false, [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 24.5, 1]); put(shapes.sheet);
   gl.uniform1i(at.what, 2); gl.uniformMatrix4fv(at.model, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 30, -5.5, 1]); put(shapes.sheet);
-  ({at} = programs.blob); scene(programs.blob); gl.uniform1i(at.what, 4); gl.uniform1f(at.shine, look.cream.shine); gl.uniform3fv(at.tint, look.cream.tint); gl.uniform1f(at.along, belt.at); putLumps();
+  if (putWax(programs, view, belt.at, scene, look.cream.shine)) return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); ({at} = programs.blob); scene(programs.blob); gl.uniform1i(at.what, 4); gl.uniform1f(at.shine, look.cream.shine); gl.uniform1f(at.along, belt.at); putBalls();
 }
