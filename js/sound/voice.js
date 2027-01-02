@@ -94,7 +94,7 @@ const OWL = {size: .105, breath: .5, shake: .006, rasp: 0, mouth: [[440, 260, 1]
 // One to a bar: the two notes the bass plays, and the soft notes held under everything
 const CHORDS = [[[53, 60], [57, 60, 64]], [[52, 55], [55, 60, 64]], [[50, 57], [57, 60, 65]], [[57, 52], [55, 60, 64]], [[53, 60], [57, 60, 64]], [[52, 55], [55, 60, 64]], [[55, 50], [55, 60, 62]], [[48, 55], [55, 60, 64]]];
 // The same every bar: boom, ba-doom. [which sixteenth, which of the two notes, how loud]
-const GROOVE = [[0, 0, .29], [6, 0, .19], [8, 1, .24]];
+const GROOVE = [[0, 0, .4], [6, 0, .27], [8, 1, .34]];
 const SCALE = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];       // the tune, kept mostly above the notes that the name and the buttons play
 const RHYTHMS = [[0, 3, 6, 10], [0, 4, 6, 12], [2, 4, 8, 11], [0, 6, 8, 14], [0, 2, 4, 10], [0, 6, 12]], ENDS = [[0, 8], [0, 4], [0]];       // in sixteenths of a bar
 // Things in the room. thump: wood on wood, lower for something heavier
@@ -126,7 +126,7 @@ export class Voice {
     const pitch = pitchOf(note), fade = 2.1 * Math.pow(pitch / 400, .4);
     this.rings.add(pitch, fade, loud, side); this.rings.add(pitch * 2.005, fade * 2.2, loud * .3, side); this.rings.add(pitch * 5.42, fade * 7, loud * .17, side); this.dry.add(260, 90, loud * .25, side);
   }
-  bloop(note, loud, side = 0) { this.rings.add(pitchOf(note), 5.5, loud, side, .38, 16); this.rings.add(pitchOf(note) * 2, 11, loud * .22, side, .38, 16); }
+  bloop(note, loud, side = 0) { this.rings.add(pitchOf(note), 5.5, loud, side, .38, 16); this.rings.add(pitchOf(note) * 2, 9, loud * .36, side, .38, 16); this.rings.add(pitchOf(note) * 3, 14, loud * .16, side, .38, 16); }
   tick(loud, side, high = 1) { for (const [pitch, fade, share] of [[3480, 90, .5], [4870, 75, .5], [7240, 80, .6]]) this.dry.add(pitch * high, fade, loud * share, side); }
   pop(loud, high, side) { this.dry.add(520 * high, 42, loud, side, -.5, 40); this.dry.add(1900 * high, 160, loud * .35, side); }
 

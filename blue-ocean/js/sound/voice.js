@@ -54,7 +54,7 @@ export class Voice {
     this.pink = [new Pink(), new Pink()]; this.wash = [new Filter(rate, 300, .7), new Filter(rate, 300, .7)]; this.body = new Filter(rate, 900, .9); this.under = [new Filter(rate, 420, .7), new Filter(rate, 420, .7)];
     this.floor = [new Filter(rate, 2600, .6), new Filter(rate, 2600, .6)]; this.roof = [new Filter(rate, 7000, .6), new Filter(rate, 7000, .6)]; this.rings = new Rings(rate, 72);
     this.froth = 0; this.shimmer = 1; this.calm = 0; this.tiny = new Rings(rate, 48); this.tinyOwed = 0;
-    this.hum = new Filter(rate, 700, 1); this.turn = 0; this.beat = 0; this.lap = 0; this.lapTo = 0; this.lapFor = 0; this.owed = 0;
+    this.hum = new Filter(rate, 1700, 1.4); this.turn = 0; this.beat = 0; this.lap = 0; this.lapTo = 0; this.lapFor = 0; this.owed = 0;
   }
   hear(news) {
     const {nudge, clank, size = 1, from = 0} = news;
@@ -107,7 +107,7 @@ export class Voice {
     while (this.tinyOwed > 1) { this.tinyOwed -= 1; this.tiny.add(2400 + 4200 * chance(), 260 + 300 * chance(), (.012 + .009 * chance()) * Math.min(1, .35 + froth), 0, noise() * .8); }
     this.tiny.play(left, right);
     const l = Math.min(1, 1 - side * .5), r = Math.min(1, 1 + side * .5);
-    const spin = (jet > .5 ? 0 : 92 + 5 * at) / rate, drone = plane * .032;
+    const spin = (jet > .5 ? 0 : 148 * (1 - .1 * at)) / rate, drone = plane * (jet > .5 ? .045 : .065);       // the pitch falls as it goes by
     for (let i = 0; i < n; i++) {
       const a = this.pink[0].next(), b = this.pink[1].next(); this.wash[0].run(a); this.wash[1].run(b); this.body.run(a);
       const mid = this.body.band * bodyLoud;
@@ -116,7 +116,7 @@ export class Voice {
       if (froth > .002) for (let k = 0; k < 2; k++) {       // noise with its bottom taken off, then its top softened
         const x = noise(), f = this.floor[k], g = this.roof[k]; f.run(x); g.run(x - f.low - f.band); if (k) R += g.low * hiss; else L += g.low * hiss;
       }
-      if (drone > .0005) {                                 // a small engine, or the rush of a jet
+      if (drone > .0005) {                                 // a small engine, buzzing high enough for the speaker of a phone, or the rush of a jet
         this.turn = (this.turn + spin) % 1; this.beat = (this.beat + 23 / rate) % 1;
         this.hum.run(jet > .5 ? a * 2.2 : (this.turn * 2 - 1) * (.75 + .25 * Math.sin(this.beat * TAU)));
         const s = this.hum.low * drone; L += s * (1 - at * .7); R += s * (1 + at * .7);

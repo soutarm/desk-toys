@@ -254,32 +254,29 @@
   92% { scale: 1.1 0.9; }
   100% { scale: 1; }
 }
-/* The owl comes up from behind the sill, and bobs at each hoot */
-#sill {
-  position: absolute;
-  left: calc(95 * var(--w));
-  top: calc(88 * var(--w));
-  width: calc(44 * var(--w));
-  height: calc(61 * var(--w));
-  overflow: hidden;
-  pointer-events: none;
-}
-.owl {
-  position: absolute;
-  left: calc(2 * var(--w));
-  bottom: 0;
-  width: calc(40 * var(--w));
-  height: auto;
+/* The owl sits on the ledge outside, behind the glass and the frame. He comes up from below it, and bobs at each hoot. */
+#pane .owl {
+  left: calc(72 * var(--w));
+  bottom: calc(-2 * var(--w));
+  width: calc(36 * var(--w));
+  filter: brightness(0.82);
   transform: translateY(110%);
   transform-origin: 50% 100%;
   transition: transform var(--hop) cubic-bezier(0.6, -0.5, 0.9, 0.6);
 }
-.night .owl {
+.night #pane .owl {
   transform: none;
   transition-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.night.switched .owl {
+.night.switched #pane .owl {
   animation: hoot 2.2s;
+}
+/* the shine on the glass, in front of everything outside */
+#pane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, #fff0 27%, #ffffff38 27.5% 37%, #fff0 37.5% 41%, #ffffff2b 41.5% 44.5%, #fff0 45% 69%, #ffffff30 69.5% 79%, #fff0 79.5% 83%, #ffffff24 83.5% 86.5%, #fff0 87%);
 }
 @keyframes hoot {
   0%, 30%, 52%, 65%, 74%, 100% { scale: 1; }
@@ -582,7 +579,7 @@ h1 {
   #pane .cloud,
   .switched .rooster,
   .switched .rooster img:is(*, .crowing),
-  .night.switched .owl,
+  .night.switched #pane .owl,
   .thing.tipped img,
   #mug.clinked .cup {
     animation: none;
