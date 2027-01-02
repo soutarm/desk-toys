@@ -2,7 +2,7 @@
 import {ball, box, knob, lathe, ring} from './meshes.js';
 import {belt} from '../sim/belt.js';
 import {PLACES, levers} from '../sim/levers.js';
-import {BELT, EDGE, NOZZLE, STEP, TOP} from '../sim/place.js';
+import {BELT, EDGE, NOZZLE, STEP, TOP, room} from '../sim/place.js';
 import {nozzle} from '../sim/pour.js';
 import {TOPPINGS, drawToppings} from './toppings.js';
 
@@ -22,7 +22,7 @@ export function gripAt(i, at = levers[i].at) { const a = angleOf({at}); return [
 
 // add(shape, place, look, own turn)
 export function drawParts(add, look) {
-  add('base', [0, .07, -.12], look.trim); add('head', [0, HEAD, -.3], look.body); add('stripe', [0, HEAD - .3, -.3], look.trim); add('cap', [0, HEAD + .47, -.35], look.trim);
+  const wide = [room.wide, 0, 0, 0, 1, 0, 0, 0, 1]; add('base', [0, .07, -.12], look.trim, wide); add('head', [0, HEAD, -.3], look.body, wide); add('stripe', [0, HEAD - .3, -.3], look.trim, wide); add('cap', [0, HEAD + .47, -.35], look.trim, wide);
   add('plate', [0, NOZZLE + .25, 0], look.dark, [1, 0, 0, 0, 0, 1, 0, -1, 0]); add('collar', [nozzle.x, NOZZLE + .27, nozzle.z], look.trim, [1, 0, 0, 0, 0, 1, 0, -1, 0]); add('nozzle', [nozzle.x, NOZZLE, nozzle.z], look.steel, STANDING);
   PLACES.forEach((x, i) => { const a = angleOf(levers[i]), c = Math.cos(a), s = Math.sin(a), y = HEAD + .02; add('slot', [x, y, FRONT - .01], look.dark); add('pivot', [x, y, FRONT], look.trim); add('arm', [x, y + s * ARM / 2, FRONT + c * ARM / 2], look.steel, pointing(a)); add('grip', gripAt(i), look.knobs[i]); });
   add('strip', [0, TOP - .1, 0], look.belt); for (const z of [-BELT, BELT]) add('rail', [0, TOP - .07, z], look.trim);

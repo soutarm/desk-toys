@@ -7,7 +7,7 @@ import {sprinkle, sprinkles, startSprinkles, stepSprinkles} from './sprinkles.js
 
 export const jar = {at: [JAR.x, 0, JAR.z], rock: 0, tip: 0, to: null, shake: 0, by: null};       // rock: how far it rocks from side to side. tip: 0 standing to 1 upside down. to: where a finger wants it. by: which finger has it
 const carrying = new Map(), HALF = JAR.high / 2;            // carrying: for each finger, a cherry or the jar
-let waiting = 0, auto = 0, tipping = 0, rocking = 0;
+let waiting = 0, auto = 0, tipping = 0, rocking = 0, homeAt = JAR.x;
 
 // How far back a thing is held: over the desk in front, and above the cones in line with them
 const backAt = y => { const t = Math.max(0, Math.min(1, (y - .35) / .75)); return BOWL.z * (1 - t) + .06 * t; };
@@ -15,13 +15,17 @@ function placeOf([from, way]) { let z = backAt(1), p; for (let k = 0; k < 8; k++
 // How far a line of sight passes from a place
 function miss([from, way], at) { const d = at.map((v, i) => v - from[i]), t = d[0] * way[0] + d[1] * way[1] + d[2] * way[2]; return Math.hypot(...d.map((v, i) => v - way[i] * t)); }
 
-// Takes what is under a finger. shifted: how far the belt has gone. least: the smallest thing a finger can find. Returns whether there was anything
+// What is under a finger: a cherry that lies about, 'jar', 'bowl' or nothing. shifted: how far the belt has gone. least: the smallest thing a finger can find
+export function find(sight, shifted, least) {
+  const on = c => miss(sight, [c.at[0] + shifted, c.at[1], c.at[2]]), loose = cherries.filter(c => !c.to && on(c) < Math.max(ROUND * 1.1, least * .8)).sort((a, b) => b.at[2] - a.at[2])[0]; if (loose) return loose;
+  if (!jar.by && miss(sight, [jar.at[0], jar.at[1] + HALF, jar.at[2]]) < Math.max(.22, least)) return 'jar'; return miss(sight, [BOWL.x, .2, BOWL.z]) < Math.max(BOWL.wide, least) ? 'bowl' : null;
+}
+// Takes it. Returns whether there was anything
 export function take(id, sight, shifted, least) {
-  const on = c => miss(sight, [c.at[0] + shifted, c.at[1], c.at[2]]), loose = cherries.filter(c => !c.to && on(c) < Math.max(ROUND * 1.1, least * .8)).sort((a, b) => a.at[2] < b.at[2] ? 1 : -1)[0], [x, y, z] = placeOf(sight);
-  if (loose) { carrying.set(id, loose); loose.to = [x - shifted, y, z]; loose.rest = false; note('pluck', .7, 0); return true; }
-  if (!jar.by && miss(sight, [jar.at[0], jar.at[1] + HALF, jar.at[2]]) < Math.max(.25, least)) { jar.by = id; carrying.set(id, jar); jar.to = [x, y, z]; note('tick', 1, .5); return true; }
-  if (miss(sight, [BOWL.x, .2, BOWL.z]) < Math.max(BOWL.wide * 1.1, least)) { carrying.set(id, newCherry([BOWL.x - shifted, .4, BOWL.z], [x - shifted, y, z])); note('pluck', 1, -.4); return true; }
-  return false;
+  const thing = find(sight, shifted, least), [x, y, z] = placeOf(sight); if (!thing) return false;
+  if (thing === 'jar') { jar.by = id; carrying.set(id, jar); jar.to = [x, y, z]; note('tick', 1, .5); return true; }
+  if (thing === 'bowl') { carrying.set(id, newCherry([BOWL.x - shifted, .4, BOWL.z], [x - shifted, y, z])); note('pluck', 1, -.4); return true; }
+  carrying.set(id, thing); thing.to = [x - shifted, y, z]; thing.rest = false; note('pluck', .7, 0); return true;
 }
 export const holds = id => carrying.has(id);
 export function carry(id, sight, shifted) { const thing = carrying.get(id); if (!thing) return; const [x, y, z] = placeOf(sight); if (thing === jar) { jar.shake += Math.hypot(x - jar.to[0], y - jar.to[1]); jar.to = [x, y, z]; } else thing.to = [x - shifted, y, z]; }
@@ -41,6 +45,7 @@ function pour(dt, shifted) {
 }
 // Returns whether anything moves
 export function stepToppings(dt, shifted, flowing) {
+  if (homeAt !== JAR.x) { if (!jar.to) jar.at[0] += JAR.x - homeAt; homeAt = JAR.x; }          // there is more or less room than before
   const home = [JAR.x, 0, JAR.z], to = jar.to ? [jar.to[0], jar.to[1] - HALF, jar.to[2]] : home, far = Math.hypot(...to.map((v, k) => v - jar.at[k])), ease = 1 - Math.exp(-(jar.to ? 24 : 11) * dt), up = jar.to && jar.to[1] > .75 ? 1 : 0, moving = far > .002 || Math.abs(up - jar.tip) > .002;
   const was = far; for (let k = 0; k < 3; k++) jar.at[k] += (to[k] - jar.at[k]) * ease; jar.tip += (up - jar.tip) * (1 - Math.exp(-9 * dt)); if (!moving && !jar.to) { jar.at = home; jar.tip = 0; } else if (!jar.to && was > .04 && was * (1 - ease) <= .04) note('knock', .4, .4);
   rocking += (-jar.rock * 260 - rocking * 9 + shove[0] * 1.2) * Math.min(dt, .02); jar.rock = Math.max(-.35, Math.min(.35, jar.rock + rocking * Math.min(dt, .02))); const rocks = Math.abs(jar.rock) + Math.abs(rocking) * .1 > .002; if (!rocks) jar.rock = rocking = 0;

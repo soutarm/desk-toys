@@ -23,7 +23,7 @@ function bloom() { [...$('plant').querySelectorAll('.flower')].forEach((flower, 
 
 function tap(thing) {
   again(thing, 'tipped');
-  if (isPlant(thing)) { flowers = (flowers + 1) % 4; bloom(); remember(); happen(flowers ? 'flower' : 'leaves', .2, {note: flowers}); } else { happen('book', .3); press(thing); }
+  if (isPlant(thing)) { flowers = (flowers + 1) % 4; bloom(); remember(); happen('leaves', .2); } else { happen('book', .3); press(thing); }
 }
 for (const thing of order) {
   thing.onpointerdown = e => {

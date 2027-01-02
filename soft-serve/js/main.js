@@ -1,7 +1,8 @@
 // Starts everything and runs the loop: move the machine, pour, then draw
 import {clamp} from './config.js';
 import {settings, state} from './state.js';
-import {lookAt} from './frame.js';
+import {lookAt, perPixel} from './frame.js';
+import {spread} from './sim/place.js';
 import {mess, step} from './sim/machine.js';
 import {sway} from './sim/shake.js';
 import {bringBack, keepCream} from './keep.js';
@@ -28,7 +29,7 @@ function fit() {
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false;
   const sharp = Math.min(devicePixelRatio || 1, 2), wide = Math.round(w * sharp), high = Math.round(h * sharp);
   if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; drawn = ''; }
-  state.view = lookAt(w, h, sway); return true;
+  state.view = lookAt(w, h, sway); spread(w / 2 * perPixel(state.view)); return true;
 }
 function frame(now) {
   request = requestAnimationFrame(frame);

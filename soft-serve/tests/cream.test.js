@@ -62,3 +62,4 @@ test('a swirl under the machine melts slowly, and then stops. One that has been 
   clean(); pour(4); run(3); const top = () => { let high = 0; for (let i = 0; i < cream.n; i++) high = Math.max(high, cream.at[i * 3 + 1]); return high; }, before = top(); run(8); assert.ok(top() > before - .15, 'too fast: ' + before + ' to ' + top()); run(50); sound(); assert.ok(top() < before - .15, 'too slow: ' + before + ' to ' + top()); run(400); run(1, () => assert.equal(mess.melting, false));
   clean(); pour(4); run(1); push(1); run(4); const kept = top(); run(60); assert.ok(Math.abs(top() - kept) < .02, kept + ' to ' + top());
 });
+test('a short slow swipe is enough for the next cone, and a tiny one is not', () => { clean(); const from = belt.at; grab(); drag(.34); drop(.2, false); run(3); assert.ok(Math.abs(belt.at - from - GAP) < .01, belt.at - from + ''); grab(); drag(.15); drop(.2, false); run(3); assert.ok(Math.abs(belt.at - from - GAP) < .01); });

@@ -3,7 +3,7 @@
 // The toys are the band: the lava lamp is the bass, the cradle keeps time, sand brushes along, the fidget block pops in the gaps and a wave comes in now
 // and then, under a tune on a thumb piano. The tune is made up as it goes along from five notes that all sit well together, so it never repeats for long
 // and never clashes. They all play from the start.
-//   music: 1 to play, 0 to stop. play: the folder of a toy that has been pressed, or something in the room. note: which letter, in semitones above the first, or how many flowers.
+//   music: 1 to play, 0 to stop. play: the folder of a toy that has been pressed, or something in the room. note: which letter, in semitones above the first.
 //   off: the parts of the music that are turned off, out of bass, piano, percussion and background.
 const TAU = Math.PI * 2;
 let seed = 2463534242;
@@ -107,7 +107,7 @@ const ROOM = {
   night: voice => voice.throat.sing(OWL), day: voice => voice.throat.sing(rooster()),
   lift: voice => voice.sand.puff(.05, 120, 30), slide: voice => voice.dry.add(430, 60, .07),
   book: voice => thump(voice, 185, .34), pot: voice => { thump(voice, 150, .3); voice.dry.add(1240, 40, .09); },
-  flower: (voice, note) => { voice.sand.puff(.06, 60, 14); voice.at(.05, () => voice.thumb([72, 76, 79][note - 1] || 72, .2)); }, leaves: voice => voice.sand.puff(.13, 50, 9),
+  leaves: voice => voice.sand.puff(.13, 50, 9),
   mug: voice => { for (const [pitch, fade, loud] of [[1680, 14, .16], [2890, 20, .1], [4410, 30, .05]]) voice.rings.add(pitch, fade, loud); voice.at(.1, () => voice.wave.puff(.16, 8, 2.4)); },
   pencil: voice => { for (let i = 0; i < 12; i++) voice.at(i * .09, () => voice.dry.add(1350 + 250 * (i % 2), 130, .11 * Math.sin((i + 1) / 13 * Math.PI) + .02, .4)); }
 };

@@ -1,5 +1,11 @@
 # Changes
 
+## 1.8.1 (2 January 2027)
+
+- Soft Serve uses the room there is in landscape: the cherries and the sprinkles stand further apart, and the machine is wider, with more space between its levers.
+- Swiping the belt works across the bowl, the jar and loose cherries too. Going sideways moves the belt. Going up, or holding for a moment, picks things up. A shorter swipe is enough as well.
+- The flowers on the home screen rustle again, with no notes.
+
 ## 1.8.0 (2 January 2027)
 
 - **Shake the phone to shake Soft Serve.** The scene sways a little, cherries hop and roll, and sprinkles jump. Held upside down, the jar sprinkles too. This takes the place of Tilt light.

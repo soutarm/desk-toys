@@ -6,7 +6,7 @@ import {MANY, ROUND, cherries} from '../js/sim/cherries.js';
 import {cream, wipe} from '../js/sim/cream.js';
 import * as levers from '../js/sim/levers.js';
 import {step} from '../js/sim/machine.js';
-import {BOWL, EDGE, JAR} from '../js/sim/place.js';
+import {BOWL, EDGE, JAR, spread} from '../js/sim/place.js';
 import {ALL, sprinkles} from '../js/sim/sprinkles.js';
 import {bringToppings, carry, clear, dropCherry, holds, jar, keepToppings, letGo, letGoAll, shakeOver, take} from '../js/sim/toppings.js';
 
@@ -36,4 +36,9 @@ test('there is a limit to the sprinkles, and it all comes to rest', () => { clea
 test('it is all there again next time, and nonsense is left out', () => {
   swirl(); shakeOver(); dropCherry(belt.at); run(3); const kept = JSON.parse(JSON.stringify(keepToppings())), many = sprinkles.length; clear(); assert.equal(sprinkles.length + cherries.length, 0); bringToppings(kept, belt.at); assert.equal(sprinkles.length, many); assert.equal(cherries.length, 1); run(2); assert.equal(cherries[0].on, 'cream');
   const stuck = sprinkles.filter(s => s.on === 'cream').length; assert.ok(stuck > many * .5, stuck + ' of ' + many); bringToppings({cherries: [[1, 2]], sprinkles: 'no'}, belt.at); assert.equal(sprinkles.length + cherries.length, 0); bringToppings({}, belt.at);
+});
+test('in a wide window everything stands further apart, and still works', () => {
+  clean(); const narrow = BOWL.x; spread(5); try {
+    assert.ok(BOWL.x < narrow - 1 && JAR.x > 1.5 && levers.PLACES[2] > .7); run(1); assert.ok(Math.abs(jar.at[0] - JAR.x) < 1e-6); assert.ok(take(1, at(JAR.x, .2, JAR.z), belt.at, .1)); letGo(1); assert.ok(take(2, at(BOWL.x, .2, BOWL.z), belt.at, .1)); assert.equal(cherries.length, 1); letGo(2); run(1); assert.equal(cherries.length, 0);
+  } finally { spread(1.2); } assert.equal(BOWL.x, narrow); run(1); assert.ok(Math.abs(jar.at[0] - JAR.x) < 1e-6);
 });

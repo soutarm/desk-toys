@@ -2,8 +2,9 @@
 import {clamp} from '../config.js';
 import {spring} from './ease.js';
 import {note} from './events.js';
+import {room} from './place.js';
 
-export const PLACES = [-.56, 0, .56];               // across the front of the machine
+export const PLACES = room.levers;               // across the front of the machine
 export const HALF = .75, OPEN = .3;                 // HALF: how far a press pulls one down, out of 1. OPEN: where it starts to pour
 export const levers = PLACES.map(() => ({at: 0, speed: 0, down: false}));
 const held = new Map();                             // for each finger, its lever and how far down it wants it
