@@ -7,7 +7,7 @@
 //   move: how fast the liquid runs. rush: how hard it is being thrown about. fizz: how much froth there is. Each 0 to 1.
 //   thick: 0 watery to 1 syrupy. side: which side is busiest, -1 to 1. glug: the boat is under. knock: it hit the glass.
 //   nudge: the boat bumped a fish, of a size. clank: it bumped the plane. from: where, -1 to 1.
-//   plane: 0 none, or how loud. jet: it is the jet. at: where it is, -1 to 1.
+//   plane: 0 none, or how loud. jet: it is the jet. pitch, chug, throb: its engine, as in toys/catalogue.js. at: where it is, -1 to 1.
 const TAU = Math.PI * 2;
 let seed = 2463534242;
 const noise = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 2147483648 - 1; };       // -1 to 1
@@ -50,7 +50,7 @@ class Rings {
 }
 export class Voice {
   constructor(rate) {
-    this.rate = rate; this.want = {move: 0, rush: 0, fizz: 0, thick: .5, side: 0, glug: 0, plane: 0, jet: 0, at: 0}; this.now = {...this.want};
+    this.rate = rate; this.want = {move: 0, rush: 0, fizz: 0, thick: .5, side: 0, glug: 0, plane: 0, jet: 0, pitch: 148, chug: 23, throb: .25, at: 0}; this.now = {...this.want};
     this.pink = [new Pink(), new Pink()]; this.wash = [new Filter(rate, 300, .7), new Filter(rate, 300, .7)]; this.body = new Filter(rate, 900, .9); this.under = [new Filter(rate, 420, .7), new Filter(rate, 420, .7)];
     this.floor = [new Filter(rate, 2600, .6), new Filter(rate, 2600, .6)]; this.roof = [new Filter(rate, 7000, .6), new Filter(rate, 7000, .6)]; this.rings = new Rings(rate, 72);
     this.froth = 0; this.shimmer = 1; this.calm = 0; this.tiny = new Rings(rate, 48); this.tinyOwed = 0;
@@ -81,7 +81,7 @@ export class Voice {
   play(left, right) {
     const {rate, want, now, rings} = this, n = left.length, time = n / rate;
     for (const k in want) { const quick = k === 'rush' ? (want[k] > now[k] ? 7 : 3) : k === 'plane' ? 4 : 9; now[k] += (want[k] - now[k]) * Math.min(1, time * quick); }
-    const {move, rush, fizz, thick, side, glug, plane, jet, at} = now, runny = 1 - .6 * thick, stir = clamp(move * .8 + rush * .7, 0, 1.4);
+    const {move, rush, fizz, thick, side, glug, plane, jet, pitch, chug, throb, at} = now, runny = 1 - .6 * thick, stir = clamp(move * .8 + rush * .7, 0, 1.4);
     this.calm += (stir - this.calm) * Math.min(1, time * 2.2);                  // the pitch of the wash follows slowly: a quick sweep sounds like a scratched record
     this.froth += (fizz - this.froth) * Math.min(1, time * (fizz > this.froth ? 3.5 : 1.1));
 
@@ -107,7 +107,7 @@ export class Voice {
     while (this.tinyOwed > 1) { this.tinyOwed -= 1; this.tiny.add(2400 + 4200 * chance(), 260 + 300 * chance(), (.012 + .009 * chance()) * Math.min(1, .35 + froth), 0, noise() * .8); }
     this.tiny.play(left, right);
     const l = Math.min(1, 1 - side * .5), r = Math.min(1, 1 + side * .5);
-    const spin = (jet > .5 ? 0 : 148 * (1 - .1 * at)) / rate, drone = plane * (jet > .5 ? .045 : .065);       // the pitch falls as it goes by
+    const spin = (jet > .5 ? 0 : pitch * (1 - .1 * at)) / rate, drone = plane * (jet > .5 ? .045 : .065);       // the pitch falls as it goes by
     for (let i = 0; i < n; i++) {
       const a = this.pink[0].next(), b = this.pink[1].next(); this.wash[0].run(a); this.wash[1].run(b); this.body.run(a);
       const mid = this.body.band * bodyLoud;
@@ -117,8 +117,8 @@ export class Voice {
         const x = noise(), f = this.floor[k], g = this.roof[k]; f.run(x); g.run(x - f.low - f.band); if (k) R += g.low * hiss; else L += g.low * hiss;
       }
       if (drone > .0005) {                                 // a small engine, buzzing high enough for the speaker of a phone, or the rush of a jet
-        this.turn = (this.turn + spin) % 1; this.beat = (this.beat + 23 / rate) % 1;
-        this.hum.run(jet > .5 ? a * 2.2 : (this.turn * 2 - 1) * (.75 + .25 * Math.sin(this.beat * TAU)));
+        this.turn = (this.turn + spin) % 1; this.beat = (this.beat + chug / rate) % 1;
+        this.hum.run(jet > .5 ? a * 2.2 : (this.turn * 2 - 1) * (1 - throb + throb * Math.sin(this.beat * TAU)));
         const s = this.hum.low * drone; L += s * (1 - at * .7); R += s * (1 + at * .7);
       }
       left[i] = Math.tanh(left[i] + L); right[i] = Math.tanh(right[i] + R);

@@ -30,11 +30,11 @@ export const FISH = [
   {name: 'Octopus', image: 'images/fish/octopus.png', size: 1.3, slow: 0.7}
 ];
 
-// propeller: where its hub sits, and how long the blades are
+// propeller: where its hub sits, and how long the blades are. engine: its pitch, how many times a second it chugs, and how much, 0 to 1
 export const PLANES = [
-  {name: 'Red plane', image: 'images/planes/red-plane.png', propeller: [7.1, .1, 3.6]},
-  {name: 'Biplane', image: 'images/planes/biplane.png', propeller: [6.9, .1, 3.6]},
+  {name: 'Red plane', image: 'images/planes/red-plane.png', propeller: [7.1, .1, 3.6], engine: [148, 23, .25]},
+  {name: 'Biplane', image: 'images/planes/biplane.png', propeller: [6.9, .1, 3.6], engine: [104, 13, .6]},
   {name: 'Jet', image: 'images/planes/jet.png'},
-  {name: 'Seaplane', image: 'images/planes/seaplane.png', propeller: [6.7, .5, 3.3]}
+  {name: 'Seaplane', image: 'images/planes/seaplane.png', propeller: [6.7, .5, 3.3], engine: [208, 31, .15]}
 ];
 export const PROPELLER = 'images/planes/propeller.png';
