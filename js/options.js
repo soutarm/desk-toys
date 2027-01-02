@@ -39,6 +39,14 @@ $('music').onclick = () => flip('music');
 $('buzz').onclick = () => { flip('buzz'); buzz(20, .5); };
 $('turn').onclick = async () => { const allowed = await deskTurn.set(!deskTurn.on); show(); $('turn-note').hidden = allowed; };
 
+// ---------- the language
+const languages = [...document.querySelectorAll('#languages button')], showLanguage = () => languages.forEach(button => { const on = button.dataset.language === window.deskWords.language; button.setAttribute('aria-checked', on); button.tabIndex = on ? 0 : -1; });
+languages.forEach((button, i) => {
+  button.onclick = () => window.deskWords.set(button.dataset.language);
+  button.onkeydown = e => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); const other = languages[(i + 1) % languages.length]; window.deskWords.set(other.dataset.language); other.focus(); };
+});
+addEventListener('desk-words', showLanguage); showLanguage();
+
 // ---------- the menu itself
 const options = $('options');
 $('options-button').onclick = () => { $('turn-note').hidden = true; show(); options.showModal(); };

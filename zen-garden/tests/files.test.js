@@ -28,7 +28,7 @@ test('the simulation knows nothing about drawing, sensors or menus', () => {
 });
 test('every script and shader is asked for at once, and nothing that does not exist', () => {
   const page = read('index.html'), listed = pattern => [...page.matchAll(pattern)].map(m => m[1]).sort();
-  assert.deepEqual(listed(/rel="modulepreload" href="([^"?]+)/g), scripts.filter(file => !/js\/(main|watch|turn|sound\/voice)\.js/.test(file)).sort());
+  assert.deepEqual(listed(/rel="modulepreload" href="([^"?]+)/g), scripts.filter(file => !/js\/(main|watch|turn|words|words-zh|sound\/voice)\.js/.test(file)).sort());
   assert.deepEqual(listed(/rel="preload" href="([^"?]+)[^"]*" as="fetch"/g), readdirSync(new URL('shaders/', here)).map(file => 'shaders/' + file).sort());
 });
 test('only the loader styles hold up the first sight of the page', () => {

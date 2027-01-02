@@ -40,9 +40,15 @@ The drawers on the desk (`js/apps.js`) offer the Android app, the iPhone app, wh
 
 Toys never use each other's files, but some things are the same everywhere:
 
-- **Options**, on the desk (`js/options.js`): a name, sound, music, volume, buzz and auto rotate. They are kept in the browser under names that start with `desk-`, and `js/desk.js` in each toy reads them.
+- **Options**, on the desk (`js/options.js`): the language, a name, sound, music, volume, buzz and auto rotate. They are kept in the browser under names that start with `desk-`, and `js/desk.js` in each toy reads them.
 - **Turning.** `js/turn.js` and `css/turn.css` feel how the phone is held and turn the whole page to suit, even when the phone's own auto rotate is off. If the phone turns the page itself, they leave it to. Every copy must be the same, and `npm test` checks.
 - **Music.** `js/sound/voice.js` makes up a tune as it goes along. The toys are the band: the lamp is the bass, the cradle keeps time, sand brushes along, the fidget block fills the gaps and a wave comes in now and then.
+
+## Languages
+
+The pages and scripts are written in English. `js/words.js` swaps everything that appears for what `js/words-zh.js` next to it says, if Chinese is chosen in Options or is the language of the phone. Every copy of `words.js` is the same, and each page has a list of its own. Write new text in English as usual and add its Chinese to the list. `npm test` names anything that is missing. Put `data-keep` on something that should stay as it is. Show things with pictures where you can, as the youngest players do not read yet.
+
+The title and the names of the toys use ZCOOL KuaiLe, cut down to the characters in `tools/font.txt`. For a new character, add it there and make `fonts/zcool-kuaile.woff2` again from the whole font with `pyftsubset --text-file=tools/font.txt --flavor=woff2`.
 
 ## Versions
 

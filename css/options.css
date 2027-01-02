@@ -24,6 +24,12 @@
 .icon-turn {
   --icon: url("../images/options/turn.svg");
 }
+.icon-globe {
+  --icon: url("../images/options/globe.svg");
+}
+.icon-person {
+  --icon: url("../images/options/person.svg");
+}
 .icon-close {
   --icon: url("../images/options/close.svg");
 }
@@ -170,6 +176,30 @@ dialog {
 #options label[for="name"] {
   grid-template-columns: auto 1fr;
   margin: 0 0 10px;
+}
+#languages {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+#languages .icon {
+  margin-right: 4px;
+}
+#languages button {
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: #e8edf4;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#languages [aria-checked="true"] {
+  background: #ffd93b;
 }
 #options #name {
   min-width: 0;

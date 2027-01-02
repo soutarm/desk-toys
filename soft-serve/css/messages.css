@@ -98,7 +98,7 @@ body:has(.sheet:not([hidden])) #message {
 #hint-text {
   position: absolute;
   left: 50%;
-  top: calc(70px + var(--t)); /* above the machine */
+  top: 44%; /* in the open space under the nozzle */
   transform: translateX(-50%);
   width: max-content;
   max-width: min(330px, calc(100% - 32px));
@@ -111,4 +111,42 @@ body:has(.sheet:not([hidden])) #message {
   line-height: 1.35;
   text-align: center;
   text-wrap: balance;
+}
+/* the tip of its finger is on the thing */
+#hint-hand {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin: -4px 0 0 -18px;
+  filter: drop-shadow(0 2px 5px #0006);
+  animation: press 1.5s ease-in-out infinite;
+}
+#hint-hand:not([data-does="pour"]) {
+  animation: swish 1.9s ease-in-out infinite;
+}
+@keyframes press {
+  0%,
+  20%,
+  100% {
+    transform: none;
+  }
+  45%,
+  80% {
+    transform: translateY(74px);
+  }
+}
+@keyframes swish {
+  0%,
+  100% {
+    transform: translateX(-60px) rotate(-8deg);
+  }
+  50% {
+    transform: translateX(60px) rotate(8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hint-hand,
+  #hint-hand:not([data-does="pour"]) {
+    animation: none;
+  }
 }

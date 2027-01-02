@@ -1,5 +1,11 @@
 # Changes
 
+## 1.3.0 (2 January 2027)
+
+- **Simplified Chinese**, for the desk and every toy. Choose it in Options. At first it follows the language of the phone.
+- The title is spelt in Chinese too, and can still be played.
+- More pictures and fewer words: icons in Options, and a hand that shows how Soft Serve works.
+
 ## 1.2.0 (2 January 2027)
 
 - **Soft Serve, made again for making a mess.** The ice cream is thick and sticky. Push it aside as it falls, smear it, drag it off the cone, or pour until it runs over.

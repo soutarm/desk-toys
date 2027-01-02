@@ -10,15 +10,17 @@
   <link rel="icon" href="images/favicon-48.png?v=1cac2e50" sizes="48x48" type="image/png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=735abaf3">
   <script src="js/turn.js?v=e67213ec"></script>
+  <script src="js/words-zh.js?v=fd3e8ec0"></script>
+  <script src="js/words.js?v=4883c802"></script>
   <link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/nunito-extra-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/turn.css?v=7f9fe49b">
-  <link rel="stylesheet" href="css/fonts.css?v=074dfa5d">
+  <link rel="stylesheet" href="css/fonts.css?v=6deec673">
   <link rel="stylesheet" href="css/desk.css?v=d5322d36">
   <link rel="stylesheet" href="css/toys.css?v=c12cce26">
   <link rel="stylesheet" href="css/picked.css?v=a5c3b082">
   <link rel="stylesheet" href="css/room.css?v=e0066aaa">
-  <link rel="stylesheet" href="css/options.css?v=351f2fb1">
+  <link rel="stylesheet" href="css/options.css?v=eef0d1dc">
   <link rel="stylesheet" href="css/apps.css?v=852bfc9a">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
@@ -28,12 +30,12 @@
   <!-- Written by tools/stamp.js. Do not edit by hand. -->
   <script type="importmap">{"imports": {
     "./js/main.js": "./js/main.js?v=0c39d45a",
-    "./js/options.js": "./js/options.js?v=7ddab8f6",
+    "./js/options.js": "./js/options.js?v=e4be4465",
     "./js/room/mix.js": "./js/room/mix.js?v=aa3572b4",
     "./js/room/name.js": "./js/room/name.js?v=53857802",
     "./js/room/shelf.js": "./js/room/shelf.js?v=f13fd219",
     "./js/room/things.js": "./js/room/things.js?v=b68d6d23",
-    "./js/room/title.js": "./js/room/title.js?v=2568958d",
+    "./js/room/title.js": "./js/room/title.js?v=fe2209a2",
     "./js/room/touch.js": "./js/room/touch.js?v=e4d92533",
     "./js/room/window.js": "./js/room/window.js?v=651c5a01",
     "./js/sound/speaker.js": "./js/sound/speaker.js?v=61ef750f",
@@ -44,7 +46,7 @@
 </head>
 <body>
   <!-- Each letter plays a note. js/room/title.js does that. -->
-  <h1 aria-label="Desk Toys"><span class="word" aria-hidden="true"><span data-letter="D">D</span><span data-letter="e">e</span><span data-letter="s">s</span><span data-letter="k">k</span></span><span class="word" aria-hidden="true"><span data-letter="T">T</span><span data-letter="o">o</span><span data-letter="y">y</span><span data-letter="s">s</span></span></h1>
+  <h1 aria-label="Desk Toys"></h1>
 
   <!-- Things in the room to play with. js/room/ works them. -->
   <button id="window" class="plaything" aria-label="Night outside the window" aria-pressed="false">
@@ -69,7 +71,7 @@
     <button id="plant" class="thing plaything" data-high="88" style="--width: 46" aria-label="Plant"><img src="images/desk/plant.svg?v=cd87f274" width="54" height="88" alt=""><img class="flower" src="images/desk/flower.svg?v=d989ad97" width="18" height="18" alt=""><img class="flower" src="images/desk/flower.svg?v=d989ad97" width="18" height="18" alt=""><img class="flower" src="images/desk/flower.svg?v=d989ad97" width="18" height="18" alt=""></button>
   </div>
   <div id="desk"></div>
-  <button id="mug" class="plaything" aria-label="Mug"><span class="cup"><img src="images/desk/mug.svg?v=db4f81b7" width="76" height="64" alt=""><b id="initial" aria-hidden="true"></b></span></button>
+  <button id="mug" class="plaything" aria-label="Mug"><span class="cup"><img src="images/desk/mug.svg?v=db4f81b7" width="76" height="64" alt=""><b id="initial" data-keep aria-hidden="true"></b></span></button>
   <button id="pencil" class="plaything" aria-label="Pencil"><img src="images/desk/pencil.svg?v=6c76408f" width="118" height="14" alt=""></button>
 
   <!-- One list item for each toy: its folder, picture and name -->
@@ -127,7 +129,12 @@
         <button class="close" aria-label="Close"><span class="icon icon-close"></span></button>
       </header>
     </form>
-    <label for="name">Your name<input id="name" type="text" maxlength="14" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+    <div id="languages" role="radiogroup" aria-label="Language">
+      <span class="icon icon-globe"></span>
+      <button role="radio" data-language="en" data-keep lang="en">English</button>
+      <button role="radio" data-language="zh" data-keep lang="zh-Hans">中文</button>
+    </div>
+    <label for="name"><span class="icon icon-person"></span><input id="name" type="text" placeholder="Your name" aria-label="Your name" maxlength="14" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
     <div id="switches">
       <button id="sound" aria-pressed="false"><span class="icon icon-sound"></span>Sound</button>
       <button id="music" aria-pressed="false"><span class="icon icon-music"></span>Music</button>
@@ -135,12 +142,12 @@
       <button id="turn" aria-pressed="false"><span class="icon icon-turn"></span>Auto rotate</button>
     </div>
     <p id="turn-note" role="status" hidden>The motion sensors are not allowed. Close this tab, open the page again and choose Allow.</p>
-    <label for="volume">Volume<input id="volume" type="range" min="0" max="100" value="60"><output for="volume"></output></label>
+    <label for="volume"><span class="icon icon-sound"></span><input id="volume" aria-label="Volume" type="range" min="0" max="100" value="60"><output for="volume"></output></label>
     <details id="sensors">
       <summary>Sensor details</summary>
       <dl id="sensor-list"></dl>
     </details>
-    <p id="version">Version 1.2.0</p>
+    <p id="version">Version 1.3.0</p>
   </dialog>
 
   <!-- The drawers: ways to keep Desk Toys on a phone or computer. js/apps.js opens them. -->

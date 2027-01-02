@@ -4,6 +4,13 @@
   src: url("../fonts/lilita-one.woff2") format("woff2");
   font-display: block; /* nothing until it is here, as any other font looks far too thin */
 }
+/* The Chinese for the title and the names of the toys. It has only the characters in tools/font.txt: see README.md. */
+@font-face {
+  font-family: "Lilita One";
+  src: url("../fonts/zcool-kuaile.woff2") format("woff2");
+  font-display: block;
+  unicode-range: U+2E80-9FFF, U+FF00-FFEF;
+}
 @font-face {
   font-family: Nunito;
   src: url("../fonts/nunito-extra-bold.woff2") format("woff2");

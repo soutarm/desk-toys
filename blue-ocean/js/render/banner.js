@@ -4,7 +4,8 @@ export const BANNER_SHAPE = WIDTH / HEIGHT;
 let canvas;
 
 // Returns the canvas and how far along it the cloth begins, 0 to 1: short greetings leave the left side empty
-export function paintBanner(text) {
+export function paintBanner(english) {
+  const text = window.deskWords.t(english);
   canvas ||= Object.assign(document.createElement('canvas'), {width: WIDTH, height: HEIGHT});
   const x = canvas.getContext('2d'); x.clearRect(0, 0, WIDTH, HEIGHT);
   const write = size => { x.font = `800 ${size}px ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif`; return x.measureText(text).width; };

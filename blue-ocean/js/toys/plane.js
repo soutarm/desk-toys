@@ -14,7 +14,7 @@ export function greeting(n, date = new Date(), name = '') {
     name ? 'Hello ' + name : hello,
     'Happy ' + date.toLocaleDateString('en', {weekday: 'long'}),
     name ? hello + ' ' + name : hello,
-    'It is ' + date.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})
+    'It is ' + date.toLocaleTimeString(globalThis.deskWords?.language === 'zh' ? 'zh-CN' : [], {hour: 'numeric', minute: '2-digit'})
   ][n % 4];
 }
 
