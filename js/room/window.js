@@ -1,4 +1,4 @@
-// The window: day or night outside, and the room follows. 'switched' lets the light behind the name flicker on, but not each time the page opens.
+// The window: day or night outside, and the room follows. A rooster stands on the hill by day, and an owl sits on the sill by night. 'switched' lets the light behind the name flicker on, but not each time the page opens.
 import {$, happen, keep} from './touch.js';
 
 const root = document.documentElement, view = $('window'), theme = document.querySelector('meta[name=theme-color]');

@@ -18,5 +18,5 @@ title.onpointerdown = e => { if (e.button) return; title.setPointerCapture(e.poi
 title.onpointermove = e => { if (fingers.has(e.pointerId)) touch(e); };
 title.onpointerup = title.onpointercancel = e => { fingers.delete(e.pointerId); show(); };
 
-// Every button on the desk plays the first of them
-addEventListener('click', e => { if (e.target.closest('button:not(.plaything)') && listening()) tell({play: 'letter', note: SCALE[0]}); });
+// Every button on the desk plays the first of them, an octave up
+addEventListener('click', e => { if (e.target.closest('button:not(.plaything)') && listening()) tell({play: 'letter', note: SCALE[0] + 12}); });
