@@ -328,17 +328,27 @@
   inset: -12px 0;
 }
 
-/* the name: a colour and a note for each letter */
+/* the name: a colour and a note for each letter. The white edges all lie behind the letters, so they join into one outline. */
+h1 {
+  filter: drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) #0f244880);
+}
+.word span::before {
+  content: attr(data-letter);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  color: #fff;
+  -webkit-text-stroke: calc(13 * var(--u)) #fff;
+  stroke-linejoin: round;
+}
 .word {
   display: block;
   width: max-content;
 }
 .word span {
+  position: relative;
   display: inline-block;
   color: var(--paint);
-  -webkit-text-stroke: calc(7 * var(--u)) #fff;
-  paint-order: stroke fill;
-  text-shadow: 0 calc(6 * var(--u)) 0 #17325c;
   cursor: pointer;
   touch-action: none;
   -webkit-user-select: none;
