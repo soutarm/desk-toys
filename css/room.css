@@ -386,6 +386,14 @@ h1 {
   transform: translateY(-9%) rotate(-5deg) scale(1.12);
   transition-duration: 0.08s;
 }
+@container page (max-aspect-ratio: 1/1) {
+  #shelf {
+    --wide: calc(192 * var(--u) + var(--across) * 0.36);
+  }
+  #window {
+    --wide: calc(172 * var(--u) + var(--across) * 0.55);
+  }
+}
 @container page (min-aspect-ratio: 1/1) {
   #shelf {
     --wide: calc(215 * var(--big));

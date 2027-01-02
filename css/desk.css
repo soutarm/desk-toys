@@ -86,6 +86,24 @@ h1 {
 }
 
 @container page (max-aspect-ratio: 1/1) {
+  /* the name, the shelf and the window grow into whatever is left over across and down, up to a point */
+  body > * {
+    --across: clamp(0px, 100cqw - 390 * var(--u), 110 * var(--u));
+    --down: clamp(0px, 100cqh - 820 * var(--u), 130 * var(--u));
+  }
+  h1 {
+    left: calc(18 * var(--u) + var(--across) * 0.08);
+    top: calc(22 * var(--u) + var(--down) * 0.25 + var(--t));
+    font-size: calc(96 * var(--u) + var(--across) * 0.12 + var(--down) * 0.05);
+  }
+  #shelf {
+    left: calc(12 * var(--u) + var(--across) * 0.08);
+    top: calc(202 * var(--u) + var(--across) * 0.12 + var(--down) * 0.55 + var(--t));
+  }
+  #window {
+    right: calc(4 * var(--u) + var(--across) * 0.06);
+    top: calc(max(147 * var(--u) - var(--across) * 0.5 + var(--down) * 0.95, 66px) + var(--t));
+  }
   #mug,
   #pencil {
     display: none; /* the toys need the room */
