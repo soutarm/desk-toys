@@ -19,7 +19,7 @@ export const knob = (r, high, soft, ...rest) => lathe([[r, -.05], [r, high - sof
 export const cog = (r, high, teeth, deep) => lathe([[r, .03], [r, high - .025], ...arc(r - .02, high - .02, .02, 15, 90, 3), [0, high]], teeth * 20, teeth, deep / r, 1.7);
 export const dome = (r, high) => lathe([...arc(0, 0, 1, 0, 90, 12)].map(([x, y]) => [x * r, y * high]), 40);
 export const ring = (inside, outside, high) => { const soft = Math.min((outside - inside) / 2, high) * .9; return lathe([[outside, -.1], [outside, high - soft - .001], ...arc(outside - soft, high - soft, soft, 0, 90), ...arc(inside + soft, high - soft, soft, 90, 180), [inside, -.1]], 72); };
-export const ball = r => lathe(arc(0, 0, r, -90, 90, 20), 32);
+export const ball = (r, up = 20, around = 32) => lathe(arc(0, 0, r, -90, 90, up), around);
 
 // A box with rounded edges. wide, high and deep are half sizes.
 export function box(wide, high, deep, soft) {

@@ -5,7 +5,7 @@ export const canvas = document.getElementById('machine');
 export const gl = canvas.getContext('webgl2', {alpha: false, antialias: true, powerPreference: 'high-performance'});
 
 // Shaders live in their own files, fetched once at the start
-const PAIRS = {shape: ['shape.vert', 'shape.frag'], shadow: ['shadow.vert', 'shadow.frag']};
+const PAIRS = {shape: ['shape.vert', 'shape.frag'], shadow: ['shadow.vert', 'shadow.frag'], blob: ['blob.vert', 'shape.frag'], blobShadow: ['blob-shadow.vert', 'shadow.frag']};
 const sources = {};
 
 export async function loadShaders() {
@@ -27,7 +27,7 @@ export function buildPrograms() {
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(file + ': ' + gl.getShaderInfoLog(shader));
       gl.attachShader(program, shader);
     });
-    gl.bindAttribLocation(program, 0, 'place'); gl.bindAttribLocation(program, 1, 'normal'); gl.bindAttribLocation(program, 2, 'mixed'); gl.linkProgram(program);
+    gl.bindAttribLocation(program, 0, 'place'); gl.bindAttribLocation(program, 1, 'normal'); gl.bindAttribLocation(program, 2, 'mixed'); ['bead', 'tone', 'outward', 'other', 'side'].forEach((name, i) => gl.bindAttribLocation(program, 3 + i, name)); gl.linkProgram(program);
     const at = {};
     for (let i = 0, n = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i < n; i++) {
       const {name} = gl.getActiveUniform(program, i); at[name] = gl.getUniformLocation(program, name);

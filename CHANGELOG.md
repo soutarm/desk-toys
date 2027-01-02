@@ -1,5 +1,11 @@
 # Changes
 
+## 1.4.0 (2 January 2027)
+
+- **Soft Serve breaks up when you play with it.** Touch the ice cream and it comes apart in soft lumps that cling together, smear and mix their colours, instead of bending like a ribbon.
+- What runs over the edge of the cone drops off in dollops.
+- Ice cream with nothing under it any more falls down.
+
 ## 1.3.0 (2 January 2027)
 
 - **Simplified Chinese**, for the desk and every toy. Choose it in Options. At first it follows the language of the phone.

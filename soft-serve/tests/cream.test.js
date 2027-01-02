@@ -23,10 +23,16 @@ test('left alone it makes a swirl: wide at the bottom, and no thicker than a con
   clean(); pour(4.5); run(5); const wide = (from, to) => Math.max(...beads().filter(([, y]) => y > EDGE + from && y < EDGE + to).map(([x, , z]) => Math.hypot(x, z))); assert.ok(wide(.1, .4) > .2 && wide(0, 1) < .7, wide(.1, .4) + ' ' + wide(0, 1));
 });
 test('too much of it runs over, and it all stays on the belt or the desk', () => { clean(); pour(18); run(6); sound(); const low = beads().filter(([, y]) => y < EDGE - .2).length; assert.ok(low > 5, 'spilt ' + low); });
-test('the rope never breaks into crumbs, and its beads stay together', () => {
-  let length = 0; for (let i = 0; i < cream.n; i++) { if (!cream.joined[i]) { assert.ok(!i || length >= 5, 'a piece of ' + length); length = 1; } else length++; }
-  for (let i = 1; i < cream.n; i++) if (cream.joined[i]) assert.ok(Math.hypot(...[0, 1, 2].map(k => cream.at[i * 3 + k] - cream.at[i * 3 - 3 + k])) < LINK * 4, 'bead ' + i);
+const pieces = () => { const list = []; for (let i = 0; i < cream.n; i++) { if (cream.loose[i]) continue; if (!cream.joined[i] || cream.loose[i - 1]) list.push(1); else list[list.length - 1]++; } return list; };
+test('left alone, what lands on the cone stays one rope, and its beads stay together', () => {
+  clean(); pour(4); run(4); assert.ok(pieces().length <= 2, pieces() + ''); for (let i = 1; i < cream.n; i++) if (cream.joined[i]) assert.ok(Math.hypot(...[0, 1, 2].map(k => cream.at[i * 3 + k] - cream.at[i * 3 - 3 + k])) < LINK * 4, 'bead ' + i);
 });
+test('a finger breaks it up into lumps, with no short ribbons left, and they stay in a heap', () => {
+  const finger = {from: [-belt.at - .6, EDGE + .25, 5], way: [0, 0, -1], moved: [0, 0, 0], pressed: true}; fingers.set(1, finger); for (let i = 0; i < 90; i++) { const d = i % 30 < 15 ? .05 : -.05; finger.from[0] += d; finger.moved[0] += d; step(1 / 60); } fingers.clear(); run(5); sound();
+  let lumps = 0; for (let i = 0; i < cream.n; i++) lumps += cream.loose[i]; assert.ok(lumps > 15, 'lumps ' + lumps); for (const long of pieces()) assert.ok(long >= 7, 'ribbon of ' + long); assert.equal(busy(), false);
+});
+test('what has lost its support falls down', () => { clean(); pour(5); run(4); for (let i = 0; i < cream.n; i++) if (cream.at[i * 3 + 1] < EDGE + .25) cream.at[i * 3 + 2] += 3; rebuild(); const top = () => Math.max(...Array.from({length: cream.n}, (_, i) => Math.abs(cream.at[i * 3 + 2]) < 1 ? cream.at[i * 3 + 1] : 0)), before = top(); const finger = {from: [-belt.at + .9, EDGE - .5, 5], way: [0, 0, -1], moved: [0, 0, 0], pressed: true}; fingers.set(1, finger); run(.3); fingers.clear(); run(4); assert.ok(top() < before - .1, before + ' to ' + top()); });
+test('stirring mixes the colours', () => { clean(); levers.press(0, 1); levers.press(2, 2); run(4); levers.releaseAll(); run(3); const finger = {from: [-belt.at, EDGE + .2, 5], way: [0, 0, -1], moved: [0, 0, 0], pressed: true}; fingers.set(1, finger); for (let i = 0; i < 400; i++) { const x = Math.cos(i * .2) * .03, y = Math.sin(i * .2) * .03; finger.from[0] += x; finger.from[1] += y; finger.moved = [x, y, 0]; step(1 / 60); } fingers.clear(); run(4); const seen = new Set(); for (let i = 0; i < cream.n; i++) if (cream.loose[i]) seen.add(Math.round(cream.colours[i * 3] * 8)); assert.ok(seen.size > 2, [...seen] + ''); sound(); });
 test('a finger in the way turns the falling rope aside', () => {
   clean(); const finger = {from: [-belt.at - .7, 1.8, 5], way: [0, 0, -1], moved: [0, 0, 0], pressed: true}; fingers.set(1, finger);
   levers.press(0); run(1.2); for (let k = 0; k < 6; k++) { for (let i = 0; i < 24; i++) { finger.from[0] += .055; finger.moved[0] += .055; step(1 / 60); } finger.from[0] -= 24 * .055; run(.35); } levers.release(); fingers.clear(); run(4); const missed = beads().filter(([, y]) => y < EDGE - .2).length; assert.ok(missed > 4, 'missed the cone ' + missed); sound();

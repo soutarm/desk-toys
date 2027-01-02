@@ -5,95 +5,99 @@
   <title>Soft Serve</title>
   <meta name="description" content="A toy ice cream machine. Hold a lever to pour a swirl, and swipe for a fresh cone.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script src="js/turn.js?v=f3ad9ddb"></script>
-  <script src="js/words-zh.js?v=f3ad9ddb"></script>
-  <script src="js/words.js?v=f3ad9ddb"></script>
-  <link rel="stylesheet" href="css/turn.css?v=f3ad9ddb">
-  <link rel="stylesheet" href="css/loader.css?v=f3ad9ddb">
+  <script src="js/turn.js?v=7a7b2a68"></script>
+  <script src="js/words-zh.js?v=7a7b2a68"></script>
+  <script src="js/words.js?v=7a7b2a68"></script>
+  <link rel="stylesheet" href="css/turn.css?v=7a7b2a68">
+  <link rel="stylesheet" href="css/loader.css?v=7a7b2a68">
   <!-- Written by tools/stamp.js. Do not edit by hand. -->
   <script type="importmap">{"imports": {
-    "./js/config.js": "./js/config.js?v=f3ad9ddb",
-    "./js/desk.js": "./js/desk.js?v=f3ad9ddb",
-    "./js/device.js": "./js/device.js?v=f3ad9ddb",
-    "./js/frame.js": "./js/frame.js?v=f3ad9ddb",
-    "./js/input/buzz.js": "./js/input/buzz.js?v=f3ad9ddb",
-    "./js/input/feel.js": "./js/input/feel.js?v=f3ad9ddb",
-    "./js/input/light.js": "./js/input/light.js?v=f3ad9ddb",
-    "./js/input/motion.js": "./js/input/motion.js?v=f3ad9ddb",
-    "./js/input/touch.js": "./js/input/touch.js?v=f3ad9ddb",
-    "./js/keep.js": "./js/keep.js?v=f3ad9ddb",
-    "./js/looks.js": "./js/looks.js?v=f3ad9ddb",
-    "./js/render/cream.js": "./js/render/cream.js?v=f3ad9ddb",
-    "./js/render/meshes.js": "./js/render/meshes.js?v=f3ad9ddb",
-    "./js/render/parts.js": "./js/render/parts.js?v=f3ad9ddb",
-    "./js/render/renderer.js": "./js/render/renderer.js?v=f3ad9ddb",
-    "./js/render/webgl.js": "./js/render/webgl.js?v=f3ad9ddb",
-    "./js/render/window.js": "./js/render/window.js?v=f3ad9ddb",
-    "./js/sim/belt.js": "./js/sim/belt.js?v=f3ad9ddb",
-    "./js/sim/cream.js": "./js/sim/cream.js?v=f3ad9ddb",
-    "./js/sim/ease.js": "./js/sim/ease.js?v=f3ad9ddb",
-    "./js/sim/events.js": "./js/sim/events.js?v=f3ad9ddb",
-    "./js/sim/levers.js": "./js/sim/levers.js?v=f3ad9ddb",
-    "./js/sim/machine.js": "./js/sim/machine.js?v=f3ad9ddb",
-    "./js/sim/place.js": "./js/sim/place.js?v=f3ad9ddb",
-    "./js/sim/pour.js": "./js/sim/pour.js?v=f3ad9ddb",
-    "./js/sound/listen.js": "./js/sound/listen.js?v=f3ad9ddb",
-    "./js/sound/speaker.js": "./js/sound/speaker.js?v=f3ad9ddb",
-    "./js/state.js": "./js/state.js?v=f3ad9ddb",
-    "./js/storage.js": "./js/storage.js?v=f3ad9ddb",
-    "./js/ui/fullscreen.js": "./js/ui/fullscreen.js?v=f3ad9ddb",
-    "./js/ui/hint.js": "./js/ui/hint.js?v=f3ad9ddb",
-    "./js/ui/loader.js": "./js/ui/loader.js?v=f3ad9ddb",
-    "./js/ui/look-picker.js": "./js/ui/look-picker.js?v=f3ad9ddb",
-    "./js/ui/menus.js": "./js/ui/menus.js?v=f3ad9ddb",
-    "./js/ui/messages.js": "./js/ui/messages.js?v=f3ad9ddb",
-    "./js/ui/settings.js": "./js/ui/settings.js?v=f3ad9ddb",
-    "./js/ui/sliders.js": "./js/ui/sliders.js?v=f3ad9ddb",
-    "./js/ui/sound.js": "./js/ui/sound.js?v=f3ad9ddb"
+    "./js/config.js": "./js/config.js?v=7a7b2a68",
+    "./js/desk.js": "./js/desk.js?v=7a7b2a68",
+    "./js/device.js": "./js/device.js?v=7a7b2a68",
+    "./js/frame.js": "./js/frame.js?v=7a7b2a68",
+    "./js/input/buzz.js": "./js/input/buzz.js?v=7a7b2a68",
+    "./js/input/feel.js": "./js/input/feel.js?v=7a7b2a68",
+    "./js/input/light.js": "./js/input/light.js?v=7a7b2a68",
+    "./js/input/motion.js": "./js/input/motion.js?v=7a7b2a68",
+    "./js/input/touch.js": "./js/input/touch.js?v=7a7b2a68",
+    "./js/keep.js": "./js/keep.js?v=7a7b2a68",
+    "./js/looks.js": "./js/looks.js?v=7a7b2a68",
+    "./js/render/cream.js": "./js/render/cream.js?v=7a7b2a68",
+    "./js/render/lumps.js": "./js/render/lumps.js?v=7a7b2a68",
+    "./js/render/meshes.js": "./js/render/meshes.js?v=7a7b2a68",
+    "./js/render/parts.js": "./js/render/parts.js?v=7a7b2a68",
+    "./js/render/renderer.js": "./js/render/renderer.js?v=7a7b2a68",
+    "./js/render/webgl.js": "./js/render/webgl.js?v=7a7b2a68",
+    "./js/render/window.js": "./js/render/window.js?v=7a7b2a68",
+    "./js/sim/belt.js": "./js/sim/belt.js?v=7a7b2a68",
+    "./js/sim/cream.js": "./js/sim/cream.js?v=7a7b2a68",
+    "./js/sim/ease.js": "./js/sim/ease.js?v=7a7b2a68",
+    "./js/sim/events.js": "./js/sim/events.js?v=7a7b2a68",
+    "./js/sim/levers.js": "./js/sim/levers.js?v=7a7b2a68",
+    "./js/sim/machine.js": "./js/sim/machine.js?v=7a7b2a68",
+    "./js/sim/place.js": "./js/sim/place.js?v=7a7b2a68",
+    "./js/sim/pour.js": "./js/sim/pour.js?v=7a7b2a68",
+    "./js/sound/listen.js": "./js/sound/listen.js?v=7a7b2a68",
+    "./js/sound/speaker.js": "./js/sound/speaker.js?v=7a7b2a68",
+    "./js/state.js": "./js/state.js?v=7a7b2a68",
+    "./js/storage.js": "./js/storage.js?v=7a7b2a68",
+    "./js/ui/fullscreen.js": "./js/ui/fullscreen.js?v=7a7b2a68",
+    "./js/ui/hint.js": "./js/ui/hint.js?v=7a7b2a68",
+    "./js/ui/loader.js": "./js/ui/loader.js?v=7a7b2a68",
+    "./js/ui/look-picker.js": "./js/ui/look-picker.js?v=7a7b2a68",
+    "./js/ui/menus.js": "./js/ui/menus.js?v=7a7b2a68",
+    "./js/ui/messages.js": "./js/ui/messages.js?v=7a7b2a68",
+    "./js/ui/settings.js": "./js/ui/settings.js?v=7a7b2a68",
+    "./js/ui/sliders.js": "./js/ui/sliders.js?v=7a7b2a68",
+    "./js/ui/sound.js": "./js/ui/sound.js?v=7a7b2a68"
   }}</script>
-  <link rel="modulepreload" href="js/config.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/desk.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/device.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/frame.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/input/buzz.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/input/feel.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/input/light.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/input/motion.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/input/touch.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/keep.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/looks.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/render/cream.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/render/meshes.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/render/parts.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/render/renderer.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/render/webgl.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/render/window.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sim/belt.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sim/cream.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sim/ease.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sim/events.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sim/levers.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sim/machine.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sim/place.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sim/pour.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sound/listen.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/sound/speaker.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/state.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/storage.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/ui/fullscreen.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/ui/hint.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/ui/loader.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/ui/look-picker.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/ui/menus.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/ui/messages.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/ui/settings.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/ui/sliders.js?v=f3ad9ddb">
-  <link rel="modulepreload" href="js/ui/sound.js?v=f3ad9ddb">
-  <link rel="preload" href="shaders/shadow.frag?v=f3ad9ddb" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/shadow.vert?v=f3ad9ddb" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/shape.frag?v=f3ad9ddb" as="fetch" crossorigin>
-  <link rel="preload" href="shaders/shape.vert?v=f3ad9ddb" as="fetch" crossorigin>
-  <script type="module" src="js/main.js?v=f3ad9ddb"></script>
+  <link rel="modulepreload" href="js/config.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/desk.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/device.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/frame.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/input/buzz.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/input/feel.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/input/light.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/input/motion.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/input/touch.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/keep.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/looks.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/render/cream.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/render/lumps.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/render/meshes.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/render/parts.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/render/renderer.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/render/webgl.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/render/window.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sim/belt.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sim/cream.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sim/ease.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sim/events.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sim/levers.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sim/machine.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sim/place.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sim/pour.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sound/listen.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/sound/speaker.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/state.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/storage.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/ui/fullscreen.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/ui/hint.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/ui/loader.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/ui/look-picker.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/ui/menus.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/ui/messages.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/ui/settings.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/ui/sliders.js?v=7a7b2a68">
+  <link rel="modulepreload" href="js/ui/sound.js?v=7a7b2a68">
+  <link rel="preload" href="shaders/blob-shadow.vert?v=7a7b2a68" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/blob.vert?v=7a7b2a68" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shadow.frag?v=7a7b2a68" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shadow.vert?v=7a7b2a68" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shape.frag?v=7a7b2a68" as="fetch" crossorigin>
+  <link rel="preload" href="shaders/shape.vert?v=7a7b2a68" as="fetch" crossorigin>
+  <script type="module" src="js/main.js?v=7a7b2a68"></script>
   <!-- end of stamp -->
 </head>
 <body class="loading">
@@ -104,12 +108,12 @@
     <div id="loader-bar"><i></i></div>
     <p id="loader-slow">Still loading. Slow connections can take a little longer.</p>
   </div>
-  <script src="js/watch.js?v=f3ad9ddb"></script>
-  <link rel="stylesheet" href="css/base.css?v=f3ad9ddb">
-  <link rel="stylesheet" href="css/icons.css?v=f3ad9ddb">
-  <link rel="stylesheet" href="css/controls.css?v=f3ad9ddb">
-  <link rel="stylesheet" href="css/menus.css?v=f3ad9ddb">
-  <link rel="stylesheet" href="css/messages.css?v=f3ad9ddb">
+  <script src="js/watch.js?v=7a7b2a68"></script>
+  <link rel="stylesheet" href="css/base.css?v=7a7b2a68">
+  <link rel="stylesheet" href="css/icons.css?v=7a7b2a68">
+  <link rel="stylesheet" href="css/controls.css?v=7a7b2a68">
+  <link rel="stylesheet" href="css/menus.css?v=7a7b2a68">
+  <link rel="stylesheet" href="css/messages.css?v=7a7b2a68">
 
   <canvas id="machine" role="img" aria-label="A plastic ice cream machine with three levers, and a cone under its nozzle"></canvas>
 

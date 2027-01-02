@@ -25,6 +25,8 @@ tests/
 
 It is a rope of beads. Each holds on to the one before, falls slowly, is kept apart from the others, and sticks where it lands. Nothing about the swirl is drawn by hand: the nozzle goes round in a circle that gets smaller as the pile grows, and the rope does the rest. So a finger in the way, a moving belt or too much of it makes a mess by itself.
 
+Where a finger gets at it, or where it slips off the cone, the rope breaks. Those beads are then loose: soft lumps that cling to each other and mix their colours when stirred. `js/render/lumps.js` draws them as balls, each bent and coloured to meet the ones around it, so that a heap looks like one soft mass. After any disturbance, whatever rests on nothing starts to fall again.
+
 A bead that has come to rest costs nothing until a finger touches it or the rope pulls at it. There can be `MOST` of them, about 25 big cones. After that the oldest go.
 
 Places are kept along the belt, so that whatever lies on it moves with it. What has fallen on the desk stays there.
