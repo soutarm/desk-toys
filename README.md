@@ -43,6 +43,10 @@ Toys never use each other's files, but some things are the same everywhere:
 - **Turning.** `js/turn.js` and `css/turn.css` feel how the phone is held and turn the whole page to suit, even when the phone's own auto rotate is off. If the phone turns the page itself, they leave it to. Every copy must be the same, and `npm test` checks.
 - **Music.** `js/sound/voice.js` makes up a tune as it goes along. The toys are the band: the lamp is the bass, the cradle keeps time, sand brushes along, the fidget block fills the gaps and a wave comes in now and then.
 
+## Versions
+
+The number is in `package.json`, and `npm run stamp` writes it into Options on the desk. Put the last part up for fixes, the middle for something new such as a toy, and say what changed at the top of `CHANGELOG.md`. Then tag it, for example `v1.0.0`. The Android app counts its own versions in `android/version.txt`. The Android drawer downloads from whichever release is marked as the latest, so only the app's releases may be.
+
 ## The room
 
 The things around the toys can be played with too (`js/room/`, `css/room.css`): the window turns day to night (an owl calls, and a light flickers on behind the name) and back again (a rooster), the books and the plant move along the shelf, a press on a book turns its part of the music off or on (`mix.js`), the mug and the pencil each do something, and the letters of the title play a scale. If someone has given their name in Options, the shelf says hello and the mug has their initial (`name.js`). Each picture is a file of its own in `images/desk/`.

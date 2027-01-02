@@ -207,6 +207,12 @@ dialog {
 #options [open] summary::after {
   transform: rotate(225deg) translate(-2px, -2px);
 }
+#version {
+  margin: 2px 0 0;
+  color: #17325cb3;
+  font-size: 14px;
+  font-weight: 600;
+}
 #options dl {
   display: grid;
   grid-template-columns: auto 1fr;

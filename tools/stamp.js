@@ -2,7 +2,7 @@
 // Run `npm run stamp` before pushing. `npm test` fails if it was forgotten.
 //
 // In each toy's index.html it writes the version after every stylesheet and script, the list of scripts to fetch early,
-// and an import map, which makes imports between the scripts use the same version. The desk page gets versions too, and sw.js gets the list of
+// and an import map, which makes imports between the scripts use the same version. The desk page gets versions too, and the number from package.json in Options, and sw.js gets the list of
 // everything to keep for playing without a connection.
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
@@ -36,7 +36,8 @@ const short = data => createHash('sha256').update(data).digest('hex').slice(0, 8
 export function deskStamped() {                 // the desk itself: a version for each of its styles, scripts and pictures
   const inside = readdirSync(new URL('js/', root), {recursive: true}).map(file => 'js/' + file.replaceAll('\\', '/')).filter(file => file.endsWith('.js')).sort().filter(file => !/^js\/(turn|picked|apps)\.js$/.test(file)), address = file => `./${file}?v=${short(readFileSync(new URL(file, root)))}`;
   const block = ['<!-- Written by tools/stamp.js. Do not edit by hand. -->', '<script type="importmap">{"imports": {', inside.map(file => `  "./${file}": "${address(file)}"`).join(',\n'), '}}</script>', `<script type="module" src="${address('js/main.js').slice(2)}"></script>`, '<!-- end of stamp -->'].join('\n').replace(/^/gm, '  ');
-  return readFileSync(new URL('index.html', root), 'utf8').replace(/  <!-- Written by tools\/stamp\.js[^]*<!-- end of stamp -->/, () => block).replace(/((?:href|src)="((?:css|js|images)\/[\w/-]+\.\w+))(?:\?v=\w+)?"/g, (_, start, path) => `${start}?v=${short(readFileSync(new URL(path, root)))}"`);
+  const {version} = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+  return readFileSync(new URL('index.html', root), 'utf8').replace(/(<p id="version">)[^<]*/, (_, start) => start + 'Version ' + version).replace(/  <!-- Written by tools\/stamp\.js[^]*<!-- end of stamp -->/, () => block).replace(/((?:href|src)="((?:css|js|images)\/[\w/-]+\.\w+))(?:\?v=\w+)?"/g, (_, start, path) => `${start}?v=${short(readFileSync(new URL(path, root)))}"`);
 }
 
 // Everything a browser needs, without tests, notes and tools. The Android app carries the same files.
