@@ -58,4 +58,5 @@ test('the banner suits the time of day', () => {
   assert.equal(greeting(0, new Date(2026, 0, 5, 9)), 'Good morning');
   assert.equal(greeting(0, new Date(2026, 0, 5, 19)), 'Good evening');
   assert.equal(greeting(1, new Date(2026, 0, 5, 9)), 'Happy Monday');
+  assert.equal(greeting(0, new Date(2026, 0, 5, 9), 'Michael'), 'Hello Michael'); assert.equal(greeting(2, new Date(2026, 0, 5, 9), 'Michael'), 'Good morning Michael');
 });

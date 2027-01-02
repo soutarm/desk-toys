@@ -401,10 +401,21 @@
   height: calc(64 * var(--u) * 72 / 76);
 }
 #mug img {
-  position: absolute;
+  display: block;
+  width: 100%;
   height: auto;
 }
+/* whose mug it is */
+#initial {
+  position: absolute;
+  left: 41%;
+  top: 50%;
+  translate: -50% -50%;
+  font: 400 calc(33 * var(--u)) / 1 "Lilita One", sans-serif;
+  color: #fff;
+}
 #mug .cup {
+  position: absolute;
   left: 0;
   bottom: 0;
   width: 100%;

@@ -4,3 +4,4 @@ import './room/window.js';
 import './room/shelf.js';
 import './room/things.js';
 import './room/title.js';
+import './room/name.js';

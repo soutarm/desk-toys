@@ -6,6 +6,7 @@ const before = () => ['tank', 'lava', 'zen', 'cradle', 'fidget'].some(toy => rea
 export const desk = {
   get sound() { const saved = read('desk-sound'); return saved === null ? before() : saved === '1'; },
   get volume() { const saved = read('desk-volume'); return saved === null ? .6 : Math.min(1, Math.max(0, +saved / 100 || 0)); },
+  get name() { return (read('desk-name') || '').trim().slice(0, 14); },
   get buzz() { return read('desk-buzz') !== '0'; }
 };
 export function onDesk(call) {
