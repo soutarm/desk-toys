@@ -52,8 +52,9 @@ function cut(k) {                                           // parts the rope be
   joined[k] = 0; changed(k - 1); changed(k);
   for (const from of [k - 1, k]) { let a = from, b = from; while (joined[a] && from - a < SHORT) a--; while (b + 1 < cream.n && joined[b + 1] && b - from < SHORT) b++; if (b - a + 1 < SHORT && !(b >= inNozzle - 1 && inNozzle >= 0)) for (let i = a; i <= b; i++) if (!loose[i]) { wake(i); loosen(i); } }
 }
-// Off the cone: over its edge, or too far to the side to be part of a swirl. There it does not hang in ribbons, but drops off in dollops
-function over(i) { const a = i * 3, y = at[a + 1], x = at[a] - Math.round(at[a] / STEP) * STEP, z = at[a + 2], d2 = x * x + z * z; return y < EDGE - .04 ? d2 > .14 : y < NOZZLE - .35 && d2 > .27; }
+// Off the cone: over its edge, or too far to the side to be part of a swirl. There it does not hang in ribbons, but drops off in dollops. On top of a full swirl it does not pile up to the nozzle either, but melts and runs down
+const touched = many(1, Uint8Array), FULL = EDGE + .84;
+function over(i) { const a = i * 3, y = at[a + 1]; if (y > FULL && touched[i]) return true; const x = at[a] - Math.round(at[a] / STEP) * STEP, z = at[a + 2], d2 = x * x + z * z; return y < EDGE - .04 ? d2 > .14 : y < NOZZLE - .35 && d2 > .27; }
 // Whatever rests on nothing any more, because what was under it has been taken away, starts to fall again
 const held = many(1, Uint8Array), trail = many(1, Int32Array); let sinceLook = 0, disturbed = false;
 function dropLoose() {
@@ -65,7 +66,6 @@ function dropLoose() {
   for (let i = 0; i < cream.n; i++) if (still[i] && !held[i]) wake(i);
 }
 let where = 0;                                              // how far the belt has gone
-const touched = many(1, Uint8Array);
 function holdTogether(i) {
   for (const k of [i, i + 1]) {
     if (k >= cream.n || !joined[k] || k === i + 1 && !still[k]) continue; const d = span(k - 1, k);
@@ -86,7 +86,8 @@ function keepApart(i) {
   }
 }
 // Loose beads work in pairs, which are looked up once for each picture: [one that moves, another that is near it]
-const PAIRS = 90000, one = new Int32Array(PAIRS), two = new Int32Array(PAIRS), sum = many(4); let pairs = 0;
+// What is pressed starts to flow again, so that it runs down the swirl for as long as more comes, but by itself no more than FLOWING at once, for the sake of slower phones
+const PAIRS = 90000, FLOWING = 320, one = new Int32Array(PAIRS), two = new Int32Array(PAIRS), sum = many(4); let pairs = 0;
 function findPairs() {
   pairs = 0; const far = (CLING + .02) ** 2;
   for (const i of moving) {
@@ -100,7 +101,7 @@ function findPairs() {
 function squeeze() {                                        // gives way slowly when pressed together, and draws together when not
   for (let n = 0; n < pairs; n++) {
     const i = one[n], j = two[n], a = i * 3, b = j * 3, dx = at[a] - at[b], dy = at[a + 1] - at[b + 1], dz = at[a + 2] - at[b + 2], d2 = dx * dx + dy * dy + dz * dz; if (still[i] || d2 > CLING * CLING || d2 < 1e-10) continue;
-    const d = Math.sqrt(d2), near = loose[j] ? NEAR : APART, q = (d - near) / (CLING - near); if (!loose[j] && q > 0) continue; if (q < -.8 && still[j] && loose[j]) wake(j);
+    const d = Math.sqrt(d2), near = loose[j] ? NEAR : APART, q = (d - near) / (CLING - near); if (!loose[j] && q > 0) continue; if (q < -.6 && still[j] && loose[j] && (pulled[i] || inNozzle >= 0 && at[b + 1] > EDGE && moving.length < FLOWING)) { const was = tired[j]; wake(j); tired[j] = was * .5; }
     const fixed = still[j] || !loose[j], k = (q < 0 ? (near - d) * .22 : -PULL * 4 * q * (1 - q)) / d * (fixed ? 1.7 : 1); at[a] += dx * k; at[a + 1] += dy * k; at[a + 2] += dz * k; if (!fixed) { at[b] -= dx * k; at[b + 1] -= dy * k; at[b + 2] -= dz * k; }
     if (q < 0 && loose[j] && (pulled[i] || pulled[j])) for (let c = 0; c < 3; c++) { const between = (colours[b + c] - colours[a + c]) * .006; colours[a + c] += between; colours[b + c] -= between; }          // stirring mixes them
   }
@@ -144,7 +145,7 @@ function slice(h, shifted, held) {
     const soft = loose[i], grip = touched[i] > 1 ? Math.exp(-(soft ? 20 : 45) * h) : touched[i] ? Math.exp(-7 * h) : 1, most = pulled[i] ? 5 : soft ? 2 : 1.9; let fast = 0;            // it is too thick to be thrown
     for (let k = 0; k < 3; k++) { const v = clamp((at[a + k] - was[a + k]) / h, -most, most) * grip; speed[a + k] = v; fast += v * v; }
     tired[i] = pulled[i] ? 0 : tired[i] + h;
-    if (!pulled[i] && fast < (soft ? .003 : touched[i] ? .12 : .03) * (1 + tired[i] * tired[i])) { calm[i] += h;           // one that hangs between others comes to rest as well. The longer it has been moving, the sooner it gives up.
+    if (!pulled[i] && fast < (soft ? .003 * (1 + tired[i] ** 3) : (touched[i] ? .12 : .03) * (1 + tired[i] * tired[i]))) { calm[i] += h;           // one that hangs between others comes to rest as well. The longer it has been moving, the sooner it gives up.
       if (calm[i] > (touched[i] > 1 && !soft ? .07 : .4)) { still[i] = touched[i] === 3 ? 2 : 1; some = true; } } else calm[i] = Math.max(0, calm[i] - h * 2);
     shift(i); changed(i); if (!loose[i] && over(i)) loosen(i);
   }

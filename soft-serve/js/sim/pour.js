@@ -1,4 +1,4 @@
-// What comes out of the nozzle. The nozzle goes round in a circle as it pours, so that left alone it winds a swirl: first filling the cone, then going up and in to a point.
+// What comes out of the nozzle. The nozzle goes round in a circle as it pours, so that left alone it winds a swirl: first filling the cone, then going up and in to a point. After that it pours straight down.
 import {clamp} from '../config.js';
 import {LINK, add, cream, pileAt} from './cream.js';
 import {pouring} from './levers.js';
@@ -14,7 +14,7 @@ export function step(dt, moved) {
   const open = pouring(), most = Math.max(...open), total = open[0] + open[1] + open[2], before = flow; flow = most > .03 ? clamp(most * 1.15, .25, 1) : 0;
   if (gone !== cream.dropped) { held = held < 0 ? -1 : held - (cream.dropped - gone); gone = cream.dropped; }
   const along = -moved, slot = Math.round(along / STEP) * STEP, over = Math.abs(along - slot) < .3, {high, count} = pileAt(along, .42, EDGE - .15), up = Math.max(0, high - EDGE);
-  const round = !over ? .1 : count < FILL ? .19 : up < TALL ? WIDE * Math.pow(1 - Math.pow(up / TALL, 1.5), .8) + .02 : .56; nozzle.out += (round - nozzle.out) * Math.min(1, dt * 7);
+  const round = !over ? .1 : count < FILL ? .19 : up < TALL ? WIDE * Math.pow(1 - Math.pow(up / TALL, 1.5), .8) + .02 : .02; nozzle.out += (round - nozzle.out) * Math.min(1, dt * 7);
   if (flow) nozzle.turn += dt * flow * FAST / Math.max(nozzle.out, .1);
   nozzle.x = Math.cos(nozzle.turn) * nozzle.out; nozzle.z = Math.sin(nozzle.turn) * nozzle.out;
   if (!flow) { held = -1; return -1; }

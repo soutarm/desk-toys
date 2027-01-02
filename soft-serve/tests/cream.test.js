@@ -23,6 +23,7 @@ test('left alone it makes a swirl: wide at the bottom, and no thicker than a con
   clean(); pour(4.5); run(5); const wide = (from, to) => Math.max(...beads().filter(([, y]) => y > EDGE + from && y < EDGE + to).map(([x, , z]) => Math.hypot(x, z))); assert.ok(wide(.1, .4) > .2 && wide(0, 1) < .7, wide(.1, .4) + ' ' + wide(0, 1));
 });
 test('too much of it runs over, and it all stays on the belt or the desk', () => { clean(); pour(18); run(6); sound(); const low = beads().filter(([, y]) => y < EDGE - .2).length; assert.ok(low > 5, 'spilt ' + low); });
+test('once the cone is full it pours straight down, and what is too much does not pile up in ribbons', () => { clean(); pour(7); levers.press(0); run(12, () => assert.ok(Math.hypot(nozzle.x, nozzle.z) < .3, 'swings ' + Math.hypot(nozzle.x, nozzle.z))); levers.release(); run(12); sound(); assert.equal(busy(), false); });
 const pieces = () => { const list = []; for (let i = 0; i < cream.n; i++) { if (cream.loose[i]) continue; if (!cream.joined[i] || cream.loose[i - 1]) list.push(1); else list[list.length - 1]++; } return list; };
 test('left alone, what lands on the cone stays one rope, and its beads stay together', () => {
   clean(); pour(4); run(4); assert.ok(pieces().length <= 2, pieces() + ''); for (let i = 1; i < cream.n; i++) if (cream.joined[i]) assert.ok(Math.hypot(...[0, 1, 2].map(k => cream.at[i * 3 + k] - cream.at[i * 3 - 3 + k])) < LINK * 4, 'bead ' + i);

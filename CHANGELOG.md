@@ -1,5 +1,9 @@
 # Changes
 
+## 1.5.2 (2 January 2027)
+
+- When a cone is full, Soft Serve keeps pouring straight down instead of swinging wide. The extra melts, runs down the swirl and pools on the table.
+
 ## 1.5.1 (2 January 2027)
 
 - Soft Serve's ice cream is stickier. It stretches and clings together more, and breaks into fewer pieces.

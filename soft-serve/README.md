@@ -23,7 +23,7 @@ tests/
 
 ## The ice cream
 
-It is a rope of beads. Each holds on to the one before, falls slowly, is kept apart from the others, and sticks where it lands. Nothing about the swirl is drawn by hand: the nozzle goes round in a circle that gets smaller as the pile grows, and the rope does the rest. So a finger in the way, a moving belt or too much of it makes a mess by itself.
+It is a rope of beads. Each holds on to the one before, falls slowly, is kept apart from the others, and sticks where it lands. Nothing about the swirl is drawn by hand: the nozzle goes round in a circle that gets smaller as the pile grows, and the rope does the rest. Once the swirl has come to its point the nozzle stays in the middle, and what lands on top melts and runs down. So a finger in the way, a moving belt or too much of it makes a mess by itself.
 
 Where a finger gets at it, or where it slips off the cone, the rope breaks. Those beads are then loose, and move like the wax in the lava lamp, but in smaller blobs and faster: they give way slowly when squeezed, draw together a little, and take on the pace of their neighbours, so nothing springs about. `NEAR`, `CLING`, `PULL`, `THICKNESS` and `SLOW` in `js/sim/cream.js` set how that feels. After any disturbance, whatever rests on nothing starts to fall again.
 
